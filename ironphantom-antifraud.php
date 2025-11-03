@@ -3,7 +3,7 @@
  * Plugin Name: IronPhantom Antifraud
  * Plugin URI: https://redflagai.tech/
  * Description: Integrazione antifrode con MGFirewallAI per WooCommerce.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: IronPhantom Team
  * Author URI: https://redflagai.tech
  * License: GPL-2.0-or-later
@@ -16,22 +16,13 @@
 
 if ( ! defined('ABSPATH') ) { exit; }
 
-
-
-
-
-
 //Plugin Files URL 
 
-
-define('IRON_PHN_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('IRON_PHN_PLUGIN_Path', plugin_dir_path(__FILE__));
-
-
-
+define('IRONPHANTOM_PLUGIN_URL', plugin_dir_url(__FILE__));
+define('IRONPHANTOM_PLUGIN_Path', plugin_dir_path(__FILE__));
 
 //Initialize Files
-include_once IRON_PHN_PLUGIN_Path. 'init/modal-files.php';
+include_once IRONPHANTOM_PLUGIN_Path. 'init/modal-files.php';
 
 // Privacy: testo suggerito nella pagina "Privacy" (Impostazioni → Privacy)
 add_action('admin_init', function () {
@@ -81,7 +72,6 @@ define('IRONPHANTOM_OPT_DEBUG',   'ironphantom_debug');   // toggle log
 // ====== Attivazione / Disinstallazione ======
 register_activation_hook(__FILE__, 'ironphantom_on_activate');
 
-
 function ironphantom_on_activate(){
 
     if ( ! class_exists( 'WooCommerce' ) ) {
@@ -107,14 +97,15 @@ function ironphantom_on_activate(){
 
 }
 
-register_uninstall_hook(__FILE__, 'ironphantom_on_uninstall');
+register_deactivation_hook(__FILE__, 'ironphantom_on_uninstall');
 function ironphantom_on_uninstall(){
     // Opzioni
     delete_option(IRONPHANTOM_OPT_APIKEY);
     delete_option(IRONPHANTOM_OPT_ENABLED);
     delete_option(IRONPHANTOM_OPT_DEBUG);
-    delete_option('ironphantom_last_http'); // nuova: pulizia debug
-
+    delete_option('ironphantom_last_http'); 
+    delete_option('ironphantom_activation_modal');
+    delete_option( 'ironphantom_api_key' );
     // Meta ordini (schema classico)
     if ( function_exists('delete_post_meta_by_key') ) {
         delete_post_meta_by_key('ironphantom_tx_id');
@@ -129,12 +120,6 @@ function ironphantom_on_uninstall(){
     // (Opzionale) Pulizia meta anche su HPOS (wc_orders_meta)
     global $wpdb;
     $hpos_meta = $wpdb->prefix . 'wc_orders_meta';
-    global $wpdb;
-
-global $wpdb;
-
-
- update_option('ironphantom_activation_modal', 'no'); 
 
 // HPOS table name
 $hpos_meta = $wpdb->prefix . 'wc_orders_meta';
@@ -409,6 +394,8 @@ function ironphantom_check_api_key_and_send($order_id, $order_data = null){
         ironphantom_check_api_key_and_send($order_id);
     }, 10, 3);
 
+
+
 // ====== Login: flag + toast (come avevi), ma rispetta consenso ======
 add_action('wp_login', function($user_login, $user){ update_user_meta($user->ID, 'ironphantom_appena_loggato', 1); }, 10, 2);
 
@@ -458,12 +445,7 @@ function ironphantom_enqueue_toast_assets() {
 }
 
 
-
-    $show_modal = get_option( 'ironphantom_activation_modal' );
-
-   if ( $show_modal === 'no' ) {
 add_action( 'wp_enqueue_scripts', 'ironphantom_enqueue_toast_assets' );
-   }
 
 //Load Front End JS
 function iron_phn_enqueue_scripts() {
@@ -471,34 +453,35 @@ function iron_phn_enqueue_scripts() {
     wp_enqueue_script('jquery');
 
     // Enqueue your custom JS
-       wp_enqueue_script(
-        'iron_phn_modaljs', // Handle
-        plugin_dir_url(__FILE__) . 'assets/modal.js', // Path to your JS file
+    wp_enqueue_script(
+        'iron_phn_modaljs', // ✅ Script handle
+        plugin_dir_url( __FILE__ ) . 'assets/modal.js', // JS file path
         array('jquery'), // Dependencies
-        '1.0.0',
+        '1.0.1',
         true // Load in footer
     );
 
-  wp_enqueue_style(
-    'iron_phn_styles',                             // Handle
-    plugin_dir_url(__FILE__) . 'assets/css/styles.css', // Source
-    array(),                                       // Dependencies
-    '1.0',                                         // Version
-    'all'                                          // Media
-);
+    // Enqueue your CSS
+    wp_enqueue_style(
+        'iron_phn_styles', // Handle
+        plugin_dir_url( __FILE__ ). 'assets/css/styles.css', // CSS path
+        array(),
+        '1.0.1',
+        'all'
+    );
 
-
-    // Pass Ajax URL & nonce
-    wp_localize_script('iron_phn_modal_js', 'ironPhnData', array(
+    // ✅ Pass AJAX URL and nonce to JS
+    wp_localize_script('iron_phn_modaljs', 'ironphantomnonce', array(
         'ajaxurl' => admin_url('admin-ajax.php'),
-        'nonce'   => wp_create_nonce('iron_phantom_nonce')
+        'nonce'   => wp_create_nonce('iron_phantom_nonce_action'), // must match backend
     ));
 }
-add_action('admin_enqueue_scripts', 'iron_phn_enqueue_scripts'); // admin page
 
 
+        add_action('admin_enqueue_scripts', 'iron_phn_enqueue_scripts'); // admin page
 
-add_action( 'admin_footer', 'iron_phn_show_activation_modal' );
+        add_action( 'admin_footer', 'iron_phn_show_activation_modal' );
+
 
 function iron_phn_show_activation_modal() {
     // Check if the option exists and equals 'yes'
@@ -538,9 +521,12 @@ add_action('wp_footer', function(){
         'timeout' => 8,
         'sslverify' => true,
     ));
+
     if (is_wp_error($response)) { ironphantom_log_debug('verify-login WP_Error: '.$response->get_error_message()); return; }
-    $body = json_decode( wp_remote_retrieve_body($response), true );
-    if (json_last_error() !== JSON_ERROR_NONE) { ironphantom_log_debug('verify-login JSON error'); return; }
+ 
+       $body = json_decode( wp_remote_retrieve_body($response), true );
+
+       if (json_last_error() !== JSON_ERROR_NONE) { ironphantom_log_debug('verify-login JSON error'); return; }
 
     // Only output HTML if needed
     if (!empty($body['motivi']) && is_array($body['motivi'])) : ?>
@@ -553,3 +539,5 @@ add_action('wp_footer', function(){
         </div>
     <?php endif;
 });
+
+
