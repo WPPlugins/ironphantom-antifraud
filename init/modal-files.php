@@ -109,20 +109,26 @@ function iron_phn_verify_api_key() {
     }
 }
 
-//  AJAX: Save Plugin Settings
-//  -----------------------------
-
+/**
+ * -----------------------------
+ * AJAX: Save Plugin Settings (Wizard)
+ * -----------------------------
+ */
 add_action('wp_ajax_iron_phn_save_settings', 'iron_phn_save_settings');
+add_action('wp_ajax_ironphantom_on_activation_save_settings', 'iron_phn_save_settings'); // ← alias per il JS
 
 function iron_phn_save_settings() {
     check_ajax_referer('iron_phantom_nonce_action', 'nonce');
 
-    // ✅ Unslash first before sanitizing
     $auto_update = (isset($_POST['auto_update']) && 'yes' === sanitize_text_field(wp_unslash($_POST['auto_update']))) ? 'yes' : 'no';
-    $debug_log   = (isset($_POST['debug_log']) && 'yes' === sanitize_text_field(wp_unslash($_POST['debug_log']))) ? 'yes' : 'no';
+    $debug_log   = (isset($_POST['debug_log'])   && 'yes' === sanitize_text_field(wp_unslash($_POST['debug_log'])))   ? 'yes' : 'no';
 
-    update_option('ironphantom_enabled', $auto_update);
-    update_option('ironphantom_debug', $debug_log);
+    // consenso va SEMPRE gestito esplicitamente (non legarlo ad auto_update)
+    $consent = 'yes'; // oppure leggi $_POST['consent'] se aggiungi una checkbox nel wizard
+
+    update_option('ironphantom_auto_update', $auto_update);
+    update_option('ironphantom_debug',       $debug_log);
+    update_option('ironphantom_enabled',     $consent);   // ← attiva invio dati a MGFirewall
 
     wp_send_json_success(['message' => 'Settings saved successfully']);
 }
