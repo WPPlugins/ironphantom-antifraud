@@ -1,0 +1,271 @@
+/* === IronPhantom Security Suite (Dark Mode) === */
+
+:root {
+  --iron-red: #ff3333;
+  --iron-red-light: #ff5555;
+  --iron-gray-bg: #0e0e0e;
+  --iron-gray-dark: #151515;
+  --iron-text: #e6e6e6;
+  --iron-muted: #aaaaaa;
+  --iron-success: #00ff99;
+  --iron-warning: #ffc107;
+  --iron-fail: #ff6666;
+}
+
+/* === General layout === */
+
+.ironphantom-wrap {
+  background: var(--iron-gray-bg);
+  color: var(--iron-text);
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 15px rgba(255, 0, 0, 0.15);
+  max-width: 850px;
+  margin-top: 40px;
+}
+
+/* === Header === */
+.iron-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.iron-header .iron-logo {
+  width: 100px;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.4));
+  margin-bottom: 10px;
+}
+
+.iron-header h1 {
+  color: var(--iron-red);
+  font-size: 2rem;
+  margin: 0;
+  text-shadow: 0 0 8px rgba(255, 0, 0, 0.25);
+}
+
+.iron-header .subtitle {
+  color: var(--iron-muted);
+  font-size: 15px;
+  margin-top: 5px;
+}
+
+/* === Info card === */
+.iron-card {
+  background: var(--iron-gray-dark);
+  border: 1px solid #222;
+  border-radius: 10px;
+  padding: 25px;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.08);
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.iron-card h2 {
+  color: var(--iron-red-light);
+  margin-top: 0;
+  font-size: 1.4rem;
+}
+
+.iron-card p {
+  color: #ddd;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* === Button === */
+.iron-actions {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.iron-btn {
+  background: var(--iron-red) !important;
+  border: none !important;
+  padding: 10px 24px !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(255, 50, 50, 0.4);
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iron-btn:hover {
+  background: var(--iron-red-light) !important;
+  box-shadow: 0 0 14px rgba(255, 70, 70, 0.6);
+}
+
+/* === Compatibility Check === */
+#ironphantom-checklist {
+  border: 1px solid #1c1c1c;
+  border-radius: 8px;
+  background: #161616;
+  padding: 20px;
+  margin-bottom: 25px;
+}
+
+.check-item {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: #1e1e1e;
+  transition: all 0.3s ease;
+  position: relative;
+  font-size: 15px;
+}
+
+.check-item.running::after {
+  content: '...';
+  position: absolute;
+  right: 10px;
+  color: #888;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Status colors */
+.check-item.ok {
+  background: rgba(0, 255, 100, 0.1);
+  border-left: 4px solid var(--iron-success);
+  color: var(--iron-success);
+}
+
+.check-item.warn {
+  background: rgba(255, 200, 0, 0.1);
+  border-left: 4px solid var(--iron-warning);
+  color: var(--iron-warning);
+}
+
+.check-item.fail {
+  background: rgba(255, 80, 80, 0.1);
+  border-left: 4px solid var(--iron-fail);
+  color: var(--iron-fail);
+}
+
+/* Progress bar */
+.iron-progress {
+  width: 100%;
+  height: 8px;
+  background: #222;
+  border-radius: 4px;
+  margin-top: 15px;
+  overflow: hidden;
+  box-shadow: inset 0 0 4px rgba(255, 0, 0, 0.3);
+}
+
+.iron-progress .bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff3333, #ff6666, #ff3333);
+  box-shadow: 0 0 10px rgba(255, 50, 50, 0.8);
+  animation: progressFlash 2s linear infinite;
+}
+
+@keyframes progressFlash {
+  0% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.6);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* Result messages */
+#ironphantom-result {
+  margin-top: 25px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.iron-success {
+  color: var(--iron-success);
+  background: rgba(0, 255, 153, 0.1);
+  padding: 12px 18px;
+  border-radius: 8px;
+  border-left: 3px solid var(--iron-success);
+}
+
+.iron-warning {
+  color: var(--iron-warning);
+  background: rgba(255, 193, 7, 0.1);
+  padding: 12px 18px;
+  border-radius: 8px;
+  border-left: 3px solid var(--iron-warning);
+}
+
+.iron-error {
+  color: var(--iron-fail);
+  background: rgba(255, 85, 85, 0.1);
+  padding: 12px 18px;
+  border-radius: 8px;
+  border-left: 3px solid var(--iron-fail);
+}
+
+/* === Responsive Design === */
+
+@media (max-width: 768px) {
+  .ironphantom-wrap {
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .iron-header .iron-logo {
+    width: 80px;
+  }
+
+  .iron-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .iron-card {
+    padding: 18px;
+  }
+
+  .check-item {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+
+  #ironphantom-result {
+    font-size: 14px;
+  }
+
+  .iron-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 14px !important;
+  }
+
+  .iron-actions {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .iron-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .iron-header .subtitle {
+    font-size: 13px;
+  }
+
+  .iron-card h2 {
+    font-size: 1.2rem;
+  }
+
+  .iron-card p {
+    font-size: 14px;
+  }
+}

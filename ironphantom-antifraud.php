@@ -3,7 +3,7 @@
  * Plugin Name: IronPhantom Antifraud
  * Plugin URI: https://redflagai.tech/
  * Description: Integrazione antifrode con MGFirewallAI per WooCommerce.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Author: IronPhantom Team
  * Author URI: https://redflagai.tech
  * License: GPL-2.0-or-later
@@ -16,7 +16,7 @@
 
 if ( ! defined('ABSPATH') ) { exit; }
 
-//Plugin Files URL 
+//Plugin Files URL
 
 define('IRONPHANTOM_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('IRONPHANTOM_PLUGIN_Path', plugin_dir_path(__FILE__));
@@ -69,16 +69,12 @@ define('IRONPHANTOM_OPT_ENABLED', 'ironphantom_enabled'); // consenso
 define('IRONPHANTOM_OPT_DEBUG',   'ironphantom_debug');   // toggle log
 
 
-// ====== Attivazione / Disinstallazione ======
-register_activation_hook(__FILE__, 'ironphantom_on_activate');
+// ====== Attivazione / Disattivazione / Disinstallazione ======
 
-function ironphantom_on_activate(){
+function ironphantom_on_activate() {
 
     if ( ! class_exists( 'WooCommerce' ) ) {
-        // Deactivate the plugin immediately
         deactivate_plugins( plugin_basename( __FILE__ ) );
-
-        // Show admin notice
         wp_die(
             esc_html__( 'IronPhantom requires WooCommerce to be installed and active.', 'ironphantom-antifraud' ),
             esc_html__( 'Plugin dependency check', 'ironphantom-antifraud' ),
@@ -86,27 +82,44 @@ function ironphantom_on_activate(){
         );
     }
 
-    if ( get_option(IRONPHANTOM_OPT_APIKEY,  null) === null ) add_option(IRONPHANTOM_OPT_APIKEY,  '');
-    if ( get_option(IRONPHANTOM_OPT_ENABLED, null) === null ) add_option(IRONPHANTOM_OPT_ENABLED, 'no'); // yes/no
-    if ( get_option(IRONPHANTOM_OPT_DEBUG,   null) === null ) add_option(IRONPHANTOM_OPT_DEBUG,   'no'); // yes/no
-    // registra anche l'ultima risposta HTTP con autoload disattivato
+    // Crea le opzioni solo se non esistono
+    if ( get_option(IRONPHANTOM_OPT_APIKEY, null) === null ) add_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( get_option(IRONPHANTOM_OPT_ENABLED, null) === null ) add_option(IRONPHANTOM_OPT_ENABLED, 'no');
+    if ( get_option(IRONPHANTOM_OPT_DEBUG, null) === null ) add_option(IRONPHANTOM_OPT_DEBUG, 'no');
     if ( get_option('ironphantom_last_http', null) === null ) add_option('ironphantom_last_http', '', '', 'no');
 
-    update_option('ironphantom_activation_modal', 'yes');    
-     wp_redirect(admin_url());
+    // Mostra wizard solo se non c'è API key (prima installazione)
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty( $api_key ) ) {
+        update_option('ironphantom_activation_modal', 'yes');
+    }
 
+    // 🔹 Non fare redirect qui: causa errore fatale all’attivazione.
 }
+register_activation_hook(__FILE__, 'ironphantom_on_activate');
 
-register_deactivation_hook(__FILE__, 'ironphantom_on_uninstall');
-function ironphantom_on_uninstall(){
-    // Opzioni
+
+// ====== Disattivazione ======
+function ironphantom_on_deactivate() {
+    // Non cancelliamo i dati
+    if ( function_exists('ironphantom_log_debug') ) {
+        ironphantom_log_debug('🔌 IronPhantom disattivato — configurazione mantenuta.');
+    }
+}
+register_deactivation_hook(__FILE__, 'ironphantom_on_deactivate');
+
+
+// ====== Disinstallazione ======
+function ironphantom_on_uninstall() {
+
+    // Cancella tutte le opzioni salvate
     delete_option(IRONPHANTOM_OPT_APIKEY);
     delete_option(IRONPHANTOM_OPT_ENABLED);
     delete_option(IRONPHANTOM_OPT_DEBUG);
-    delete_option('ironphantom_last_http'); 
+    delete_option('ironphantom_last_http');
     delete_option('ironphantom_activation_modal');
-    delete_option( 'ironphantom_api_key' );
-    // Meta ordini (schema classico)
+
+    // Cancella meta ordini
     if ( function_exists('delete_post_meta_by_key') ) {
         delete_post_meta_by_key('ironphantom_tx_id');
         delete_post_meta_by_key('ironphantom_risk_level');
@@ -114,41 +127,19 @@ function ironphantom_on_uninstall(){
         delete_post_meta_by_key('ironphantom_sent');
     }
 
-    // Meta utente (flag post-login)
+    // Cancella meta utente
     delete_metadata('user', 0, 'ironphantom_appena_loggato', '', true);
 
-    // (Opzionale) Pulizia meta anche su HPOS (wc_orders_meta)
+    // Pulizia HPOS
     global $wpdb;
     $hpos_meta = $wpdb->prefix . 'wc_orders_meta';
-
-// HPOS table name
-$hpos_meta = $wpdb->prefix . 'wc_orders_meta';
-
-// Check if the table exists
-if ( $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $hpos_meta ) ) === $hpos_meta ) {
-
-    // Meta keys to delete
-    $keys = array(
-        'ironphantom_tx_id',
-        'ironphantom_risk_level',
-        'ironphantom_motivi',
-        'ironphantom_sent',
-    );
-
-    // Build placeholders for each key
-    $placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
-
-    // Escape table name (cannot use placeholders for table names)
-    $table = esc_sql( $hpos_meta );
-
-    // Build prepared SQL statement
-    $sql = "DELETE FROM `$table` WHERE meta_key IN ($placeholders)";
-
-    // Execute query with prepared statement (expand array with ...)
-    $wpdb->query( $wpdb->prepare( $sql, ...$keys ) );
+    if ( $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $hpos_meta ) ) === $hpos_meta ) {
+        $keys = array('ironphantom_tx_id','ironphantom_risk_level','ironphantom_motivi','ironphantom_sent');
+        $placeholders = implode(',', array_fill(0, count($keys), '%s'));
+        $wpdb->query( $wpdb->prepare("DELETE FROM `$hpos_meta` WHERE meta_key IN ($placeholders)", ...$keys) );
+    }
 }
-
-}
+register_uninstall_hook(__FILE__, 'ironphantom_on_uninstall');
 
 
 // ====== Logger ======
@@ -173,7 +164,7 @@ function ironphantom_add_api_key_field( $settings ) {
             'name' => 'IronPhantom Antifraud',
             'type' => 'title',
             'id'   => 'ironphantom_section_title',
-            'desc' => 'Invia dati a IronPhantom/MGFirewallAI <strong>solo se abiliti il consenso</strong>.'
+            'desc' => 'Sends data to IronPhantom’s cloud services <strong>only when consent is explicitly enabled</strong>.',
         );
 
         // Consenso
@@ -181,7 +172,7 @@ function ironphantom_add_api_key_field( $settings ) {
             'name' => 'Abilita invio dati (consenso)',
             'id'   => IRONPHANTOM_OPT_ENABLED,
             'type' => 'checkbox',
-            'desc' => 'Acconsento all\'invio dei dati necessari a IronPhantom per l\'analisi antifrode.',
+            'desc' => 'I agree to securely share limited data with IronPhantom for fraud prevention analysis.',
         );
 
         // API Key
@@ -191,8 +182,14 @@ function ironphantom_add_api_key_field( $settings ) {
             'id'       => IRONPHANTOM_OPT_APIKEY,
             'type'     => 'text',
             'css'      => 'min-width:300px;',
-            'desc'     => 'Inserisci la tua API Key per attivare il sistema antifrode IronPhantom. '
-                           . 'Non ne hai una? Scrivi a <a href="mailto:security@redflagai.tech">security@redflagai.tech</a>.',
+            'desc' => 'Provide your IronPhantom API Key to enable protection. 
+                      <a href="mailto:security@redflagai.tech" 
+                       style="display:inline-block;margin-top:6px;padding:6px 12px;
+                       background:#1d2327;color:#fff;border-radius:4px;
+                       text-decoration:none;font-weight:500;">
+                       Request FREE Key
+                      </a>',
+
         );
 
         // Debug
@@ -200,7 +197,7 @@ function ironphantom_add_api_key_field( $settings ) {
             'name' => 'Abilita log diagnostici',
             'id'   => IRONPHANTOM_OPT_DEBUG,
             'type' => 'checkbox',
-            'desc' => 'Scrive log anonimizzati (sconsigliato in produzione).',
+            'desc' => 'Generates anonymized diagnostic logs (for debugging only).',
         );
 
         $settings[] = array(
@@ -227,9 +224,9 @@ function ironphantom_add_api_key_field( $settings ) {
 add_action( 'woocommerce_update_options_general', function() {
 
     // Verify nonce and capability
-    if ( isset( $_POST['ironphantom_nonce'] ) 
-        && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ironphantom_nonce'] ) ), 'ironphantom_settings_save' ) 
-        && current_user_can( 'manage_options' ) 
+    if ( isset( $_POST['ironphantom_nonce'] )
+        && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ironphantom_nonce'] ) ), 'ironphantom_settings_save' )
+        && current_user_can( 'manage_options' )
     ) {
 
         // consenso → yes/no
@@ -237,8 +234,8 @@ add_action( 'woocommerce_update_options_general', function() {
         update_option( IRONPHANTOM_OPT_ENABLED, $enabled );
 
         // api key
-        $api = isset( $_POST[ IRONPHANTOM_OPT_APIKEY ] ) 
-            ? sanitize_text_field( wp_unslash( $_POST[ IRONPHANTOM_OPT_APIKEY ] ) ) 
+        $api = isset( $_POST[ IRONPHANTOM_OPT_APIKEY ] )
+            ? sanitize_text_field( wp_unslash( $_POST[ IRONPHANTOM_OPT_APIKEY ] ) )
             : '';
         if ( ! empty( $api ) && strlen( $api ) < 20 ) {
             ironphantom_log_debug( '⚠️ API Key corta (<20).' );
@@ -420,13 +417,13 @@ function ironphantom_enqueue_toast_assets() {
 
     // Enqueue theme
     wp_enqueue_style( 'ironphantom-toast-style' );
-    wp_enqueue_script( 'ironphantom-toast-script' ); 
+    wp_enqueue_script( 'ironphantom-toast-script' );
     // Inline CSS
     $inline_css = '@keyframes progressBar {0%{width:0%}100%{width:100%}}';
     wp_add_inline_style( 'ironphantom-toast-style', $inline_css );
 
 
-    
+
     // Inline JS
     $inline_js = '
     document.addEventListener("DOMContentLoaded", function () {
@@ -500,44 +497,18 @@ function iron_phn_show_activation_modal() {
 }
 
 
-add_action('wp_footer', function(){
-    if (!is_user_logged_in() || !ironphantom_opt_enabled()) return;
-
-    $user = wp_get_current_user();
-    $user_id = $user->ID;
-
-    $just_logged_in = get_user_meta($user_id, 'ironphantom_appena_loggato', true);
-    if (empty($just_logged_in)) return;
-    delete_user_meta($user_id, 'ironphantom_appena_loggato');
-
-    $email = sanitize_email($user->user_email);
-    $ip    = ironphantom_client_ip();
-    $url   = home_url( isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/' );
-
-    $payload = array('email'=>$email,'ip'=>$ip,'password'=>'','url'=>$url);
-    $response = wp_remote_post('https://redflagai.tech/api/verify-login', array(
-        'headers' => array('Content-Type'=>'application/json'),
-        'body'    => wp_json_encode($payload),
-        'timeout' => 8,
-        'sslverify' => true,
-    ));
-
-    if (is_wp_error($response)) { ironphantom_log_debug('verify-login WP_Error: '.$response->get_error_message()); return; }
- 
-       $body = json_decode( wp_remote_retrieve_body($response), true );
-
-       if (json_last_error() !== JSON_ERROR_NONE) { ironphantom_log_debug('verify-login JSON error'); return; }
-
-    // Only output HTML if needed
-    if (!empty($body['motivi']) && is_array($body['motivi'])) : ?>
-        <div id="ironphantom-toast" style="display:none;opacity:0;position:fixed;bottom:30px;right:30px;background:#121212;color:#ffffff;padding:16px;border-radius:12px;box-shadow:0 0 15px rgba(0,0,0,0.5);z-index:9999;max-width:360px;font-family:sans-serif;border:1px solid #2c2c2c;">
-            <strong style="color:#ff6b6b;">🛡️ IRONPHANTOM</strong><br>
-            🔎 AI security check in progress..
-            <div style="margin-top:8px; width:100%; height:6px; background:#333; border-radius:4px;">
-                <div style="width:100%; height:100%; background:#007BFF; animation:progressBar 6s linear;"></div>
-            </div>
-        </div>
-    <?php endif;
-});
+// chiamata al toast shop 
+$toast_path = IRONPHANTOM_PLUGIN_Path . 'inc/toast_universal.php';
+if ( file_exists( $toast_path ) ) {
+    include_once $toast_path;
+} else {
+    if ( defined('WP_DEBUG') && WP_DEBUG ) {
+        error_log('[IRONPHANTOM] ⚠️ File toast_universal.php non trovato nel percorso: ' . $toast_path);
+    }
+}
 
 
+
+// === IronPhantom System Check ===
+// Carica la dashboard “Compatibility Check” solo se API key è valida
+require_once plugin_dir_path(__FILE__) . 'inc/system-check.php';
