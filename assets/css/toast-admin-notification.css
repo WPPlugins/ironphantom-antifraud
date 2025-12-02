@@ -1,0 +1,312 @@
+/* Contenitore globale dei toast */
+.ip-admin-toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: none; /* i singoli toast riattivano i pointer events */
+}
+
+/* Singolo toast */
+.ip-admin-toast {
+  position: relative;
+  min-width: 320px;
+  max-width: 420px;
+  background: radial-gradient(circle at top left, #1f2937 0, #020617 55%, #020617 100%);
+  color: #e5e7eb;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  border-left: 3px solid #f97316;
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(15, 23, 42, 0.7);
+  opacity: 0;
+  transform: translateY(12px) translateX(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: auto;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* Stato visibile */
+.ip-admin-toast.ip-admin-toast-show {
+  opacity: 1;
+  transform: translateY(0) translateX(0);
+}
+
+/* Header del toast */
+.ip-admin-toast-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* Titolo + badge HIGH RISK via ::after */
+.ip-admin-toast-title {
+  position: relative;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #f9fafb;
+  opacity: 0.9;
+  padding-right: 80px; /* spazio per il badge */
+}
+
+.ip-admin-toast-title::after {
+  content: "HIGH RISK";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f97316, #ef4444);
+  color: #0b1120;
+  letter-spacing: 0.16em;
+}
+
+/* Bottone chiusura */
+.ip-admin-toast-close {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.ip-admin-toast-close:hover {
+  color: #f9fafb;
+}
+
+/* Corpo del toast – aggiungo layout “icon + testo” via ::before */
+.ip-admin-toast-body {
+  position: relative;
+  padding: 10px 12px 12px 46px; /* spazio per l’icona a sinistra */
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Icona enterprise a sinistra (🛡️) */
+.ip-admin-toast-body::before {
+  content: "🛡️";
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: radial-gradient(circle at 30% 0, #f97316 0, #b91c1c 40%, #111827 100%);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.9),
+    0 0 16px rgba(248, 113, 113, 0.65);
+}
+
+.ip-admin-toast-body p {
+  margin: 3px 0;
+}
+
+/* Headline + meta */
+.ip-admin-toast-body p strong {
+  color: #f9fafb;
+}
+
+.ip-admin-toast-body p:nth-of-type(2) {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ip-admin-toast-reason {
+  font-size: 12px;
+  color: #d1d5db;
+  margin-top: 2px;
+}
+
+/* Area azioni (Go to Dashboard) */
+.ip-admin-toast-actions {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ip-admin-toast-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #eab308);
+  color: #0b1120;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.7),
+    0 10px 25px rgba(0, 0, 0, 0.7);
+}
+
+.ip-admin-toast-btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+/* Barra di avanzamento (timeout) – solo CSS, nessun cambio JS */
+.ip-admin-toast::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #22c55e, #eab308, #f97316, #ef4444);
+  transform-origin: left;
+  animation: ip-toast-progress 10s linear forwards;
+  box-shadow:
+    0 -1px 0 rgba(15, 23, 42, 0.9),
+    0 0 12px rgba(248, 250, 252, 0.18);
+}
+
+/* Animazione barra: 10s per allinearsi all’auto-hide JS */
+@keyframes ip-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ===========================
+   Mobile / schermi stretti
+   =========================== */
+@media (max-width: 782px) {
+  /* Contenitore: usa tutta la larghezza con margini */
+  .ip-admin-toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    gap: 10px;
+  }
+
+  /* Toast: niente min-width fissa, usa 100% */
+  .ip-admin-toast {
+    min-width: auto;
+    max-width: 100%;
+    border-radius: 10px;
+    transform: translateY(12px); /* niente X */
+  }
+
+  .ip-admin-toast.ip-admin-toast-show {
+    transform: translateY(0);
+  }
+
+  /* Header più compatto */
+  .ip-admin-toast-header {
+    padding: 6px 10px 4px;
+  }
+
+  .ip-admin-toast-title {
+    font-size: 11px;
+    padding-right: 60px; /* badge un po' più corto */
+  }
+
+  .ip-admin-toast-title::after {
+    font-size: 9px;
+    padding: 1px 5px;
+    letter-spacing: 0.12em;
+  }
+
+  /* Corpo: meno padding, icona più piccola */
+  .ip-admin-toast-body {
+    padding: 8px 10px 10px 40px;
+    font-size: 12px;
+  }
+
+  .ip-admin-toast-body::before {
+    left: 10px;
+    top: 10px;
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+  }
+
+  .ip-admin-toast-body p:nth-of-type(2),
+  .ip-admin-toast-reason {
+    font-size: 11px;
+  }
+
+  /* Bottone: un po' più piccolo e con meno padding */
+  .ip-admin-toast-actions {
+    margin-top: 6px;
+  }
+
+  .ip-admin-toast-btn {
+    padding: 5px 10px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Extra tiny (molto stretti, tipo iPhone in orizzontale vecchi) */
+@media (max-width: 480px) {
+  .ip-admin-toast-container {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+  }
+
+  .ip-admin-toast {
+    border-radius: 8px;
+  }
+
+  .ip-admin-toast-body {
+    padding: 8px 9px 9px 36px;
+  }
+
+  .ip-admin-toast-body::before {
+    left: 8px;
+    top: 9px;
+    width: 20px;
+    height: 20px;
+  }
+}
+/* 🔥 Disattiva completamente la barra di caricamento del toast */
+.ip-admin-toast::after,
+.ip-admin-toast .ip-admin-toast-progress {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  animation: none !important;
+}
+/* Stato iniziale del toast (prima dell'aggiunta della classe .ip-admin-toast-show) */
+.ip-admin-toast {
+  opacity: 0;
+  transform: translateY(12px);   /* 🔥 leggero scroll verso l’alto */
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.25s ease-out;
+}
+
+/* Stato visibile */
+.ip-admin-toast.ip-admin-toast-show {
+  opacity: 1;
+  transform: translateY(0);
+}

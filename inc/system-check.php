@@ -49,37 +49,41 @@ class IronPhantom_System_Check {
             [ $this, 'render_system_check_page' ]
         );
 
-        // Submenu: Cloud Console
+
+        // Submenu: IronPhantom Pro
         add_submenu_page(
             'ironphantom-dashboard',
-            'Access Cloud Console',
-            'Access Cloud Console',
+            'IronPhantom Pro',
+            'IronPhantom Pro',
             'manage_options',
-            'ironphantom-cloud-console',
-            [ $this, 'render_cloud_console_page' ]
+            'ironphantom-pro',
+            'ironphantom_render_pro_coming_soon_page'
         );
     }
 
     /** Load CSS & JS (also for Cloud Console page) */
     public function enqueue_assets( $hook ) {
+
+        if ( empty( $hook ) ) return;
+
         if (
-            $hook !== 'toplevel_page_ironphantom-dashboard' &&
-            $hook !== 'ironphantom_page_ironphantom-system-check' &&
-            $hook !== 'ironphantom_page_ironphantom-cloud-console'
+            strpos( $hook, 'ironphantom-dashboard' ) === false &&
+            strpos( $hook, 'ironphantom-system-check' ) === false &&
+            strpos( $hook, 'ironphantom-pro' ) === false
         ) {
             return;
         }
 
         wp_enqueue_style(
             'ironphantom-system-check',
-            plugin_dir_url( __FILE__ ) . '../assets/css/system-check.css',
+            plugins_url( 'assets/css/system-check.css', dirname( __FILE__ ) ),
             [],
             '1.0.9'
         );
 
         wp_enqueue_script(
             'ironphantom-system-check',
-            plugin_dir_url( __FILE__ ) . '../assets/system-check.js',
+            plugins_url( 'assets/system-check.js', dirname( __FILE__ ) ),
             [ 'jquery' ],
             '1.0.9',
             true
@@ -89,6 +93,16 @@ class IronPhantom_System_Check {
             'ajax_url' => admin_url( 'admin-ajax.php' ),
             'nonce'    => wp_create_nonce( 'ironphantom_system_check_nonce' ),
         ]);
+
+        // css per la pagina ironphantom PRO
+        if ( strpos( $hook, 'ironphantom-pro' ) !== false ) {
+            wp_enqueue_style(
+                'ironphantom-coming-soon-pro',
+                plugins_url( 'assets/css/coming-soon-pro.css', dirname( __FILE__ ) ),
+                [ 'ironphantom-system-check' ],
+                filemtime( plugin_dir_path( dirname( __FILE__ ) ) . 'assets/css/coming-soon-pro.css' )
+            );
+        }
     }
 
     /** Main dashboard */

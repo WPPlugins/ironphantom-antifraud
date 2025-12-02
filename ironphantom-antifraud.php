@@ -3,7 +3,7 @@
  * Plugin Name: IronPhantom Antifraud
  * Plugin URI: https://redflagai.tech/
  * Description: Integrazione antifrode con MGFirewallAI per WooCommerce.
- * Version: 1.0.9
+ * Version: 1.0.10
  * Author: IronPhantom Team
  * Author URI: https://redflagai.tech
  * License: GPL-2.0-or-later
@@ -153,7 +153,7 @@ if (!function_exists('ironphantom_log_debug')) {
         }
     }
 }
-add_action('init', function(){ ironphantom_log_debug("🚀 Plugin IronPhantom caricato (init)."); });
+add_action('init', function(){ ironphantom_log_debug(" Plugin IronPhantom caricato (init)."); });
 
 
 // ====== Impostazioni WooCommerce (manteniamo tua area Generali) ======
@@ -169,7 +169,7 @@ function ironphantom_add_api_key_field( $settings ) {
 
         // Consenso
         $settings[] = array(
-            'name' => 'Abilita invio dati (consenso)',
+            'name' => "Enable data sharing (consent)",
             'id'   => IRONPHANTOM_OPT_ENABLED,
             'type' => 'checkbox',
             'desc' => 'I agree to securely share limited data with IronPhantom for fraud prevention analysis.',
@@ -178,7 +178,7 @@ function ironphantom_add_api_key_field( $settings ) {
         // API Key
         $settings[] = array(
             'name'     => 'IronPhantom API Key',
-            'desc_tip' => 'Chiave API fornita da MGFirewallAI.',
+            'desc_tip' => "API key provided by MGFirewallAI.",
             'id'       => IRONPHANTOM_OPT_APIKEY,
             'type'     => 'text',
             'css'      => 'min-width:300px;',
@@ -194,7 +194,7 @@ function ironphantom_add_api_key_field( $settings ) {
 
         // Debug
         $settings[] = array(
-            'name' => 'Abilita log diagnostici',
+            'name' => "Enable diagnostic logging",
             'id'   => IRONPHANTOM_OPT_DEBUG,
             'type' => 'checkbox',
             'desc' => 'Generates anonymized diagnostic logs (for debugging only).',
@@ -512,3 +512,8 @@ if ( file_exists( $toast_path ) ) {
 // === IronPhantom System Check ===
 // Carica la dashboard “Compatibility Check” solo se API key è valida
 require_once plugin_dir_path(__FILE__) . 'inc/system-check.php';
+// aggiunta coming soon
+require_once IRONPHANTOM_PLUGIN_Path . 'inc/coming-soon-pro.php';
+
+// 🔔 Notifiche toast intelligenti in System Check
+require_once IRONPHANTOM_PLUGIN_Path . 'inc/toast-admin-notification.php';
