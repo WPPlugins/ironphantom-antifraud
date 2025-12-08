@@ -12,31 +12,56 @@ if (!defined('ABSPATH')) {
 ?>
 <Style></Style>
 <div class="ironphantom_on_activation_modal_overlay">
-  
-    <div class="ironphantom_on_activation_modal" id="ironphantom_on_activation_modal">
+  <div class="ironphantom_on_activation_modal" id="ironphantom_on_activation_modal">
 
-      <!-- View 1: Get Started -->
-      <div class="ironphantom_on_activation_modal_view ironphantom_on_activation_modal_view_1 active" id="ironphantom_on_activation_modal_view_1">
-        <div class="ironphantom_on_activation_view_icon">
-          <img src="<?php echo wp_kses_post($logo_url); ?>" alt="Logo" />
-        </div>
+    <div class="ironphantom_on_activation_modal_view ironphantom_on_activation_modal_view_1 active" id="ironphantom_on_activation_modal_view_1">
+      
+      <div class="ironphantom_on_activation_view_icon">
+        <img src="<?php echo wp_kses_post($logo_url); ?>" alt="Logo" />
+      </div>
 
-        <div class="ironphantom_on_activation_intro_text">
-          <h1 class="ironphantom_on_activation_modal_heading">Welcome to <span>ironPhantom Anti-Fraud</span></h1>
-          <p class="ironphantom_on_activation_modal_sub_heading">
-            Secure your WooCommerce store with AI-powered fraud protection. This takes less than a minute.
-          </p>
-        </div>
+      <div class="ironphantom_on_activation_intro_text">
+        <h1 class="ironphantom_on_activation_modal_heading">
+          Welcome to <span>ironPhantom Anti-Fraud</span>
+        </h1>
 
-        <div class="ironphantom_on_activation_actions" style="justify-content:center;">
-          <button class="ironphantom_on_activation_button ironphantom_on_activation_save_btn ironphantom_on_activation_get_started_btn" id="ironphantom_on_activation_get_started_btn">
-            Start Setup
-          </button>
-        </div>
         <p class="ironphantom_on_activation_modal_sub_heading">
-          By continuing, you agree to the Privacy Policy
+          🛡️ Protect your WooCommerce store with real-time AI fraud detection.
+        </p>
+
+        <p class="ironphantom_on_activation_modal_sub_heading">
+          ⭐ <strong>Activation is free</strong> – requesting your key has no cost.
+        </p>
+
+        <p class="ironphantom_on_activation_modal_sub_heading">
+          📧 <strong>No registration required</strong> – just your email and domain.
+        </p>
+
+        <p class="ironphantom_on_activation_modal_sub_heading">
+          ✉️ <strong>No spam guarantee</strong> – your email will only be used for activation.
+        </p>
+
+        <p class="ironphantom_on_activation_modal_sub_heading">
+          🕒 Activation takes <strong>less than 1 minute</strong>.
+        </p>
+
+        <p class="ironphantom_on_activation_modal_sub_heading">
+          🔐 <strong>Your data is private</strong> – we don't share anything with anyone.
         </p>
       </div>
+
+      <div class="ironphantom_on_activation_actions">
+        <button class="ironphantom_on_activation_button ironphantom_on_activation_save_btn ironphantom_on_activation_get_started_btn" id="ironphantom_on_activation_get_started_btn">
+          🚀 Start Setup – It’s Free
+        </button>
+      </div>
+
+      <p class="ironphantom_on_activation_modal_sub_heading privacy-note">
+         By continuing, you confirm you agree to our <a href="https://redflagai.tech/privacy-policy" target="_blank">Privacy Policy</a>.
+      </p>
+    </div>
+
+
 
       <!-- View 2: Email and Domain -->
       <div class="ironphantom_on_activation_modal_view ironphantom_on_activation_modal_view_2" id="ironphantom_on_activation_modal_view_2">
