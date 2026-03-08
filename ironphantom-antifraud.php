@@ -3,7 +3,7 @@
  * Plugin Name: IronPhantom Antifraud
  * Plugin URI: https://redflagai.tech/
  * Description: Integrazione antifrode con MGFirewallAI per WooCommerce.
- * Version: 1.0.11
+ * Version: 1.0.12
  * Author: IronPhantom Team
  * Author URI: https://redflagai.tech
  * License: GPL-2.0-or-later
@@ -15,6 +15,15 @@
  */
 
 if ( ! defined('ABSPATH') ) { exit; }
+
+add_action( 'plugins_loaded', function () {
+    load_plugin_textdomain(
+        'ironphantom',
+        false,
+        dirname( plugin_basename( __FILE__ ) ) . '/languages'
+    );
+});
+
 
 //Plugin Files URL
 
@@ -112,14 +121,38 @@ register_deactivation_hook(__FILE__, 'ironphantom_on_deactivate');
 // ====== Disinstallazione ======
 function ironphantom_on_uninstall() {
 
-    // Cancella tutte le opzioni salvate
+    // 🔑 Recupera API key PRIMA di cancellarla
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+
+    // 🌐 Avvisa il backend (se abbiamo una key)
+    if ( ! empty($api_key) ) {
+
+        wp_remote_post(
+            'https://redflagai.tech/api/wp/uninstall',
+            [
+                'headers' => [
+                    'X-API-Key'    => $api_key,
+                    'Content-Type' => 'application/json',
+                    'Accept'       => 'application/json',
+                ],
+                'body'      => wp_json_encode([
+                    'domain'  => get_site_url(),
+                    'confirm' => true,
+                    'source'  => 'wp_uninstall',
+                ]),
+                'timeout'   => 8,
+                'sslverify' => true,
+            ]
+        );
+    }
+
+    // 🧹 ORA pulizia WordPress 
     delete_option(IRONPHANTOM_OPT_APIKEY);
     delete_option(IRONPHANTOM_OPT_ENABLED);
     delete_option(IRONPHANTOM_OPT_DEBUG);
     delete_option('ironphantom_last_http');
     delete_option('ironphantom_activation_modal');
 
-    // Cancella meta ordini
     if ( function_exists('delete_post_meta_by_key') ) {
         delete_post_meta_by_key('ironphantom_tx_id');
         delete_post_meta_by_key('ironphantom_risk_level');
@@ -127,19 +160,23 @@ function ironphantom_on_uninstall() {
         delete_post_meta_by_key('ironphantom_sent');
     }
 
-    // Cancella meta utente
     delete_metadata('user', 0, 'ironphantom_appena_loggato', '', true);
 
-    // Pulizia HPOS
     global $wpdb;
     $hpos_meta = $wpdb->prefix . 'wc_orders_meta';
     if ( $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $hpos_meta ) ) === $hpos_meta ) {
         $keys = array('ironphantom_tx_id','ironphantom_risk_level','ironphantom_motivi','ironphantom_sent');
         $placeholders = implode(',', array_fill(0, count($keys), '%s'));
-        $wpdb->query( $wpdb->prepare("DELETE FROM `$hpos_meta` WHERE meta_key IN ($placeholders)", ...$keys) );
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM `$hpos_meta` WHERE meta_key IN ($placeholders)",
+                ...$keys
+            )
+        );
     }
 }
 register_uninstall_hook(__FILE__, 'ironphantom_on_uninstall');
+
 
 
 // ====== Logger ======
@@ -397,7 +434,6 @@ function ironphantom_check_api_key_and_send($order_id, $order_data = null){
 add_action('wp_login', function($user_login, $user){ update_user_meta($user->ID, 'ironphantom_appena_loggato', 1); }, 10, 2);
 
 // 1️⃣ Enqueue blank handles (always)
-// 1️⃣ Enqueue blank handles
 function ironphantom_enqueue_toast_assets() {
 
     wp_enqueue_script('jquery');
@@ -454,7 +490,7 @@ function iron_phn_enqueue_scripts() {
         'iron_phn_modaljs', // ✅ Script handle
         plugin_dir_url( __FILE__ ) . 'assets/modal.js', // JS file path
         array('jquery'), // Dependencies
-        '1.0.1',
+        filemtime( plugin_dir_path( __FILE__ ) . 'assets/modal.js' ),
         true // Load in footer
     );
 
@@ -463,7 +499,7 @@ function iron_phn_enqueue_scripts() {
         'iron_phn_styles', // Handle
         plugin_dir_url( __FILE__ ). 'assets/css/styles.css', // CSS path
         array(),
-        '1.0.1',
+        filemtime( plugin_dir_path( __FILE__ ) . 'assets/css/styles.css' ),
         'all'
     );
 
@@ -497,6 +533,805 @@ function iron_phn_show_activation_modal() {
 }
 
 
+// 2️⃣ AJAX — Skip setup (resume installation)
+add_action('wp_ajax_ironphantom_on_activation_skip_setup', 'ironphantom_on_activation_skip_setup');
+
+function ironphantom_on_activation_skip_setup() {
+    check_ajax_referer('iron_phantom_nonce_action', 'nonce');
+
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error(['message' => 'Unauthorized']);
+    }
+
+    // 🧠 Segna installazione sospesa
+    update_option('ironphantom_resume_installation', 'yes');
+
+    // ❌ Evita riapertura automatica del wizard
+    update_option('ironphantom_activation_modal', 'no');
+
+    wp_send_json_success([
+        'resume'  => true,
+        'message' => 'Installation paused. Resume from WP Admin sidebar.'
+    ]);
+}
+
+
+// -------------------------------------------------
+// ADMIN MENU: Resume IronPhantom Installation
+// -------------------------------------------------
+add_action('admin_menu', 'ironphantom_register_resume_menu');
+
+function ironphantom_register_resume_menu() {
+
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    if (get_option('ironphantom_resume_installation', 'no') !== 'yes') {
+        return;
+    }
+
+    add_menu_page(
+        'Resume IronPhantom Installation',
+        'Resume IronPhantom',
+        'manage_options',
+        'ironphantom-resume-installation',
+        'ironphantom_render_resume_page',
+        'dashicons-shield-alt',
+        56
+    );
+}
+
+function ironphantom_render_resume_page() {
+    echo '<div class="wrap">';
+    echo '<h1>IronPhantom Installation</h1>';
+    echo '<p>Setup is paused. Click below to continue.</p>';
+    echo '<button class="button button-primary" id="ironphantom_resume_open">Continue Installation</button>';
+    echo '</div>';
+}
+
+// -------------------------------------------------
+// AJAX: Resume Installation (riapre il wizard)
+// -------------------------------------------------
+add_action('wp_ajax_ironphantom_resume_installation', 'ironphantom_resume_installation');
+
+function ironphantom_resume_installation() {
+    check_ajax_referer('iron_phantom_nonce_action', 'nonce');
+
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error(['message' => 'Unauthorized']);
+        wp_die();
+    }
+
+    // ✅ Forza riapertura wizard alla prossima pagina admin
+    update_option('ironphantom_activation_modal', 'yes');
+
+    wp_send_json_success(['ok' => true]);
+    wp_die();
+}
+
+
+// -------------------------------------------------
+// Assets (JS) solo sulla pagina Resume
+// -------------------------------------------------
+add_action('admin_enqueue_scripts', 'ironphantom_resume_assets');
+
+function ironphantom_resume_assets($hook) {
+
+    // Carica SOLO sulla pagina top-level del menu "Resume"
+    if ( $hook !== 'toplevel_page_ironphantom-resume-installation' ) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'ironphantom-resume-js',
+        plugin_dir_url(__FILE__) . 'assets/ironphantom-resume.js',
+        ['jquery'],
+        '1.0.0',
+        true
+    );
+
+    // Passa ajaxurl e nonce al JS (modo robusto)
+    wp_localize_script('ironphantom-resume-js', 'ironphantomnonce', [
+        'ajaxurl' => admin_url('admin-ajax.php'),
+        'nonce'   => wp_create_nonce('iron_phantom_nonce_action'),
+    ]);
+}
+
+// -------------------------------------------------
+// Assets (CSS + JS) solo sulla Dashboard IronPhantom
+// -------------------------------------------------
+add_action('admin_enqueue_scripts', 'ironphantom_dashboard_assets');
+
+function ironphantom_dashboard_assets($hook) {
+
+    // ✅ carica solo nelle pagine IronPhantom (robusto)
+    if ( strpos($hook, 'ironphantom') === false ) {
+        return;
+    }
+
+    wp_enqueue_style(
+        'ironphantom-dashboard-css',
+        plugin_dir_url(__FILE__) . 'assets/css/ironphantom-dashboard.css',
+        [],
+        filemtime(plugin_dir_path(__FILE__) . 'assets/css/ironphantom-dashboard.css')
+    );
+
+    wp_enqueue_script(
+        'ironphantom-dashboard-js',
+        plugin_dir_url(__FILE__) . 'assets/ironphantom-dashboard.js',
+        [],
+        filemtime(plugin_dir_path(__FILE__) . 'assets/ironphantom-dashboard.js'),
+        true
+    );
+
+    wp_localize_script('ironphantom-dashboard-js', 'IronPhantomDashboard', [
+        'ajaxurl' => admin_url('admin-ajax.php'),
+        'admin_url' => admin_url(),
+        'nonce'   => wp_create_nonce('ironphantom_dashboard_nonce'),
+    ]);
+}
+
+// =============================================================
+// ASSETS: CEREBRUS-X TOAST (ADMIN – GLOBAL LOAD)
+// -------------------------------------------------------------
+// Scopo:
+//  - Caricare il JavaScript del toast Cerebrus-X in area admin
+//  - Il file JS decide autonomamente SE e DOVE attivarsi
+//    (filtro lato browser basato su URL / pagina corrente)
+//
+// Motivazione architetturale:
+//  - Evitiamo dipendenze fragili da $hook WordPress
+//  - Manteniamo coerenza con gli altri toast IronPhantom
+//  - Il backend PHP si limita a esporre AJAX + config
+//
+// Sicurezza:
+//  - Nessuna API key esposta lato client
+//  - Comunicazione protetta via admin-ajax + nonce
+//
+// Note:
+//  - Il toast può essere FREE (solo notifica)
+//  - Il comportamento PRO è demandato al backend Flask
+// =============================================================
+// =============================================================
+// ASSETS: CEREBRUS-X TOAST (ADMIN – GLOBAL)
+// =============================================================
+add_action('admin_enqueue_scripts', function () {
+
+    // =========================
+    // CSS — CEREBRUS-X TOAST
+    // =========================
+    wp_enqueue_style(
+        'ironphantom-cerebrusx-css',
+        plugin_dir_url(__FILE__) . 'assets/css/ironphantom-cerebrusx.css',
+        [],
+        filemtime(
+            plugin_dir_path(__FILE__) . 'assets/css/ironphantom-cerebrusx.css'
+        )
+    );
+
+    // =========================
+    // JS — CEREBRUS-X TOAST
+    // =========================
+    wp_enqueue_script(
+        'ironphantom-cerebrusx-js',
+        plugin_dir_url(__FILE__) . 'assets/ironphantom-cerebrusx.js',
+        [],
+        filemtime(
+            plugin_dir_path(__FILE__) . 'assets/ironphantom-cerebrusx.js'
+        ),
+        true
+    );
+
+    // =========================
+    // LOCALIZE — AJAX (ESISTENTE)
+    // =========================
+    wp_localize_script(
+        'ironphantom-cerebrusx-js',
+        'ironphantom_ajax',
+        [
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce'    => wp_create_nonce('ironphantom_dashboard_nonce')
+        ]
+    );
+
+    // =========================
+    // LOCALIZE — i18n (NUOVO)
+    // =========================
+    wp_localize_script(
+        'ironphantom-cerebrusx-js',
+        'CerebrusXI18n',
+        [
+            'monitoring_alert' => __( 'Monitoring Alert', 'ironphantom' ),
+            'new_user'         => __( 'New user', 'ironphantom' ),
+            'orders'           => __( 'orders', 'ironphantom' ),
+            'no_behavior'      => __( 'No behavioral analysis available', 'ironphantom' ),
+            'manual_verify'    => __( 'Manual verification recommended', 'ironphantom' ),
+            'upgrade_pro'      => __( 'Upgrade to PRO for advanced analysis', 'ironphantom' ),
+        ]
+    );
+});
+
+
+// =================================================
+// AJAX: IronPhantom Dashboard - Get Transactions (LIVE)
+// =================================================
+add_action('wp_ajax_ironphantom_get_transactions', 'ironphantom_get_transactions');
+add_action('wp_ajax_nopriv_ironphantom_get_transactions', 'ironphantom_get_transactions');
+
+function ironphantom_get_transactions() {
+
+    ironphantom_log_debug('[TX-AJAX 01] ironphantom_get_transactions CALLED');
+
+    // 🔐 Solo admin
+    if ( ! current_user_can('manage_options') ) {
+        ironphantom_log_debug('[TX-AJAX 02] current_user_can FAILED');
+        wp_send_json_error('Unauthorized');
+    }
+    ironphantom_log_debug('[TX-AJAX 02] current_user_can OK');
+
+    // 🔐 Nonce
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        ironphantom_log_debug('[TX-AJAX 03] NONCE INVALID OR MISSING');
+        wp_send_json_error('Invalid nonce');
+    }
+    ironphantom_log_debug('[TX-AJAX 03] nonce OK');
+
+    // 🔑 API key
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        ironphantom_log_debug('[TX-AJAX 04] API KEY MISSING');
+        wp_send_json_error('API key missing');
+    }
+    ironphantom_log_debug('[TX-AJAX 04] API key OK');
+
+    // 🌐 Endpoint backend
+    $endpoint = 'https://redflagai.tech/api/dashboard/transactions?limit=50';
+    ironphantom_log_debug('[TX-AJAX 05] Calling backend');
+
+    $response = wp_remote_get($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'    => 'application/json',
+        ],
+        'timeout'   => 15,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        ironphantom_log_debug('[TX-AJAX 06] wp_remote_get ERROR: ' . $response->get_error_message());
+        wp_send_json_error('Backend unreachable');
+    }
+
+    $http_code = wp_remote_retrieve_response_code($response);
+    ironphantom_log_debug('[TX-AJAX 06] Backend HTTP CODE: ' . $http_code);
+
+    $body = wp_remote_retrieve_body($response);
+
+    $data = json_decode($body, true);
+    if ( json_last_error() !== JSON_ERROR_NONE ) {
+        ironphantom_log_debug('[TX-AJAX 08] JSON decode error: ' . json_last_error_msg());
+    } else {
+        ironphantom_log_debug('[TX-AJAX 08] JSON decoded');
+    }
+
+    if (
+        ! isset($data['ok']) ||
+        $data['ok'] !== true ||
+        ! isset($data['transactions']) ||
+        ! is_array($data['transactions'])
+    ) {
+        ironphantom_log_debug('[TX-AJAX 09] Invalid backend structure');
+        wp_send_json_error('Invalid backend response');
+    }
+
+    ironphantom_log_debug('[TX-AJAX 10] Transactions count: ' . count($data['transactions']));
+
+    $mapped = [];
+
+    foreach ($data['transactions'] as $i => $tx) {
+
+        // log minimale e sicuro
+        ironphantom_log_debug(
+            '[TX-AJAX 11] TX #' . $i .
+            ' tx_id=' . ($tx['tx_id'] ?? 'n/a') .
+            ' action=' . ($tx['action'] ?? 'n/a')
+        );
+
+        $action = $tx['action'] ?? 'allow';
+
+        $level = $action === 'alert'
+            ? 'high'
+            : ($action === 'monitor'
+                ? 'medium'
+                : 'low');
+
+        $mapped[] = [
+            'tx_id'     => $tx['tx_id'] ?? '—',
+            'order_id'  => $tx['order_id'] ?? null,
+            'timestamp' => $tx['timestamp'] ?? null,
+
+            'ip' => $tx['ip_masked']
+                ?? (! empty($tx['ip_status'])
+                    ? strtoupper($tx['ip_status']) . ' IP'
+                    : '—'),
+
+            'amount' => isset($tx['amount']) && $tx['amount'] !== null
+                ? number_format((float)$tx['amount'], 2)
+                : '—',
+
+            'motivi'  => $tx['motivi'] ?? [],
+            'reasons' => $tx['motivi'] ?? [],
+
+            'status' => strtoupper($action),
+            'level'  => $level,
+
+            'ip_risk_level' => $tx['ip_status'] ?? $level,
+        ];
+    }
+
+    ironphantom_log_debug('[TX-AJAX 12] Mapped transactions: ' . count($mapped));
+
+    wp_send_json_success($mapped);
+}
+
+
+
+
+// =================================================
+// AJAX: IronPhantom Dashboard - Alerts LIVE
+// =================================================
+add_action('wp_ajax_ironphantom_get_alerts_live', 'ironphantom_get_alerts_live');
+
+function ironphantom_get_alerts_live() {
+
+    // 🔐 Solo admin
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    // 🔐 Nonce
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        wp_send_json_error('Invalid nonce');
+    }
+
+    // 🔑 API key salvata nel plugin
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        wp_send_json_error('API key missing');
+    }
+
+    // ✅ ENDPOINT ALERTS LIVE
+    $endpoint = 'https://redflagai.tech/api/dashboard/alerts';
+
+    $response = wp_remote_get($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'    => 'application/json',
+        ],
+        'timeout'   => 10,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        wp_send_json_error('Backend unreachable');
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ( ! is_array($body) ) {
+        wp_send_json_error('Invalid backend response');
+    }
+
+    wp_send_json_success($body);
+}
+
+
+// =================================================
+// AJAX: IronPhantom Dashboard - SYSTEM STATUS LIVE
+// =================================================
+add_action('wp_ajax_ironphantom_get_system_status', 'ironphantom_get_system_status');
+
+function ironphantom_get_system_status() {
+
+    // 🔐 Solo admin
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    // 🔐 Nonce
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        wp_send_json_error('Invalid nonce');
+    }
+
+    // 🔑 API key salvata nel plugin
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        wp_send_json_error('API key missing');
+    }
+
+    // ✅ ENDPOINT SYSTEM STATUS
+    $endpoint = 'https://redflagai.tech/api/dashboard/system_status';
+
+    $response = wp_remote_get($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'    => 'application/json',
+        ],
+        'timeout'   => 10,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        wp_send_json_error('Backend unreachable');
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ( ! is_array($body) || empty($body['system']) ) {
+        wp_send_json_error('Invalid backend response');
+    }
+
+    wp_send_json_success($body['system']);
+}
+
+// =================================================
+// AJAX: IronPhantom Dashboard - CEREBRUS-X STATUS
+// =================================================
+add_action('wp_ajax_ironphantom_get_cerebrusx_status', 'ironphantom_get_cerebrusx_status');
+
+function ironphantom_get_cerebrusx_status() {
+
+    // 🔐 Solo admin (coerente con dashboard)
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_success([
+            'fire' => false
+        ]);
+    }
+
+    // 🔐 Nonce
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        wp_send_json_success([
+            'fire' => false
+        ]);
+    }
+
+    // 🔑 API key salvata nel plugin
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        wp_send_json_success([
+            'fire' => false
+        ]);
+    }
+
+    // ✅ ENDPOINT CEREBRUS-X
+    $endpoint = 'https://redflagai.tech/api/cerebrusx/status';
+
+    $response = wp_remote_post($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'    => 'application/json',
+        ],
+        'timeout'   => 10,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        wp_send_json_success([
+            'fire' => false
+        ]);
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    // 🔥 FIX CRITICO PER IL TOAST
+    // Mai wp_send_json_error → il JS non lo gestisce
+    if ( ! is_array($body) ) {
+        wp_send_json_success([
+            'fire' => false
+        ]);
+    }
+
+    // 🔁 Ritorniamo ESATTAMENTE ciò che arriva da Flask
+    wp_send_json_success($body);
+}
+
+// =============================================================
+// AJAX: Suspicious Activity Monitor (FREE – Real-Time)
+// -------------------------------------------------------------
+// Scopo:
+//  Proxy sicuro WordPress → Flask (Cerebrus-X)
+//
+// Cosa fa:
+//  - Recupera lo stato di attività sospetta per il merchant
+//  - Analizza pattern operativi recenti lato server:
+//      • frequenza tentativi di pagamento
+//      • possibili sessioni di card testing
+//      • pattern di ghost orders
+//  - NON esegue logica antifrode nel plugin
+//  - NON accede direttamente al database
+//
+// Flusso:
+//  Dashboard JS
+//      → wp_ajax_ironphantom_get_suspicious_activity
+//      → Flask API (/api/suspicious_activity/status)
+//      → fraud.db (analisi comportamentale)
+//      → JSON normalizzato per UI
+//
+// Sicurezza:
+//  - Accesso limitato a utenti autorizzati
+//  - Verifica nonce WordPress
+//  - Autenticazione tramite API key
+//
+// Output:
+//  - JSON stabile per aggiornamento live dashboard
+// =============================================================
+
+add_action(
+    'wp_ajax_ironphantom_get_suspicious_activity',
+    'ironphantom_get_suspicious_activity'
+);
+
+function ironphantom_get_suspicious_activity() {
+
+    // 🔐 Solo admin (COERENTE CON DASHBOARD)
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    // 🔐 Nonce (UGUALE A TUTTE LE ALTRE CARD)
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        wp_send_json_error('Invalid nonce');
+    }
+
+    // 🔑 API key
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        wp_send_json_error('API key missing');
+    }
+
+    // 🔗 ENDPOINT FLASK
+    $endpoint = 'https://redflagai.tech/api/suspicious_activity/status';
+
+    $response = wp_remote_post($endpoint, [
+        'headers' => [
+            'X-API-Key'    => $api_key,
+            'Accept'       => 'application/json',
+            'Content-Type' => 'application/json',
+        ],
+        'body'      => wp_json_encode([
+            'site'    => get_site_url(),
+            'user_id' => get_current_user_id(),
+            'window'  => '15m',
+        ]),
+        'timeout'   => 10,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        wp_send_json_error('Backend unreachable');
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ( ! is_array($body) ) {
+        wp_send_json_error('Invalid backend response');
+    }
+
+    // =========================================================
+    // 🔁 ADAPTER BACKEND → DASHBOARD (FIX DEFINITIVO)
+    // - NON rinomina le chiavi
+    // - Mantiene il contratto JSON del backend Flask
+    // =========================================================
+    wp_send_json_success([
+        'multiple_payment_attempts' => $body['multiple_payment_attempts'] ?? 'Monitoring',
+        'possible_card_testing'     => $body['possible_card_testing'] ?? 'Not detected',
+        'ghost_orders_pattern'      => $body['ghost_orders_pattern'] ?? 'None',
+        'current_focus'             => $body['current_focus'] ?? 'Bot activity monitoring',
+    ]);
+}
+
+
+// =================================================
+// AJAX: IronPhantom Dashboard - Dismiss Transaction
+// =================================================
+add_action('wp_ajax_ironphantom_dismiss_transaction', 'ironphantom_dismiss_transaction');
+
+function ironphantom_dismiss_transaction() {
+
+    // 🔐 Solo admin
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    // 🔐 Nonce
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        wp_send_json_error('Invalid nonce');
+    }
+
+    // 📌 TX ID
+    $tx_id = isset($_POST['tx_id']) ? sanitize_text_field($_POST['tx_id']) : '';
+    if ( empty($tx_id) ) {
+        wp_send_json_error('Missing tx_id');
+    }
+
+    // 🔑 API key salvata nel plugin (come fai già)
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        wp_send_json_error('API key missing');
+    }
+
+    // ✅ ENDPOINT MGFirewall
+    $endpoint = "https://redflagai.tech/api/alerts/{$tx_id}/dismiss";
+
+    $response = wp_remote_post($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'    => 'application/json',
+        ],
+        'timeout'   => 10,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        wp_send_json_error('Backend unreachable');
+    }
+
+    $code = wp_remote_retrieve_response_code($response);
+    if ( $code !== 200 ) {
+        wp_send_json_error('Dismiss failed');
+    }
+
+    wp_send_json_success(['status' => 'dismissed']);
+}
+
+
+// =============================================================
+// AJAX: Cerebrus-X System Status (TOP CARD)
+// -------------------------------------------------------------
+// Scopo:
+//  Proxy sicuro WordPress → Flask
+//
+// Cosa fa:
+//  - Recupera lo stato del motore Cerebrus-X
+//  - Fornisce capability attive (NO logica antifrode)
+//  - Usato SOLO per la card:
+//      Cerebrus-X
+//      • Behavioral Engine
+//      • Anomaly Detection
+//      • Learning Mode
+//
+// Flusso:
+//  Dashboard JS
+//      → wp_ajax_ironphantom_get_cerebrusx_system
+//      → Flask API (/api/dashboard/cerebrusx/status)
+//      → JSON capability
+//
+// Sicurezza:
+//  - Solo admin
+//  - Nonce WordPress
+//  - API key server-side (mai esposta)
+//
+// =============================================================
+
+add_action(
+    'wp_ajax_ironphantom_get_cerebrusx_system',
+    'ironphantom_get_cerebrusx_system'
+);
+
+function ironphantom_get_cerebrusx_system() {
+
+    // 🔐 Solo admin
+    if ( ! current_user_can('manage_options') ) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    // 🔐 Nonce
+    if (
+        ! isset($_POST['nonce']) ||
+        ! wp_verify_nonce($_POST['nonce'], 'ironphantom_dashboard_nonce')
+    ) {
+        wp_send_json_error('Invalid nonce');
+    }
+
+    // 🔑 API key
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        wp_send_json_error('API key missing');
+    }
+
+    // 🔗 ENDPOINT FLASK (Cerebrus-X status)
+    $endpoint = 'https://redflagai.tech/api/dashboard/cerebrusx/status';
+
+    $response = wp_remote_get($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'   => 'application/json',
+        ],
+        'timeout'   => 10,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        wp_send_json_error('Backend unreachable');
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ( ! is_array($body) || empty($body['ok']) || empty($body['cerebrusx']) ) {
+        wp_send_json_error('Invalid backend response');
+    }
+
+    // ✅ restituiamo SOLO la sezione utile alla card
+    wp_send_json_success($body['cerebrusx']);
+}
+
+// =================================================
+// IronPhantom SaaS — Remote MODE Resolver (PHP)
+// =================================================
+function ironphantom_get_remote_mode() {
+
+    // 🔐 Se non admin → FREE
+    if ( ! current_user_can('manage_options') ) {
+        return 'free';
+    }
+
+    // 🔑 API key
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+    if ( empty($api_key) ) {
+        return 'free';
+    }
+
+    // ✅ Endpoint CEREBRUS-X
+    $endpoint = 'https://redflagai.tech/api/cerebrusx/status';
+
+    $response = wp_remote_post($endpoint, [
+        'headers' => [
+            'X-API-Key' => $api_key,
+            'Accept'    => 'application/json',
+        ],
+        'timeout'   => 5,
+        'sslverify' => true,
+    ]);
+
+    if ( is_wp_error($response) ) {
+        return 'free';
+    }
+
+    if ( wp_remote_retrieve_response_code($response) !== 200 ) {
+        return 'free';
+    }
+
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    if ( ! is_array($body) ) {
+        return 'free';
+    }
+
+    // 🔐 L’UNICA verità arriva dal server
+    return ( ($body['mode'] ?? 'free') === 'pro' ) ? 'pro' : 'free';
+}
+
+
+
 // chiamata al toast shop 
 $toast_path = IRONPHANTOM_PLUGIN_Path . 'inc/toast_universal.php';
 if ( file_exists( $toast_path ) ) {
@@ -510,10 +1345,29 @@ if ( file_exists( $toast_path ) ) {
 
 
 // === IronPhantom System Check ===
-// Carica la dashboard “Compatibility Check” solo se API key è valida
+require_once plugin_dir_path(__FILE__) . 'inc/ironphantom-dashboard.php';
 require_once plugin_dir_path(__FILE__) . 'inc/system-check.php';
-// aggiunta coming soon
-require_once IRONPHANTOM_PLUGIN_Path . 'inc/coming-soon-pro.php';
+require_once plugin_dir_path(__FILE__) . 'inc/coming-soon-pro.php';
 
-// 🔔 Notifiche toast intelligenti in System Check
-require_once IRONPHANTOM_PLUGIN_Path . 'inc/toast-admin-notification.php';
+// =================================================
+// Admin Toast — attivo OVUNQUE tranne IronPhantom
+// =================================================
+if ( is_admin() ) {
+
+    $is_ironphantom_page = false;
+
+    // rileva TUTTE le pagine IronPhantom
+    if ( isset($_GET['page']) && is_string($_GET['page']) ) {
+        if ( strpos($_GET['page'], 'ironphantom') !== false ) {
+            $is_ironphantom_page = true;
+        }
+    }
+
+    // carica il toast SOLO se NON siamo in IronPhantom
+    if ( ! $is_ironphantom_page ) {
+        require_once plugin_dir_path(__FILE__) . 'inc/toast-admin-notification.php';
+    }
+}
+
+require_once plugin_dir_path(__FILE__) . 'inc/admin_toast_ping.php';
+require_once plugin_dir_path(__FILE__) . 'inc/ironphantom-cerebrusx.php';

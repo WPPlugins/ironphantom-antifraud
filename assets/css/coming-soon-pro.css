@@ -1,314 +1,254 @@
 /* ======================================================
-   IRONPHANTOM PRO — COMING SOON
-   Cyber Dark Red Mode — Matt Black Edition (WOW EFFECT)
-   ====================================================== */
+   IRONPHANTOM PRO — COMING SOON / PAYMENT
+   FULL WIDTH + FULL HEIGHT — WP ADMIN SAFE
+   SINGLE SOURCE OF TRUTH
+====================================================== */
 
-:root {
-  --iron-red: #ff3030;
-  --iron-red-light: #ff4a4a;
-  --iron-red-strong: #ff1f1f;
+/* ======================================================
+   TRUE FULL HEIGHT CHAIN (HTML → WP ADMIN)
+====================================================== */
 
-  /* NERO OPACO DEFINITIVO */
-  --iron-black: #000000;        /* black puro */
-  --iron-black-soft: #060606;   /* nero leggermente più morbido */
-  --iron-black-deep: #0a0a0a;   /* effetto opaco profondo */
-
-  --iron-gray-bg: var(--iron-black);        /* sfondo principale */
-  --iron-gray-dark: var(--iron-black-soft); /* card */
-  --iron-gray-darker: var(--iron-black-deep);
-
-  --iron-text: #f2f2f2;
-  --iron-muted: #9c9c9c;
-
-  --iron-glow: rgba(255, 30, 30, 0.45);
+html,
+body.wp-admin.toplevel_page_ironphantom-pro,
+body.wp-admin.toplevel_page_ironphantom-pro #wpwrap,
+body.wp-admin.toplevel_page_ironphantom-pro #wpbody,
+body.wp-admin.toplevel_page_ironphantom-pro #wpbody-content {
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
 }
 
 /* ======================================================
-   GLOBAL WRAPPER — matt black + glow red
-   ====================================================== */
+   REMOVE ADMIN MENU (LEFT GAP)
+====================================================== */
 
-.ironphantom-pro-page {
-  background: var(--iron-gray-bg);
-  padding: 40px;
-  border-radius: 14px;
-  color: var(--iron-text);
-  position: relative;
-  overflow: hidden;
-  box-shadow:
-    0 0 28px rgba(255, 30, 30, 0.15),
-    inset 0 0 30px rgba(255, 30, 30, 0.05);
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+body.wp-admin.toplevel_page_ironphantom-pro #adminmenuwrap,
+body.wp-admin.toplevel_page_ironphantom-pro #adminmenuback {
+    display: none;
+    width: 0;
 }
 
 /* ======================================================
-   HERO — deep black + soft red glow
-   ====================================================== */
+   FULL WIDTH RESET
+====================================================== */
+
+body.wp-admin.toplevel_page_ironphantom-pro #wpcontent,
+body.wp-admin.toplevel_page_ironphantom-pro #wpbody-content {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* ======================================================
+   GLOBAL BACKGROUND (NO WHITE AREAS)
+====================================================== */
+
+body.wp-admin.toplevel_page_ironphantom-pro {
+    background: radial-gradient(circle at top, #180000, #0a0a0d 60%);
+    overflow: hidden;
+}
+
+body.wp-admin.toplevel_page_ironphantom-pro #wpwrap {
+    background: transparent;
+}
+
+/* ======================================================
+   RESET
+====================================================== */
+
+.ironpro-page,
+.ironpro-page * {
+    box-sizing: border-box;
+}
+
+/* ======================================================
+   MAIN CONTAINER — TRUE FULL VIEWPORT
+====================================================== */
+
+.ironpro-page {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+
+    margin: 0;
+    padding: 40px;
+
+    background: radial-gradient(circle at top, #180000, #0a0a0d 60%);
+    color: #f2f2f2;
+
+    display: flex;
+    flex-direction: column;
+
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu;
+}
+
+/* ======================================================
+   HERO
+====================================================== */
 
 .ironpro-hero {
-  padding: 50px 26px;
-  border-radius: 18px;
-  margin: 10px 0 30px;
-  background: linear-gradient(145deg, #000000 0%, #0a0a0a 90%);
-  border: 1px solid rgba(255, 40, 40, 0.28);
-  box-shadow:
-    0 0 25px rgba(255, 40, 40, 0.25),
-    inset 0 0 40px rgba(255, 20, 20, 0.10);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Glow di sfondo */
-.ironpro-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 10% 0%, rgba(255, 40, 40, 0.22), transparent 65%);
-  opacity: 0.22;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Contenuto sopra il glow */
-.ironpro-hero > * {
-  position: relative;
-  z-index: 2;
-}
-
-/* ======================================================
-   LOGO
-   ====================================================== */
-
-.ironpro-logo-wrapper {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 22px;
+    text-align: center;
+    margin-bottom: 52px;
 }
 
 .ironpro-logo {
-  width: 90px;
-  height: 90px;
-  border-radius: 14px;
-  object-fit: contain;
-  background: radial-gradient(circle at 30% 0%, #330000, #000000);
-  box-shadow:
-    0 0 16px rgba(255, 40, 40, 0.55),
-    0 0 30px rgba(255, 40, 40, 0.35);
-  animation: iron-logo-neon 4s ease-in-out infinite;
+    width: 78px;
+    height: 78px;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 20px rgba(255,0,0,.75));
 }
-
-@keyframes iron-logo-neon {
-  0%, 100% { box-shadow: 0 0 18px rgba(255, 40, 40, 0.45); }
-  50%      { box-shadow: 0 0 32px rgba(255, 40, 40, 0.75); }
-}
-
-/* ======================================================
-   TITOLI HERO
-   ====================================================== */
 
 .ironpro-title {
-  font-size: 2.4rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  color: #ffffff;
-  text-shadow:
-    0 0 10px rgba(255, 40, 40, 0.6),
-    0 0 20px rgba(255, 10, 10, 0.4);
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    margin: 0;
 }
 
 .ironpro-title span {
-  color: var(--iron-red);
+    color: #ff2e2e;
 }
 
 .ironpro-subtitle {
-  font-size: 1rem;
-  color: #d6d6d6;
+    margin-top: 14px;
+    font-size: 15px;
+    color: #ffb3b3;
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
 }
 
-/* badge */
 .ironpro-badge {
-  margin-top: 20px;
-  padding: 8px 22px;
-  display: inline-block;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  background: rgba(255, 40, 40, 0.12);
-  border: 1px solid rgba(255, 60, 60, 0.45);
-  color: #ffffff;
-  text-transform: uppercase;
-  box-shadow: 0 0 12px rgba(255, 40, 40, 0.25);
+    display: inline-block;
+    margin-top: 22px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff2e2e, #9b0000);
+    border: 1px solid #ff4d4d;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 0 30px rgba(255,0,0,.65);
 }
 
 /* ======================================================
-   CARDS — deep matte black + soft inner glow
-   ====================================================== */
+   CONTENT
+====================================================== */
 
-.ironpro-card {
-  background: var(--iron-gray-dark);
-  border-radius: 14px;
-  padding: 28px;
-  border: 1px solid rgba(255, 40, 40, 0.22);
-  margin-bottom: 22px;
-  position: relative;
-  overflow: hidden;
-
-  box-shadow:
-    0 0 22px rgba(255, 40, 40, 0.18),
-    inset 0 0 20px rgba(255, 40, 40, 0.08);
-
-  transition: all 0.35s ease;
-}
-
-/* Effetto glow interno */
-.ironpro-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 0% 0%, rgba(255, 40, 40, 0.18), transparent 60%);
-  opacity: 0.22;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.ironpro-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 70, 70, 0.45);
-  box-shadow:
-    0 0 28px rgba(255, 40, 40, 0.22),
-    inset 0 0 26px rgba(255, 40, 40, 0.12);
-}
-
-.ironpro-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-.ironpro-card h2,
-.ironpro-card h3 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #ff4b4b;
-  font-size: 1.35rem;
-  font-weight: 700;
-  text-shadow:
-    0 0 10px rgba(255, 40, 40, 0.5),
-    0 0 18px rgba(255, 10, 10, 0.3);
-}
-
-.ironpro-card p,
-.ironpro-card ul,
-.ironpro-card li {
-  color: #e8e8e8;
-  font-size: 0.96rem;
-}
-
-.ironpro-card ul {
-  margin-top: 12px;
-  padding-left: 18px;
+.ironpro-content {
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 /* ======================================================
    GRID
-   ====================================================== */
+====================================================== */
 
 .ironpro-grid {
-  display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 28px;
+    margin-bottom: 44px;
+}
+
+/* ======================================================
+   CARDS
+====================================================== */
+
+.ironpro-card {
+    background: linear-gradient(180deg, #12131a, #0b0c11);
+    border: 1px solid rgba(255,70,70,.35);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 20px 48px rgba(0,0,0,.65);
+}
+
+.ironpro-card h3 {
+    margin-top: 0;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ironpro-card ul {
+    padding-left: 18px;
+    margin: 0;
+}
+
+.ironpro-card li {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #f0dcdc;
 }
 
 /* ======================================================
    CTA
-   ====================================================== */
+====================================================== */
 
-.ironpro-cta-wrapper {
-  margin-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.ironpro-cta-box {
+    text-align: center;
+    background: linear-gradient(180deg, #1a0000, #0b0c11);
+    border: 1px solid rgba(255,70,70,.45);
+    border-radius: 24px;
+    padding: 42px;
+    box-shadow: 0 28px 70px rgba(0,0,0,.75);
 }
 
-.ironpro-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  text-decoration: none;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  transition: all 0.25s ease;
+.ironpro-cta-box h2 {
+    margin-top: 0;
+    font-size: 26px;
+    font-weight: 900;
 }
 
-.ironpro-cta-primary {
-  background: var(--iron-red-strong);
-  color: #ffffff;
-  box-shadow: 0 0 14px var(--iron-glow);
-  border: 1px solid rgba(255, 90, 90, 0.7);
+.ironpro-price {
+    font-size: 44px;
+    font-weight: 900;
+    color: #ff2e2e;
+    margin: 14px 0;
+    text-shadow: 0 0 26px rgba(255,0,0,.65);
 }
 
-.ironpro-cta-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 22px var(--iron-glow);
+.ironpro-price-note {
+    font-size: 13px;
+    color: #c9a3a3;
+    margin-bottom: 28px;
 }
 
-.ironpro-cta-secondary {
-  background: transparent;
-  color: var(--iron-text);
-  border: 1px solid rgba(255, 90, 90, 0.5);
-  opacity: 0.8;
-}
-
-.ironpro-cta-secondary:hover {
-  opacity: 1;
-  background: rgba(255, 40, 40, 0.12);
+.ironpro-btn {
+    display: inline-block;
+    padding: 18px 40px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 900;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(135deg, #ff2e2e, #9b0000);
+    border: 1px solid #ff4d4d;
+    box-shadow: 0 0 40px rgba(255,0,0,.7);
 }
 
 /* ======================================================
    FOOTER
-   ====================================================== */
+====================================================== */
 
-.ironpro-footer-note {
-  margin-top: 40px;
-  text-align: center;
-  color: var(--iron-muted);
-  font-size: 0.85rem;
-  opacity: 0.9;
+.ironpro-footer {
+    margin-top: auto;
+    text-align: center;
+    font-size: 12px;
+    color: #8e6a6a;
+    line-height: 1.7;
 }
 
 /* ======================================================
    RESPONSIVE
-   ====================================================== */
+====================================================== */
 
 @media (max-width: 768px) {
-  .ironphantom-pro-page {
-    padding: 28px 18px;
-  }
-  .ironpro-title {
-    font-size: 2rem;
-  }
-  .ironpro-card {
-    padding: 22px;
-  }
-}
+    .ironpro-page {
+        padding: 28px 18px;
+    }
 
-@media (max-width: 480px) {
-  .ironpro-title {
-    font-size: 1.55rem;
-  }
-  .ironpro-logo {
-    width: 70px;
-    height: 70px;
-  }
-  .ironpro-cta-wrapper {
-    flex-direction: column;
-  }
-  .ironpro-cta {
-    width: 100%;
-  }
+    .ironpro-title {
+        font-size: 28px;
+    }
 }

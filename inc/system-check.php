@@ -34,10 +34,12 @@ class IronPhantom_System_Check {
             'IronPhantom',
             'manage_options',
             'ironphantom-dashboard',
-            [ $this, 'render_dashboard_placeholder' ],
+            'ironphantom_render_dashboard_page', // 👈 funzione nel file nuovo
             'dashicons-shield-alt',
             58
         );
+
+/*
 
         // Submenu: Compatibility Check
         add_submenu_page(
@@ -48,8 +50,11 @@ class IronPhantom_System_Check {
             'ironphantom-system-check',
             [ $this, 'render_system_check_page' ]
         );
+*/
 
 
+
+/*
         // Submenu: IronPhantom Pro
         add_submenu_page(
             'ironphantom-dashboard',
@@ -58,13 +63,16 @@ class IronPhantom_System_Check {
             'manage_options',
             'ironphantom-pro',
             'ironphantom_render_pro_coming_soon_page'
+
         );
+        */
     }
+
 
     /** Load CSS & JS (also for Cloud Console page) */
     public function enqueue_assets( $hook ) {
 
-        if ( empty( $hook ) ) return;
+        if (! is_string( $hook ) ) return;
 
         if (
             strpos( $hook, 'ironphantom-dashboard' ) === false &&
@@ -94,6 +102,8 @@ class IronPhantom_System_Check {
             'nonce'    => wp_create_nonce( 'ironphantom_system_check_nonce' ),
         ]);
 
+/*
+
         // css per la pagina ironphantom PRO
         if ( strpos( $hook, 'ironphantom-pro' ) !== false ) {
             wp_enqueue_style(
@@ -103,7 +113,10 @@ class IronPhantom_System_Check {
                 filemtime( plugin_dir_path( dirname( __FILE__ ) ) . 'assets/css/coming-soon-pro.css' )
             );
         }
+        */
     }
+
+
 
     /** Main dashboard */
     public function render_dashboard_placeholder() {

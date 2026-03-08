@@ -1,179 +1,212 @@
-  jQuery(document).ready(function($) {
+jQuery(document).ready(function ($) {
+  console.log("🧠 IronPhantom modal.js loaded (minimal)");
 
-  const $view1 = $("#ironphantom_on_activation_modal_view_1");
-  const $view2 = $("#ironphantom_on_activation_modal_view_2");
-  const $view3 = $("#ironphantom_on_activation_modal_view_3");
-  const $view4 = $("#ironphantom_on_activation_modal_view_4");
-  const $view5 = $("#ironphantom_on_activation_modal_view_5");
-  const $api_error = $(".ironphantom_on_activation_api_error");
-  const $close_confirm_modal = $("#ironphantom_on_activation_close_confirm_modal");
-  const $change_details = $("#ironphantom_on_activation_change_details");
-  const $email_error = $(".ironphantom_on_activation_email_error");
-  const $domain_error = $(".ironphantom_on_activation_domain_error");
-  const $api_hint = $("#ironphantom_on_activation_api_hint");
-  const $api_invalid = $(".ironphantom_on_activation_api_invalid");
+  const $loader   = $("#ironphantom_loader_overlay");
+  const $apiField = $("#ironphantom_on_activation_api_key_val");
+  const $btnGen   = $("#ironphantom_auto_activate_btn");
+  const $toggle   = $("#ironphantom_on_activation_auto_update");
 
-  const $loader = $(".ironphantom_on_activation_loader_overlay");
 
-  $api_error.hide();
-  $email_error.hide();
-  $domain_error.hide();
-  $api_hint.hide();
-  $loader.hide();
+  /* ================================
+   * 🔥 SAFE / ARMED BADGE (UI ONLY)
+   * ================================ */
 
-  // View 2: Request API Key
-  $("#ironphantom_on_activation_next_btn_2").on("click", function() {
-    var email = $("#ironphantom_on_activation_get_email_val").val().trim();
-    var domain = $("#ironphantom_on_activation_domain_val").val().trim();
-    var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    var domainPattern = /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.[a-zA-Z]{2,}$/;
+  const $badge = $("#ip_status_badge");
+  function updateArmedBadge() {
+    if (!$badge.length || !$toggle.length) return;
 
-    var valid = true;
-    if (!emailPattern.test(email)) {
-      $email_error.show();
-      valid = false;
+
+    const on = $toggle.is(":checked");
+    if (on) {
+      $badge.text("ACTIVE").css({
+        background: "rgba(0,255,0,.18)",
+        border: "1px solid rgba(0,255,0,.35)"
+      });
     } else {
-      $email_error.hide();
-    }
-    if (!domainPattern.test(domain)) {
-      $domain_error.show();
-      valid = false;
-    } else {
-      $domain_error.hide();
-    }
-
-    if (valid) {
-      // Show loader while requesting
-      $loader.show();
-
-      $.post(ajaxurl, {
-        action: 'request_api_key',
-        nonce: ironphantomnonce.nonce,
-        email: email,
-        domain: domain
-      }, function(response) {
-        $loader.hide();
-
-        if (response.success) {
-          $('#ironphantom_on_activation_get_email_val').prop('readonly', true);
-          $('#ironphantom_on_activation_domain_val').prop('readonly', true);
-          $view2.addClass("ironphantom_on_activation_fadeOut");
-          setTimeout(function() {
-            $view2.removeClass("active ironphantom_on_activation_fadeOut");
-            $view3.addClass("active");
-            $api_hint.show();
-          }, 400);
-        } else {
-          // alert(response.data ? response.data.message : 'Error requesting API key.');
-        }
-      }).fail(function() {
-        $loader.hide();
-        // alert('Network error. Please try again.');
+      $badge.text("INACTIVE").css({
+        background: "rgba(255,0,0,.18)",
+        border: "1px solid rgba(255,0,0,.35)"
       });
     }
-  });
+  }
+  // init badge
+  updateArmedBadge();
+  $toggle.on("change", updateArmedBadge);
+  /* ================================ */
 
-  // Change details (back to View 2)
-  $change_details.on("click", function() {
-    $view3.removeClass("active");
-    $view2.addClass("active");
-    $('#ironphantom_on_activation_get_email_val').prop('readonly', false);
-    $('#ironphantom_on_activation_domain_val').prop('readonly', false);
-    $('#ironphantom_on_activation_api_key_val').val('');
-    $api_hint.hide();
-    $api_error.hide();
-  });
+  $loader.hide();
 
-  // View 3: Verify API Key
-  $("#ironphantom_on_activation_verify_btn").on("click", function() {
-    var apiKey = $("#ironphantom_on_activation_api_key_val").val().trim();
-    var email = $("#ironphantom_on_activation_get_email_val").val().trim();
-    var domain = $("#ironphantom_on_activation_domain_val").val().trim();
+  // helper: evita doppio click / doppia richiesta
+  function setBusy(isBusy) {
+    $btnGen.data("busy", isBusy);
+    $btnGen.prop("disabled", isBusy);
+    if (isBusy) $btnGen.addClass("disabled");
+    else $btnGen.removeClass("disabled");
+  }
 
-    if (apiKey.length === 0) {
-      $api_error.show();
+  // helper: safe parse json
+  function tryParseJson(text) {
+    try { return JSON.parse(text); } catch (_) { return null; }
+  }
+
+  // 1️⃣ CLICK — GENERA / RUOTA API KEY + ATTIVA
+  $btnGen.on("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Anti double-click
+    if ($btnGen.data("busy")) {
+      console.log("⏳ Busy: request already running, ignoring click.");
       return;
     }
-    $api_error.hide();
 
-    // Show loader while verifying
+    const allowData = $toggle.is(":checked"); // requisito per attivare
+    if (!allowData) {
+      alert("⚠️ Enable protection to activate IronPhantom.");
+      return;
+    }
+
+    console.log("🚀 Generate & Activate clicked");
+
     $loader.show();
+    setBusy(true);
 
-    $.post(ajaxurl, {
-      action: 'verify_api_key',
-      nonce: ironphantomnonce.nonce,
-      api_key: apiKey,
-      email: email,
-      domain: domain
-    }, function(response) {
+    const domain = window.location.hostname.replace(/^www\./, "");
+    console.log("🌐 Detected domain:", domain);
+
+    // Payload minimal + compat 
+    const payload = {
+      domain: domain,
+      allow_data: "yes",
+      consent: "yes",          // compat 
+      source: "wp-plugin",
+      force_rotate: "1"        // IMPORTANTE: lato Flask  ruotare se domain exists
+    };
+
+    console.log("📡 Sending request to API...", payload);
+
+    // ✅ FIX: uso WordPress AJAX proxy (request_api_key) invece della chiamata diretta all'API
+    if (typeof ajaxurl === "undefined" || typeof ironphantomnonce === "undefined" || !ironphantomnonce.nonce) {
       $loader.hide();
+      setBusy(false);
+      alert("⚠️ WP ajaxurl/nonce not found. Cannot request API key.");
+      console.error("Missing ajaxurl or ironphantomnonce");
+      return;
+    }
 
-      var valuess=1;
-      if (response.success && response.data && response.data.response === "valid") {
-        $view3.addClass("ironphantom_on_activation_fadeOut");
-        setTimeout(function() {
-          $view3.removeClass("active ironphantom_on_activation_fadeOut");
-          $view4.addClass("active");
-        }, 400);
-      } else {
-        $api_invalid.show().text("Invalid API Key. Please try again.");
+    $.post(
+      ajaxurl,
+      {
+        action: "request_api_key",
+        nonce: ironphantomnonce.nonce
+        // dominio/consenso vengono gestiti server-side in modal-files.php
+      },
+      function (wpResp) {
+        console.log("✅ WP proxy response (request_api_key):", wpResp);
+
+        $loader.hide();
+        setBusy(false);
+
+        if (!wpResp || !wpResp.success) {
+          const msg = (wpResp && wpResp.data && wpResp.data.message) ? wpResp.data.message : "Request API key failed.";
+          alert("❌ " + msg);
+          return;
+        }
+
+        // wp_send_json_success($decoded) => risposta API in wpResp.data
+        const res = wpResp.data || {};
+
+        // Risposta valida?
+        // ✅ compat
+        const apiKey = (res.api_key || "").trim();
+        const isOk = (res.ok === true) || !!apiKey;
+
+        if (!isOk) {
+          if (res && (res.error || res.message)) alert("❌ API error: " + (res.error || res.message));
+          else alert("❌ Error: could not activate IronPhantom.");
+          return;
+        }
+
+        // ⚠️ Non salvare MAI una key vuota
+        if (!apiKey) {
+          alert("⚠️ Activation response did not include an API key. Nothing was changed.");
+          console.warn("Missing api_key in response, refusing to save empty key.", res);
+          return;
+        }
+
+        // Mostra la key
+        $apiField.val(apiKey);
+
+        // Messaggio coerente
+        if (res.rotated) {
+          alert("✅ New API key generated (previous key revoked).");
+        } else if (res.existing) {
+          alert("ℹ️ Domain already registered — issued a key.");
+        } else {
+          alert("✅ API key generated successfully!");
+        }
+
+        // 2️⃣ SALVATAGGIO AUTOMATICO IN WORDPRESS
+        console.log("💾 Saving settings to WordPress...");
+
+        $.post(
+          ajaxurl,
+          {
+            action: "ironphantom_on_activation_save_settings",
+            nonce: ironphantomnonce.nonce,
+            api_key: apiKey,         // ✅ sempre piena
+            domain: domain,
+            allow_data: "yes"
+          },
+          function (response) {
+            console.log("🔁 WP save response:", response);
+
+            if (response && response.success) {
+              alert("🎉 IronPhantom activated successfully!");
+              $(".ironphantom_on_activation_modal_overlay").fadeOut();
+            } else {
+              alert("⚠️ Error saving API key in WordPress.");
+            }
+          }
+        ).fail(function (xhr, status, error) {
+          console.error("🚫 Failed to save data in WordPress:", status, error, xhr && xhr.responseText);
+          alert("🚫 Failed to save data in WordPress.");
+        });
       }
-    }).fail(function() {
+    ).fail(function (xhr, status, error) {
       $loader.hide();
-      // alert('Network error. Please try again.');
+      setBusy(false);
+
+      const body = (xhr && xhr.responseText) ? xhr.responseText : "";
+      console.error("🚫 WP proxy request failed:", status, error, body);
+
+      const parsed = tryParseJson(body);
+      if (parsed && parsed.error) {
+        alert("❌ API error: " + parsed.error);
+        return;
+      }
+
+      alert("🚫 Could not contact WordPress AJAX. Check console for details.");
     });
   });
 
-  // View 4: Save Settings
-  $("#ironphantom_on_activation_next_btn_4").on("click", function() {
-    var autoUpdate = $('#ironphantom_on_activation_auto_update').is(':checked') ? 'yes' : 'no';
-    var debugLog = $('#ironphantom_on_activation_debug_log').is(':checked') ? 'yes' : 'no';
+  // 3️⃣ CLICK — SKIP SETUP (nessun effetto collaterale)
+  $("#ironphantom_skip_btn").on("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
 
-    $.post(ajaxurl, {
-      action: 'ironphantom_on_activation_save_settings',
-      nonce: ironphantomnonce.nonce,
-      auto_update: autoUpdate,
-      debug_log: debugLog
-    }, function(response) {
-      if (!response.success) {
-        // alert('Error saving settings: ' + (response.data.message || 'Unknown error'));
+    console.log("⚙️ Skip setup clicked");
+
+    if (confirm("Skip setup for now? You can activate later from Resume IronPhantom.")) {
+      $(".ironphantom_on_activation_modal_overlay").fadeOut();
+
+      // segna in WP che è stato saltato (non tocca api key)
+      if (typeof ajaxurl !== "undefined" && typeof ironphantomnonce !== "undefined" && ironphantomnonce.nonce) {
+        $.post(ajaxurl, {
+          action: "ironphantom_on_activation_skip_setup",
+          nonce: ironphantomnonce.nonce,
+        });
       }
-    });
-
-    $view4.addClass("ironphantom_on_activation_fadeOut");
-    setTimeout(function() {
-      $view4.removeClass("active ironphantom_on_activation_fadeOut");
-      $view5.addClass("active");
-    }, 400);
+    }
   });
-
-  // Skip buttons
-  $("#ironphantom_on_activation_skip_btn_3, #ironphantom_on_activation_skip_btn_4, #ironphantom_on_activation_close_btn").on("click", function() {
-    $close_confirm_modal.show();
-  });
-
-  // View 1: Get Started
-  $("#ironphantom_on_activation_get_started_btn").on("click", function() {
-    $view1.addClass("ironphantom_on_activation_fadeOut");
-    setTimeout(function() {
-      $view1.removeClass("active ironphantom_on_activation_fadeOut");
-      $view2.addClass("active");
-    }, 400);
-  });
-
-  // Close Confirmation Modal
-  $("#close_confirm").on("click", function() {
-    $close_confirm_modal.hide();
-    $(".ironphantom_on_activation_modal_overlay").hide();
-  });
-
-  $("#close_confirm_cancel").on("click", function() {
-    $close_confirm_modal.hide();
-  });
-
-  // Done Button
-  $("#ironphantom_on_activation_done_btn").on("click", function() {
-    $(".ironphantom_on_activation_modal_overlay").hide();
-  });
-
 });
