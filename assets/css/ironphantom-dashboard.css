@@ -583,6 +583,51 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
     font-weight: 600;
 }
 
+/* =========================================
+   CEREBRUS-X HEADER BADGE – FIXED POSITION
+========================================= */
+
+#cerebrusx-card .ip-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#cerebrusx-card .ip-card-header h2 {
+    margin: 0;
+    flex: 1 1 auto;
+}
+
+#cerebrusx-card .ip-stat-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+#cerebrusx-card .ip-stat-badge.active {
+    background: rgba(0, 183, 255, 0.12);
+    color: #7dd3fc;
+    border: 1px solid rgba(0, 183, 255, 0.35);
+}
+
+#cerebrusx-card .ip-stat-badge.warning {
+    background: rgba(255, 176, 32, 0.12);
+    color: #ffb020;
+    border: 1px solid rgba(255, 176, 32, 0.35);
+}
+
+
 /* ===============================
    PROGRESS BAR – CEREBRUS-X
 =============================== */
@@ -745,17 +790,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
     font-weight: 700;
 }
 
-/* =========================================
-   LOCK CARD BORDER COLOR (ENTERPRISE MODE)
-========================================= */
-
-.ip-stat-card,
-.ip-stat-card.ok,
-.ip-stat-card.warning,
-.ip-stat-card.critical,
-.ip-stat-card.cx-upgrade {
-    border-color: rgba(255, 80, 80, 0.12) !important;
-}
 
 /* =================================================
    SUSPICIOUS ACTIVITY CARD – AUTO ADAPTIVE LAYOUT
@@ -1131,15 +1165,16 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
         width: 90%;
     }
 }
+
 /* ===============================
-   IRONPHANTOM – HIDE AMOUNT COLUMN
-   (SAFE: keeps JS indexes intact)
+   IRONPHANTOM – HIDE PASSWORD COLUMN
    =============================== */
 
-.ip-transactions-table th:nth-child(6),
-.ip-transactions-table td:nth-child(6) {
+.ip-transactions-table th:nth-child(5),
+.ip-transactions-table td:nth-child(5) {
     display: none;
 }
+
 /* =================================================
    CEREBRUS-X CARD – FINAL OVERRIDE (NO CONFLICT)
    This block neutralizes inherited pseudo-labels
@@ -1147,4 +1182,513 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
 
 #cerebrusx-card::after {
     content: "";
+}
+
+/* =====================================================
+   IRONPHANTOM – PRO UPGRADE MODAL (MATTE BLACK STYLE)
+   ===================================================== */
+
+.ip-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px); /* Leggermente aumentato per profondità */
+
+    align-items: center;
+    justify-content: center;
+}
+
+/* Modal container */
+
+.ip-modal-content {
+    position: relative;
+    overflow: hidden;
+    
+    /* Fondo nero con riflessi rosso (alto sx) e blu (basso dx) */
+    background: #0b0b0b;
+    background-image: 
+        radial-gradient(circle at 0% 0%, rgba(255, 0, 0, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(0, 102, 255, 0.08) 0%, transparent 50%);
+
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+
+    padding: 28px;
+    width: 420px;
+    max-width: 90%;
+
+    color: #ffffff;
+
+    /* Shadow con un leggerissimo alone cromatico */
+    box-shadow:
+        0 25px 60px rgba(0,0,0,0.9),
+        0 0 20px rgba(255, 0, 0, 0.03),
+        0 0 20px rgba(0, 102, 255, 0.03);
+
+    text-align: center;
+}
+
+/* Linea decorativa superiore sfumata (Rosso -> Blu) */
+.ip-modal-content::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #ff3333, #0066ff);
+    opacity: 0.5;
+}
+
+/* titolo */
+
+.ip-modal-content h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+
+    color: #ffffff;
+    font-weight: 600;
+    text-transform: uppercase; /* Un tocco più "IronPhantom" */
+    letter-spacing: 0.5px;
+}
+
+/* testo */
+
+.ip-modal-content p {
+    font-size: 14px;
+    line-height: 1.6;
+
+    color: #e5e5e5;
+}
+
+/* bottoni */
+
+.ip-modal-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+/* close */
+
+#ip-modal-close {
+    padding: 8px 22px; /* Un po' più largo per bilanciamento */
+    border-radius: 6px;
+
+    border: 1px solid rgba(255,255,255,0.20);
+
+    background: #111111;
+    color: #ffffff;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+#ip-modal-close:hover {
+    background: #1a1a1a;
+    border-color: #0066ff; /* Riflesso blu al passaggio */
+    box-shadow: 0 0 10px rgba(0, 102, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   CEREBRUS-X — DYNAMIC GLOW ENGINE (FINAL SOC STYLE)
+   ========================================================= */
+
+/* 1. STATO UNIVERSALE (BASE / FREE / PRO SAFE) */
+/* Questa configurazione assicura che la card sia sempre "accesa" */
+#cerebrusx-card, 
+.ip-stat-card.cx-status-safe,
+.ip-stat-card:not(.cx-status-critical) {
+    background: #0b0b0b !important;
+    border: 1px solid rgba(0, 183, 255, 0.15) !important;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    
+    /* Glow Blu soffuso interno: indica "Sistema Operativo" */
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        inset -20px -20px 50px rgba(0, 102, 255, 0.03);
+}
+
+/* 2. STATO CRITICAL (ROSSO - SOLO PRO ALERT) */
+.ip-stat-card.cx-status-critical {
+    border-color: rgba(255, 51, 51, 0.4) !important;
+    background: #0b0b0b !important;
+    animation: ip-critical-pulse 1.8s ease-in-out infinite !important;
+    
+    /* Glow Rosso interno: indica "Rilevamento Minaccia" */
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.9),
+        inset 20px 20px 60px rgba(255, 51, 51, 0.06) !important;
+}
+
+/* 3. TESTO DINAMICO (SCORE) */
+#cx-score {
+    transition: all 0.3s ease;
+}
+
+/* Score in Allerta */
+.cx-status-critical #cx-score {
+    color: #ff4d4d !important;
+    text-shadow: 0 0 15px rgba(255, 77, 77, 0.6);
+}
+
+/* Score in Scansione / Safe */
+#cx-score, .cx-status-safe #cx-score {
+    color: #00ccff !important;
+    text-shadow: 0 0 10px rgba(0, 204, 255, 0.3);
+}
+
+/* 4. EFFETTO SCANNER (Universale - Indica lettura DB reale) */
+#cerebrusx-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -150%;
+    width: 100%; height: 100%;
+    background: linear-gradient(
+        90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.02), 
+        transparent
+    );
+    animation: cx-scanner-line 7s infinite linear;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes cx-scanner-line {
+    0% { left: -150%; }
+    100% { left: 150%; }
+}
+
+/* 5. LED DI STATO (FOOTER) */
+.pulse-dot {
+    height: 6px; width: 6px;
+    background-color: #00ff00; /* Verde = Motore Online */
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    box-shadow: 0 0 8px #00ff00;
+    animation: cx-led-blink 2s infinite;
+}
+
+@keyframes cx-led-blink {
+    0%, 100% { opacity: 1; filter: brightness(1.2); }
+    50% { opacity: 0.4; filter: brightness(0.8); }
+}
+
+/* Supporto per il testo pulsante in modalità Free */
+.cx-is-analyzing {
+    animation: cx-text-pulse 2s infinite;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+@keyframes cx-text-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+/* =========================================
+   IRONPHANTOM – SENSOR CARD WOW STYLE
+========================================= */
+
+#ip-sensor-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(90, 140, 255, 0.16);
+    background:
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(34, 197, 94, 0.10), transparent 28%),
+        linear-gradient(180deg, rgba(17, 22, 32, 0.98) 0%, rgba(10, 14, 22, 0.99) 100%);
+    box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(10px);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+#ip-sensor-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(90, 140, 255, 0.30);
+    box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(90, 140, 255, 0.08) inset;
+}
+
+#ip-sensor-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #3b82f6 0%, #22c55e 55%, #60a5fa 100%);
+    opacity: 0.95;
+}
+
+#ip-sensor-card::after {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+#ip-sensor-card .ip-stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+#ip-sensor-card .ip-stat-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f4f8ff;
+    text-shadow: 0 0 16px rgba(59, 130, 246, 0.08);
+}
+
+#ip-sensor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #e8f1ff;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 6px 16px rgba(0,0,0,0.18);
+}
+
+#ip-sensor-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.65);
+    flex-shrink: 0;
+}
+
+#ip-sensor-card .ip-stat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+#ip-sensor-card .ip-stat-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.05);
+    color: #b9c6d8;
+    font-size: 13px;
+    line-height: 1.45;
+    transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+#ip-sensor-card .ip-stat-list li:hover {
+    background: rgba(255,255,255,0.055);
+    border-color: rgba(90, 140, 255, 0.12);
+    transform: translateX(2px);
+}
+
+#ip-sensor-card .ip-stat-list strong {
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+#ip-sensor-card .ip-modal-actions {
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+#ip-sensor-card label[for="ip-sensor-toggle"] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    color: #eef4ff;
+    font-size: 14px;
+    font-weight: 700;
+    user-select: none;
+}
+
+#ip-sensor-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 54px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.40);
+    border: 1px solid rgba(255,255,255,0.10);
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.22s ease;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.26);
+}
+
+#ip-sensor-toggle::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+    box-shadow:
+        0 3px 10px rgba(0,0,0,0.22),
+        inset 0 1px 0 rgba(255,255,255,0.85);
+    transition: transform 0.22s ease;
+}
+
+#ip-sensor-toggle:checked {
+    background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+    border-color: rgba(34, 197, 94, 0.42);
+    box-shadow:
+        0 0 0 4px rgba(34, 197, 94, 0.10),
+        inset 0 2px 6px rgba(0,0,0,0.16);
+}
+
+#ip-sensor-toggle:checked::before {
+    transform: translateX(24px);
+}
+
+#ip-sensor-toggle:focus-visible {
+    box-shadow:
+        0 0 0 4px rgba(59, 130, 246, 0.16),
+        inset 0 2px 6px rgba(0,0,0,0.24);
+}
+
+#ip-sensor-card p {
+    margin: 14px 0 0;
+    color: #98a7bc;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#ip-sensor-status-text {
+    color: #dfffea;
+    text-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
+}
+/* =========================================
+   FREE HEADER UPGRADE BUTTON
+   compact elegant red version
+   ========================================= */
+
+.ip-free-upgrade-wrap {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.ip-upgrade-pro-btn {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 185px;
+    padding: 10px 16px;
+    border: 1px solid rgba(185, 46, 46, 0.62);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #7a1616 0%, #4b0d0d 100%);
+    box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.26),
+        0 0 0 1px rgba(255,255,255,0.03) inset,
+        0 0 18px rgba(170, 28, 28, 0.18);
+    color: #fff7f7;
+    cursor: pointer;
+    text-align: center;
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+.ip-upgrade-pro-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(230, 72, 72, 0.78);
+    background: linear-gradient(180deg, #8a1b1b 0%, #561010 100%);
+    box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.32),
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 0 24px rgba(205, 40, 40, 0.24);
+}
+
+.ip-upgrade-pro-btn:active {
+    transform: translateY(0);
+}
+
+.ip-upgrade-pro-btn:focus {
+    outline: none;
+    border-color: rgba(245, 95, 95, 0.82);
+    box-shadow:
+        0 0 0 3px rgba(210, 50, 50, 0.18),
+        0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.ip-upgrade-pro-btn-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fffafa;
+    line-height: 1.15;
+}
+
+.ip-upgrade-pro-btn-sub {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgba(255, 232, 232, 0.84);
+    letter-spacing: 0.01em;
+}
+
+@media (max-width: 640px) {
+    .ip-upgrade-pro-btn {
+        min-width: 170px;
+        padding: 10px 14px;
+    }
+
+    .ip-upgrade-pro-btn-label {
+        font-size: 0.8rem;
+    }
+
+    .ip-upgrade-pro-btn-sub {
+        font-size: 0.68rem;
+    }
 }

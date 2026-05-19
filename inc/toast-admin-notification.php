@@ -2,12 +2,12 @@
 /**
  * IronPhantom – Admin Toast Notifications
  *
- * Mostra un toast intelligente nell’area admin:
- *  - Polling ogni X secondi (intervalMs)
- *  - Nessun trigger al semplice refresh o test manuale
- *  - Ogni installazione usa la propria API key (IRONPHANTOM_OPT_APIKEY)
- *  - Controlla anomalie gravi (fraud_probability >= 60 di default)
- *  - Bottone "Go to Dashboard" che porta alla console MGFirewallAI
+ * Shows intelligent toast notifications inside the WordPress admin area:
+ *  - Polling every X seconds
+ *  - No trigger on simple refresh or manual testing
+ *  - Each installation uses its own API key
+ *  - Checks high-risk anomalies
+ *  - Button redirects to the IronPhantom dashboard
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,12 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class IronPhantom_Admin_Toast_Notification {
 
     /**
-     * Soglia minima di rischio per scatenare il toast.
+     * Minimum fraud risk threshold required to trigger the toast.
      */
     const RISK_THRESHOLD = 60;
 
     /**
-     * URL della dashboard MGFirewall / IronPhantom.
+     * Dashboard URL placeholder.
      */
     const DASHBOARD_URL = '';
 
@@ -32,7 +32,10 @@ class IronPhantom_Admin_Toast_Notification {
     }
 
     /**
-     * Carica CSS e JS su tutta l’area admin.
+     * Loads the admin toast CSS and JS.
+     *
+     * @param string $hook Current admin page hook.
+     * @return void
      */
     public function enqueue_assets( $hook ) {
 
@@ -49,6 +52,7 @@ class IronPhantom_Admin_Toast_Notification {
         }
 
         $api_key = get_option( IRONPHANTOM_OPT_APIKEY, '' );
+
         if ( empty( $api_key ) ) {
             return;
         }
@@ -57,18 +61,17 @@ class IronPhantom_Admin_Toast_Notification {
             'ironphantom-admin-toast',
             IRONPHANTOM_PLUGIN_URL . 'assets/css/toast-admin-notification.css',
             [],
-            '7.0.8'
+            '7.1.1'
         );
 
         wp_enqueue_script(
             'ironphantom-admin-toast',
             IRONPHANTOM_PLUGIN_URL . 'assets/toast-admin-notification.js',
             [ 'jquery' ],
-            '7.0.8',
+            '7.1.1',
             true
         );
 
-        // ✅ CONFIG + I18N (FIX UNICO)
         wp_localize_script(
             'ironphantom-admin-toast',
             'ToastAdminNotificationConfig',
@@ -80,26 +83,45 @@ class IronPhantom_Admin_Toast_Notification {
                 'riskThreshold' => self::RISK_THRESHOLD,
                 'dashboardUrl'  => admin_url( 'admin.php?page=ironphantom-dashboard' ),
 
-                // 🌍 TESTI MULTILINGUA (WordPress-native, universale)
+                /**
+                 *
+                 * No WordPress translation layer needed anymore.
+                 */
+                'texts' => [
+                    'title_detected' => 'Suspicious activity detected',
+                    'order_risk'     => 'shows risk indicators',
+                    'hint_verify'    => 'Manual verification of the customer is recommended',
+                    'view_order'     => 'View order',
+                    'go_dashboard'   => 'Go to Dashboard',
+
+                    'flag_email'     => 'Email associated with known data breaches',
+                    'flag_password'  => 'Password appears compromised',
+                    'flag_ip'        => 'High-risk IP detected (VPN / Tor / Proxy)',
+                    'flag_card'      => 'Payment card risk signal detected',
+                ],
+
+                /**
+                 * Kept for backward compatibility.
+                 * If the current JS still reads config.i18n, it will not break.
+                 */
                 'i18n' => [
+                    'title_detected' => 'Suspicious activity detected',
+                    'order_risk'     => 'Order #%1$s shows %2$d risk indicator(s)',
+                    'hint_verify'    => 'Manual verification of the customer is recommended',
+                    'view_order'     => 'View order',
 
-                    // GENERICO
-                    'title_detected' => __( 'Suspicious activity detected', 'ironphantom' ),
-                    'order_risk'     => __( 'Order #%s shows %d risk indicator(s)', 'ironphantom' ),
-                    'hint_verify'    => __( 'Manual verification of the customer is recommended', 'ironphantom' ),
-                    'view_order'     => __( 'View order', 'ironphantom' ),
-
-                    // SEGNALI
-                    'flag_email'     => __( 'Email associated with known data breaches', 'ironphantom' ),
-                    'flag_password'  => __( 'Password appears compromised', 'ironphantom' ),
-                    'flag_ip'        => __( 'High-risk IP detected (VPN / Tor / Proxy)', 'ironphantom' ),
+                    'flag_email'     => 'Email associated with known data breaches',
+                    'flag_password'  => 'Password appears compromised',
+                    'flag_ip'        => 'High-risk IP detected (VPN / Tor / Proxy)',
                 ],
             ]
         );
     }
 
     /**
-     * Endpoint AJAX chiamato dal JS.
+     * AJAX endpoint called by the admin toast JavaScript.
+     *
+     * @return void
      */
     public function ajax_check_high_risk() {
 
@@ -114,6 +136,7 @@ class IronPhantom_Admin_Toast_Notification {
         }
 
         $api_key = get_option( IRONPHANTOM_OPT_APIKEY, '' );
+
         if ( empty( $api_key ) ) {
             wp_send_json_success( [ 'has_alert' => false ] );
         }
@@ -133,7 +156,10 @@ class IronPhantom_Admin_Toast_Notification {
     }
 
     /**
-     * Recupera le transazioni ad alto rischio dal backend MGFirewallAI.
+     * Retrieves high-risk transactions from the MGFirewallAI backend.
+     *
+     * @param string $api_key Merchant API key.
+     * @return array
      */
     protected function get_latest_high_risk_transactions( $api_key ) {
 
@@ -165,12 +191,16 @@ class IronPhantom_Admin_Toast_Notification {
         }
 
         $data = json_decode( $body, true );
+
         if ( ! is_array( $data ) ) {
             return [];
         }
 
         $plan = isset( $data['plan'] ) ? sanitize_text_field( $data['plan'] ) : 'free';
-        $transactions = isset( $data['transactions'] ) ? $data['transactions'] : $data;
+
+        $transactions = isset( $data['transactions'] ) && is_array( $data['transactions'] )
+            ? $data['transactions']
+            : $data;
 
         $out = [];
 
@@ -181,21 +211,25 @@ class IronPhantom_Admin_Toast_Notification {
             }
 
             $risk = isset( $tx['fraud_probability'] ) ? (float) $tx['fraud_probability'] : null;
+
             if ( $risk === null || $risk < self::RISK_THRESHOLD ) {
                 continue;
             }
 
-            // 🔒 campi ESISTENTI (immutati)
-            $item = [
-                'id'         => isset( $tx['tx_id'] ) ? sanitize_text_field( $tx['tx_id'] ) : '',
-                'order_id'   => isset( $tx['order_id'] ) ? sanitize_text_field( $tx['order_id'] ) : '',
-                'risk_score' => $risk,
-                'reason'     => isset( $tx['motivi'] ) ? sanitize_text_field( $tx['motivi'] ) : '',
-                'created_at' => isset( $tx['timestamp'] ) ? sanitize_text_field( $tx['timestamp'] ) : '',
-            ];
+            $order_id = $this->extract_order_id( $tx );
+            $order_display = $this->build_order_display( $order_id, $tx );
+            $order_url = $this->build_order_url( $order_id );
 
-            // ➕ campi AGGIUNTIVI (immutati)
-            $item['plan'] = $plan;
+            $item = [
+                'id'            => isset( $tx['tx_id'] ) ? sanitize_text_field( $tx['tx_id'] ) : '',
+                'order_id'      => $order_id,
+                'order_display' => $order_display,
+                'order_url'     => $order_url,
+                'risk_score'    => $risk,
+                'reason'        => isset( $tx['motivi'] ) ? sanitize_text_field( $tx['motivi'] ) : '',
+                'created_at'    => isset( $tx['timestamp'] ) ? sanitize_text_field( $tx['timestamp'] ) : '',
+                'plan'          => $plan,
+            ];
 
             if ( isset( $tx['email'] ) ) {
                 $item['email'] = sanitize_email( $tx['email'] );
@@ -229,6 +263,78 @@ class IronPhantom_Admin_Toast_Notification {
         }
 
         return $out;
+    }
+
+    /**
+     * Extracts the WooCommerce order ID from different possible backend keys.
+     *
+     * This avoids toast messages showing a wrong or empty order number.
+     *
+     * @param array $tx Transaction payload from MGFirewallAI.
+     * @return string
+     */
+    protected function extract_order_id( array $tx ) {
+
+        $possible_keys = [
+            'order_id',
+            'wc_order_id',
+            'woocommerce_order_id',
+            'order_number',
+        ];
+
+        foreach ( $possible_keys as $key ) {
+            if ( isset( $tx[ $key ] ) && $tx[ $key ] !== '' && $tx[ $key ] !== null ) {
+                return sanitize_text_field( (string) $tx[ $key ] );
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Builds a clean order label for the admin toast.
+     *
+     * @param string $order_id WooCommerce order ID.
+     * @param array  $tx       Transaction payload.
+     * @return string
+     */
+    protected function build_order_display( $order_id, array $tx ) {
+
+        if ( ! empty( $order_id ) ) {
+
+            if ( function_exists( 'wc_get_order' ) && is_numeric( $order_id ) ) {
+                $order = wc_get_order( absint( $order_id ) );
+
+                if ( $order ) {
+                    return 'Order #' . $order->get_order_number();
+                }
+            }
+
+            return 'Order #' . $order_id;
+        }
+
+        if ( ! empty( $tx['tx_id'] ) ) {
+            return 'Transaction ' . sanitize_text_field( (string) $tx['tx_id'] );
+        }
+
+        return 'High-risk transaction';
+    }
+
+    /**
+     * Builds a WooCommerce admin order URL when the order ID is available.
+     *
+     * @param string $order_id WooCommerce order ID.
+     * @return string
+     */
+    protected function build_order_url( $order_id ) {
+
+        if ( empty( $order_id ) || ! is_numeric( $order_id ) ) {
+            return '';
+        }
+
+        return admin_url(
+            'post.php?post=' . absint( $order_id ) . '&action=edit'
+        );
     }
 }
 

@@ -8,7 +8,11 @@ jQuery(document).ready(function ($) {
         ? ironphantomnonce.ajaxurl
         : (typeof ajaxurl !== "undefined" ? ajaxurl : null);
 
-    if (!ajaxUrl || !ironphantomnonce || !ironphantomnonce.nonce) {
+    if (
+      !ajaxUrl ||
+      typeof ironphantomnonce === "undefined" ||
+      !ironphantomnonce.nonce
+    ) {
       alert("Cannot resume installation (missing ajaxurl/nonce).");
       return;
     }
@@ -25,7 +29,10 @@ jQuery(document).ready(function ($) {
       window.location.href = "index.php";
     })
     .fail(function (xhr) {
-      console.error("Resume failed:", xhr && xhr.responseText ? xhr.responseText : xhr);
+      console.error(
+        "[IronPhantom] Resume installation failed:",
+        xhr && xhr.responseText ? xhr.responseText : xhr
+      );
       alert("Failed to resume installation.");
       $btn.prop("disabled", false).text("Continue Installation");
     });

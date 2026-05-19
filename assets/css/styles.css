@@ -1,6 +1,4 @@
-
-  
-  /* Overlay */
+ /* Overlay */
   .ironphantom_on_activation_modal_overlay {
     position: fixed;
     inset: 0;
@@ -330,7 +328,6 @@
     background: #0a0a0aa6;
     display: none;
     z-index: 99999;
-    display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
@@ -395,7 +392,7 @@
   }
 
   /* 📱 Small Phone Optimization */
-  @media (max-width: 768) {
+  @media (max-width: 768px) {
     .ironphantom_on_activation_modal {
       padding: 16px;
       border-radius: 10px;
@@ -421,4 +418,3 @@
       line-height: 1.5;
     }
   }
-

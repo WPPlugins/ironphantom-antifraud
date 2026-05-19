@@ -6,12 +6,13 @@
 
   const cfg = window.ToastAdminNotificationConfig;
   const interval = parseInt(cfg.intervalMs, 10) || 120000;
+  const texts = cfg.texts || cfg.i18n || {};
 
   let pollingStarted = false;
   const initialDelay = 3000;
 
   // =========================================================
-  // 🧠 MEMORY (NO REFRESH SPAM)
+  // MEMORY - PREVENT REFRESH SPAM
   // =========================================================
   const STORAGE_KEY = 'ironphantom_last_toast_tx';
 
@@ -32,33 +33,118 @@
   function isAllowedPage() {
     const path = window.location.pathname || '';
     const search = window.location.search || '';
+
     return (
       path.endsWith('/wp-admin/') ||
       path.endsWith('/wp-admin/index.php') ||
-      (path.endsWith('/wp-admin/edit.php') &&
-        search.indexOf('post_type=shop_order') !== -1)
+      (
+        path.endsWith('/wp-admin/edit.php') &&
+        search.indexOf('post_type=shop_order') !== -1
+      )
     );
   }
 
   function createToastContainer() {
     let c = document.querySelector('.ip-admin-toast-container');
+
     if (!c) {
       c = document.createElement('div');
       c.className = 'ip-admin-toast-container';
       document.body.appendChild(c);
     }
+
     return c;
   }
 
-  function openIronPhantomViaMenu() {
+  function openIronPhantomDashboard() {
+    if (cfg.dashboardUrl) {
+      window.location.href = cfg.dashboardUrl;
+      return;
+    }
+
     const menuLink = document.querySelector(
       '#toplevel_page_ironphantom-dashboard > a'
     );
-    if (menuLink) menuLink.click();
+
+    if (menuLink) {
+      menuLink.click();
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function getOrderLabel(tx) {
+    if (tx.order_display) {
+      return tx.order_display;
+    }
+
+    if (tx.order_id) {
+      return `Order #${tx.order_id}`;
+    }
+
+    if (tx.id) {
+      return `Transaction ${tx.id}`;
+    }
+
+    return 'High-risk transaction';
+  }
+
+  function buildFlags(tx) {
+    const flags = [];
+
+    if (tx.hibp_status === 'compromised') {
+      flags.push(texts.flag_email || 'Email associated with known data breaches');
+    }
+
+    if (tx.password_compromessa) {
+      flags.push(texts.flag_password || 'Password appears compromised');
+    }
+
+    if (
+      tx.ip_status === 'vpn' ||
+      tx.ip_status === 'proxy' ||
+      tx.ip_status === 'tor' ||
+      tx.ip_status === 'high' ||
+      tx.ip_risk_level === 'high' ||
+      (tx.reason && /ip|tor|vpn|proxy/i.test(tx.reason))
+    ) {
+      flags.push(texts.flag_ip || 'High-risk IP detected (VPN / Tor / Proxy)');
+    }
+
+    if (tx.card_blacklisted || tx.card_on_darkweb) {
+      flags.push(texts.flag_card || 'Payment card risk signal detected');
+    }
+
+    return flags;
+  }
+
+  function buildViewOrderLink(tx) {
+    if (!tx.order_url) return '';
+
+    return `
+      <a href="${escapeHtml(tx.order_url)}" class="ip-toast-link ip-toast-view-order">
+        ${escapeHtml(texts.view_order || 'View order')}
+      </a>
+    `;
+  }
+
+  function buildDashboardLink() {
+    return `
+      <a href="#" class="ip-toast-link ip-toast-open-dashboard">
+        ${escapeHtml(texts.go_dashboard || texts.open_dashboard || 'Go to Dashboard')}
+      </a>
+    `;
   }
 
   // =========================================================
-  // 🔔 TOAST CORE (FREE / PRO)
+  // TOAST CORE - SINGLE IRONPHANTOM ALERT
   // =========================================================
   function showToast(tx) {
     if (!tx || !tx.id) return;
@@ -68,111 +154,77 @@
     if (wasToastShown(tx.id)) return;
 
     const container = createToastContainer();
+
     if (container.querySelector('.ip-admin-toast')) return;
 
-    const plan = tx.plan || 'free';
-    const orderId = tx.order_id || '-';
-    const time = tx.created_at
-      ? new Date(tx.created_at).toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit'
-        })
-      : '';
+    const orderLabel = getOrderLabel(tx);
+    const flags = buildFlags(tx);
 
-    let bodyHtml = '';
+    const flagsHtml = flags.length
+      ? flags.map(flag => `• ${escapeHtml(flag)}`).join('<br>')
+      : '• Suspicious transaction pattern detected';
 
-    // =========================
-    // 🔹 FREE TOAST (NOTIFICA)
-    // =========================
-    if (plan === 'free') {
-      const flags = [];
+    const bodyHtml = `
+      <p class="ip-toast-title">
+        ${escapeHtml(texts.title_detected || 'Suspicious activity detected')}
+      </p>
 
-      if (tx.hibp_status === 'compromised') {
-        flags.push(`• ${cfg.i18n.flag_email}`);
-      }
+      <p>
+        <strong>${escapeHtml(orderLabel)}</strong>
+        shows <strong>${flags.length || 1}</strong> risk indicator(s).
+      </p>
 
-      if (tx.password_compromessa) {
-        flags.push(`• ${cfg.i18n.flag_password}`);
-      }
+      <div class="ip-toast-flags">
+        ${flagsHtml}
+      </div>
 
-      if (
-        tx.ip_status === 'vpn' ||
-        tx.ip_status === 'proxy' ||
-        tx.ip_status === 'high' ||
-        (tx.motivi && /ip|tor|vpn|proxy/i.test(tx.motivi))
-      ) {
-        flags.push(`• ${cfg.i18n.flag_ip}`);
-      }
+      <p class="ip-toast-hint">
+        ℹ ${escapeHtml(texts.hint_verify || 'Manual verification of the customer is recommended')}
+      </p>
 
-      bodyHtml = `
-        <p class="ip-toast-title">${cfg.i18n.title_detected}</p>
-        <p>
-          <strong>
-            ${cfg.i18n.order_risk
-              .replace('%s', orderId)
-              .replace('%d', flags.length)}
-          </strong>
-        </p>
-        <div class="ip-toast-flags">${flags.join('<br>')}</div>
-        <p class="ip-toast-hint">ℹ ${cfg.i18n.hint_verify}</p>
-        <div class="ip-toast-footer">
-          ⏰ ${time}
-          <a href="#" class="ip-toast-link">${cfg.i18n.view_order}</a>
-        </div>
-      `;
-    }
-
-    // =========================
-    // 🔹 PRO TOAST (NOTIFICA AVANZATA)
-    // =========================
-    else {
-      bodyHtml = `
-        <p class="ip-toast-title pro">${cfg.i18n.title_detected}</p>
-        <p>
-          <strong>Order #${orderId}</strong>
-          – <strong>${Math.round(tx.risk_score)}/100</strong>
-        </p>
-        <div class="ip-toast-flags">
-          • ${tx.motivi || ''}
-        </div>
-        <p class="ip-toast-action">
-          ℹ ${cfg.i18n.hint_verify}
-        </p>
-        <div class="ip-toast-footer pro">
-          <a href="#" class="ip-toast-link">${cfg.i18n.view_order}</a>
-          <a href="#" class="ip-toast-link">${cfg.i18n.open_dashboard}</a>
-        </div>
-      `;
-    }
+      <div class="ip-toast-footer">
+        ${buildViewOrderLink(tx)}
+        ${buildDashboardLink()}
+      </div>
+    `;
 
     const toast = document.createElement('div');
-    toast.className = `ip-admin-toast ${plan}`;
+    toast.className = 'ip-admin-toast';
 
     toast.innerHTML = `
       <div class="ip-admin-toast-header">
         <span class="ip-admin-toast-title">IronPhantom</span>
-        <button type="button" class="ip-admin-toast-close">&times;</button>
+        <button type="button" class="ip-admin-toast-close" aria-label="Close notification">&times;</button>
       </div>
       <div class="ip-admin-toast-body">${bodyHtml}</div>
     `;
 
-    toast.querySelector('.ip-admin-toast-close').onclick = () => toast.remove();
+    const closeBtn = toast.querySelector('.ip-admin-toast-close');
 
-    toast.querySelectorAll('.ip-toast-link').forEach(a => {
-      a.onclick = e => {
+    if (closeBtn) {
+      closeBtn.onclick = () => toast.remove();
+    }
+
+    const dashboardLink = toast.querySelector('.ip-toast-open-dashboard');
+
+    if (dashboardLink) {
+      dashboardLink.onclick = e => {
         e.preventDefault();
-        openIronPhantomViaMenu();
+        openIronPhantomDashboard();
       };
-    });
+    }
 
     container.appendChild(toast);
-    setTimeout(() => toast.classList.add('ip-admin-toast-show'), 10);
+
+    setTimeout(() => {
+      toast.classList.add('ip-admin-toast-show');
+    }, 10);
 
     markToastShown(tx.id);
   }
 
   // =========================================================
-  // 🔄 POLLING
+  // POLLING
   // =========================================================
   function checkHighRisk() {
     if (window.location.search.indexOf('page=ironphantom') !== -1) return;
@@ -182,19 +234,28 @@
       security: cfg.nonce
     })
       .done(res => {
-        if (!res || !res.success || !res.data?.has_alert) return;
-        (res.data.transactions || []).forEach(tx => {
-          if (tx.risk_score >= cfg.riskThreshold) {
+        if (!res || !res.success || !res.data || !res.data.has_alert) {
+          return;
+        }
+
+        const transactions = res.data.transactions || [];
+
+        transactions.forEach(tx => {
+          if (Number(tx.risk_score || 0) >= Number(cfg.riskThreshold || 60)) {
             showToast(tx);
           }
         });
       })
-      .always(() => setTimeout(checkHighRisk, interval));
+      .always(() => {
+        setTimeout(checkHighRisk, interval);
+      });
   }
 
   $(function () {
     if (!isAllowedPage() || pollingStarted) return;
+
     pollingStarted = true;
+
     setTimeout(checkHighRisk, initialDelay);
   });
 

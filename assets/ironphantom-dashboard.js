@@ -6,8 +6,6 @@
  * - Fetch dati reali (AJAX ready)
  */
 
-console.warn('🔥 IRONPHANTOM DASHBOARD JS CARICATO');
-console.log('🚨 VERSION TEST 999');
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -31,12 +29,21 @@ document.addEventListener('DOMContentLoaded', function () {
         deleteBtn.addEventListener('click', async function () {
 
             const selected = document.querySelectorAll('.ip-row:checked');
+
             if (!selected.length) {
-                alert('Seleziona almeno una transazione da eliminare.');
+                await ironphantomPopup(
+                    'Selection Required',
+                    'No transactions selected. Select at least one transaction before continuing.'
+                );
                 return;
             }
 
-            if (!confirm('Confermi eliminazione delle transazioni selezionate?')) {
+            const confirmed = await ironphantomConfirmPopup(
+                'Delete Selected Transactions',
+                'You are about to remove the selected transactions from the dashboard. This action cannot be undone.'
+            );
+
+            if (!confirmed) {
                 return;
             }
 
@@ -70,10 +77,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
 
                     row.remove();
+                    updateTransactionsEmptyState();
 
                 } catch (err) {
                     console.error('[IronPhantom] dismiss error', err);
-                    alert('Errore durante l’eliminazione di una transazione.');
+
+                    await ironphantomPopup(
+                        'Deletion Failed',
+                        'IronPhantom could not complete the deletion request. Please try again.'
+                    );
                     return;
                 }
             }
@@ -97,16 +109,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
-
 /* =========================================
    FETCH TRANSACTIONS FROM WP AJAX
-   (NO FLASH • STABLE EMPTY STATE)
+   (FIRST LOAD CLEAN + NO FLASH ON POLLING)
 ========================================= */
-function loadIronPhantomTransactions() {
+let ironPhantomTransactionsInitialized = false;
 
+function loadIronPhantomTransactions() {
     if (typeof IronPhantomDashboard === 'undefined') {
         console.warn('IronPhantomDashboard non definito');
         return;
+    }
+
+    const tbody = document.getElementById('ip-tbody');
+    const table = document.querySelector('.ip-transactions-table');
+    const placeholder = document.getElementById('ip-empty-placeholder');
+
+    if (!tbody || !table || !placeholder) return;
+
+    /* Solo al primo ingresso: nascondi tutto finché non arriva la risposta */
+    if (!ironPhantomTransactionsInitialized) {
+        table.style.display = 'none';
+        placeholder.style.display = 'none';
     }
 
     fetch(IronPhantomDashboard.ajaxurl, {
@@ -121,35 +145,38 @@ function loadIronPhantomTransactions() {
     })
     .then(response => response.json())
     .then(result => {
+        const hasTransactions =
+            result &&
+            result.success &&
+            Array.isArray(result.data) &&
+            result.data.length > 0;
 
-        // 🧠 UX FIX:
-        // piccolo delay intenzionale per evitare
-        // il flash della tabella al refresh / cambio sezione
-        setTimeout(() => {
-
-            if (
-                !result ||
-                !result.success ||
-                !Array.isArray(result.data) ||
-                result.data.length === 0
-            ) {
-                // ✅ stato vuoto reale
-                updateTransactionsEmptyState();
-                return;
-            }
-
-            // ✅ transazioni presenti
+        if (hasTransactions) {
             renderIronPhantomTransactions(result.data);
-            updateTransactionsEmptyState();
+            table.style.display = '';
+            placeholder.style.display = 'none';
+        } else {
+            tbody.innerHTML = '';
+            table.style.display = 'none';
+            placeholder.style.display = 'block';
+        }
 
-        }, 400); // 🎯 sweet spot UX (300–500ms)
+        ironPhantomTransactionsInitialized = true;
     })
     .catch(err => {
         console.error('Errore caricamento transazioni:', err);
-        updateTransactionsEmptyState();
+
+        /* Primo caricamento con errore: mostra comunque empty state */
+        if (!ironPhantomTransactionsInitialized) {
+            tbody.innerHTML = '';
+            table.style.display = 'none';
+            placeholder.style.display = 'block';
+            ironPhantomTransactionsInitialized = true;
+            return;
+        }
+
     });
 }
-
 /* =========================================
    TRANSACTIONS EMPTY STATE SYNC
    (Table <-> Placeholder)
@@ -162,18 +189,24 @@ function updateTransactionsEmptyState() {
 
     if (!tbody || !table || !placeholder) return;
 
-    // 🔒 RESET VISIVO SEMPRE
-    table.style.display = 'none';
-    placeholder.style.display = 'none';
+    const isLoaded = tbody.dataset.loaded === '1';
 
-    // 🔁 Stato reale deciso SOLO dai dati
+    // Durante il loading iniziale non mostrare nulla
+    if (!isLoaded) {
+        table.style.display = 'none';
+        placeholder.style.display = 'none';
+        return;
+    }
+
+    // Stato reale deciso solo dopo il fetch completato
     if (tbody.children.length === 0) {
+        table.style.display = 'none';
         placeholder.style.display = 'block';
     } else {
+        placeholder.style.display = 'none';
         table.style.display = 'table';
     }
 }
-
 
 /* =========================================
    FORMAT REASONS
@@ -209,22 +242,73 @@ function getDisplayTransactionId(tx) {
 }
 
 /* =========================================
-   RENDER TABLE (FIX: MAX 5 + LATEST)
+   OOP SUPPORT – Transactions Table Renderer
 ========================================= */
-function renderIronPhantomTransactions(transactions) {
+class IronPhantomTransactionsRenderer {
+    constructor() {
+        this.tbody = document.getElementById('ip-tbody');
+    }
 
-    const tbody = document.getElementById('ip-tbody');
-    if (!tbody) return;
+    /**
+     * Render the latest transactions into the dashboard table.
+     *
+     * @param {Array} transactions
+     * @returns {void}
+     */
+    render(transactions) {
+        if (!this.tbody) {
+            console.error('[IronPhantom] renderIronPhantomTransactions: #ip-tbody not found');
+            return;
+        }
 
-    tbody.innerHTML = '';
+        this.tbody.innerHTML = '';
 
-    const sorted = [...transactions].sort((a, b) => {
-        return new Date(b.timestamp) - new Date(a.timestamp);
-    });
+        // Basic safety: invalid payload
+        if (!Array.isArray(transactions)) {
+            console.error('[IronPhantom] renderIronPhantomTransactions: invalid transactions payload', transactions);
+            updateTransactionsEmptyState();
+            return;
+        }
 
-    const latestFive = sorted.slice(0, 5);
+        let sorted = [];
 
-    latestFive.forEach(tx => {
+        try {
+            sorted = [...transactions].sort((a, b) => {
+                return new Date(b.timestamp) - new Date(a.timestamp);
+            });
+        } catch (err) {
+            console.error('[IronPhantom] renderIronPhantomTransactions: sort error', err);
+            sorted = [...transactions];
+        }
+
+        const latestFive = sorted.slice(0, 5);
+
+        latestFive.forEach(tx => {
+            try {
+                const row = this.buildTransactionRow(tx);
+                if (row) {
+                    this.tbody.appendChild(row);
+                }
+            } catch (err) {
+                console.error('[IronPhantom] renderIronPhantomTransactions: row render error', err, tx);
+            }
+        });
+        this.tbody.dataset.loaded = '1';
+        this.restartPendingPolling();
+        updateTransactionsEmptyState();
+    }
+
+    /**
+     * Build a single transaction row element.
+     *
+     * @param {Object} tx
+     * @returns {HTMLTableRowElement|null}
+     */
+    buildTransactionRow(tx) {
+        if (!tx || typeof tx !== 'object') {
+            console.warn('[IronPhantom] buildTransactionRow: invalid transaction object', tx);
+            return null;
+        }
 
         const tr = document.createElement('tr');
 
@@ -232,10 +316,12 @@ function renderIronPhantomTransactions(transactions) {
         tr.dataset.txId = tx.tx_id || tx.order_id || '';
 
         // 🔐 PASSWORD STATUS
-        const passwordStatus =
-            tx.password_compromessa === 1 || tx.password_compromessa === '1'
-                ? '<span class="pwd-compromised">COMPROMISED</span>'
-                : '<span class="pwd-safe">SAFE</span>';
+        const passwordStatus = this.getPasswordStatus(tx);
+
+        // ==============================
+        // ACTION COLUMN (Identity)
+        // ==============================
+        const actionHtml = this.buildIdentityAction(tx);
 
         tr.innerHTML = `
             <td>
@@ -257,18 +343,16 @@ function renderIronPhantomTransactions(transactions) {
                 ${tx.timestamp ? formatDate(tx.timestamp) : '—'}
             </td>
 
-            <!-- 🌐 IP -->
             <td class="transaction-ip">
-                ${escapeHtml(tx.ip)}
+                ${escapeHtml(String(tx.customer_email || tx.user_id || '—'))}
             </td>
 
-            <!-- 🔐 PASSWORD STATUS -->
             <td class="transaction-password-status">
                 ${passwordStatus}
             </td>
 
             <td class="transaction-amount">
-                ${escapeHtml(tx.amount)}
+                ${escapeHtml(tx.amount || '—')}
             </td>
 
             <td class="transaction-reasons">
@@ -276,16 +360,237 @@ function renderIronPhantomTransactions(transactions) {
             </td>
 
             <td>
-                <span class="transaction-status-${tx.ip_risk_level || tx.level}">
-                    ${escapeHtml(tx.status)}
+                <span class="transaction-status-${tx.ip_risk_level || tx.level || 'unknown'}">
+                    ${escapeHtml(tx.status || '—')}
                 </span>
+            </td>
+
+            <td class="transaction-action">
+                ${actionHtml}
             </td>
         `;
 
-        tbody.appendChild(tr);
-    });
+        return tr;
+    }
 
-    updateTransactionsEmptyState();
+    /**
+     * Return the password visual status HTML.
+     *
+     * @param {Object} tx
+     * @returns {string}
+     */
+    getPasswordStatus(tx) {
+        return tx.password_compromessa === 1 || tx.password_compromessa === '1'
+            ? '<span class="pwd-compromised">🔓 COMPROMISED</span>'
+            : '<span class="pwd-safe">🔐 SAFE</span>';
+    }
+
+    /**
+     * Build the identity action button HTML based on transaction state.
+     *
+     * @param {Object} tx
+     * @returns {string}
+     */
+    buildIdentityAction(tx) {
+        let actionHtml = '—';
+
+        const action = (tx.action || '').toLowerCase();
+        const level = (tx.level || '').toLowerCase();
+        const identityStatus = (tx.identity_status || '').toUpperCase();
+
+        const dashboard = document.querySelector('.ironphantom-dashboard');
+        const isPro = dashboard?.dataset.ipMode === 'pro';
+        const isTrial = dashboard?.dataset.ipTrialActive === '1';
+        const isTrialVerifyDisabled = isPro && isTrial;
+
+        const orderId = escapeHtml(tx.order_id || tx.tx_id || '');
+        const customerEmail = escapeHtml(tx.customer_email || '');
+
+        // ⏳ Verification requested / still in progress
+        if (
+            identityStatus === 'REQUESTED' ||
+            identityStatus === 'PENDING' ||
+            identityStatus === 'IN_REVIEW'
+        ) {
+            actionHtml = `
+                <button class="ip-verify-btn ip-is-pending"
+                        data-order-id="${orderId}"
+                        disabled>
+                    ⏳ Verification Pending
+                </button>`;
+        }
+        // ✅ Verification completed
+        else if (identityStatus === 'VERIFIED') {
+            actionHtml = `
+                <button class="ip-verify-btn ip-verified-user" disabled>
+                    ✅ User Verified
+                </button>`;
+        }
+        // ❌ Verification failed
+        else if (identityStatus === 'FAILED') {
+            actionHtml = `
+                <button class="ip-verify-btn ip-verified-failed" disabled>
+                    ❌ Verification Failed
+                </button>`;
+        }
+        // ❌ Verification declined / rejected
+        else if (
+            identityStatus === 'DECLINED' ||
+            identityStatus === 'REJECTED'
+        ) {
+            actionHtml = `
+                <button class="ip-verify-btn ip-verified-failed" disabled>
+                    ❌ Verification Declined
+                </button>`;
+        }
+        else if (identityStatus === 'REQUIRED') {
+            if (isTrialVerifyDisabled) {
+                actionHtml = `
+                   <button class="ip-verify-btn ip-verify-user-preview"
+                           type="button"
+                           data-ip-verify-trial-disabled>
+                        🛂 Verify User
+                   </button>
+                 `;
+            } else {
+                actionHtml = `
+                   <button class="ip-verify-btn"
+                           type="button"
+                           data-order-id="${orderId}"
+                           data-email="${customerEmail}">
+                        🛂 Verify User
+                   </button>
+                 `;
+            }
+        }
+
+        // ⚠️ Medium/high risk → manual action
+        else if (level === 'medium' || level === 'high') {
+            if (isTrialVerifyDisabled) {
+                actionHtml = `
+                    <button class="ip-verify-btn ip-verify-user-preview"
+                            type="button"
+                            data-ip-verify-trial-disabled>
+                        🛂 Verify User
+                    </button>
+                `;
+            } else {
+                actionHtml = `
+                    <button class="ip-verify-btn"
+                            type="button"
+                            data-order-id="${orderId}"
+                            data-email="${customerEmail}">
+                        🛂 Verify User
+                    </button>
+                `;
+            }
+        }
+
+        return actionHtml;
+    }
+
+    /**
+     * Restart polling for buttons currently rendered as pending.
+     *
+     * @returns {void}
+     */
+    restartPendingPolling() {
+        try {
+            if (typeof startPolling === 'function') {
+                document.querySelectorAll('.ip-is-pending').forEach(btn => {
+                    const id = btn.dataset.orderId;
+                    if (id) {
+                        startPolling(id, btn);
+                    }
+                });
+            } else {
+                console.warn('[IronPhantom] startPolling is not available in this scope');
+            }
+        } catch (err) {
+            console.error('[IronPhantom] renderIronPhantomTransactions: polling restart error', err);
+        }
+    }
+}
+
+function colorizeTransactionTable() {
+    const tbody = document.getElementById('ip-tbody');
+    if (!tbody) return;
+
+    const rows = tbody.querySelectorAll('tr');
+
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length < 9) return;
+
+        const ipCell = cells[3];
+        const amountCell = cells[5];
+        const reasonsCell = cells[6];
+        const statusSpan = cells[7].querySelector('span');
+
+        const ipText = (ipCell.textContent || '').trim().toLowerCase();
+
+        const amountRaw = (amountCell.textContent || '').trim();
+        const normalizedAmount = amountRaw
+            .replace(/[^\d,.-]/g, '')
+            .replace(/\.(?=\d{3}(?:\D|$))/g, '')
+            .replace(',', '.');
+
+        const reasonsText = (reasonsCell.textContent || '').trim().toLowerCase();
+        const statusText = (statusSpan?.textContent || '').trim().toLowerCase();
+
+        const amountValue = parseFloat(normalizedAmount) || 0;
+
+        ipCell.classList.remove('ip-cell-high', 'ip-cell-medium', 'ip-cell-safe');
+        amountCell.classList.remove('ip-cell-amount-high', 'ip-cell-amount-critical');
+        reasonsCell.classList.remove('ip-cell-high', 'ip-cell-medium');
+        if (statusSpan) {
+            statusSpan.classList.remove('ip-cell-blocked', 'ip-cell-review', 'ip-cell-allowed');
+        }
+
+        if (ipText.includes('high')) {
+            ipCell.classList.add('ip-cell-high');
+        } else if (ipText.includes('medium')) {
+            ipCell.classList.add('ip-cell-medium');
+        } else {
+            ipCell.classList.add('ip-cell-safe');
+        }
+
+        if (reasonsText.includes('high')) {
+            reasonsCell.classList.add('ip-cell-high');
+        } else if (reasonsText.includes('medium')) {
+            reasonsCell.classList.add('ip-cell-medium');
+        }
+
+        if (amountValue >= 500) {
+            amountCell.classList.add('ip-cell-amount-critical');
+        } else if (amountValue >= 200) {
+            amountCell.classList.add('ip-cell-amount-high');
+        }
+
+        if (statusSpan) {
+            if (statusText.includes('block')) {
+                statusSpan.classList.add('ip-cell-blocked');
+            } else if (statusText.includes('review') || statusText.includes('escrow')) {
+                statusSpan.classList.add('ip-cell-review');
+            } else if (statusText.includes('allow') || statusText.includes('approved')) {
+                statusSpan.classList.add('ip-cell-allowed');
+            }
+        }
+    });
+}
+
+/* =========================================
+   RENDER TABLE (FIX: IDENTITY STATE AWARE + ICONS)
+========================================= */
+function renderIronPhantomTransactions(transactions) {
+    try {
+        const renderer = new IronPhantomTransactionsRenderer();
+        renderer.render(transactions);
+        colorizeTransactionTable();
+    } catch (err) {
+        console.error('[IronPhantom] renderIronPhantomTransactions: fatal render error', err);
+        updateTransactionsEmptyState();
+    }
 }
 
 /* =========================================
@@ -472,7 +777,7 @@ setInterval(() => {
 
 
 /* =========================================
-   ALERTS LIVE – DASHBOARD CARD
+   BOT MITIGATION OVERVIEW – DASHBOARD CARD
 ========================================= */
 
 const ALERTS_REFRESH_MS = 90000;
@@ -492,38 +797,84 @@ function formatTimeAgo(seconds) {
 }
 
 function updateAlertsCard(data) {
-
     const alertsCard = document.getElementById('alerts-live-card');
     if (!alertsCard) return;
+
+    const titleEl = document.getElementById('alerts-live-title');
+    const badgeEl = document.getElementById('alerts-live-badge');
+    const noteEl = document.getElementById('alerts-live-note');
 
     const rows = alertsCard.querySelectorAll('.ip-stat-list li');
     if (rows.length < 3) return;
 
-    // conteggi (reali dal backend)
-    rows[0].querySelector('strong').textContent = data.high ?? 0;
-    rows[1].querySelector('strong').textContent = data.medium ?? 0;
+    const mode = String(data.mode || window.IronPhantomDashboard?.mode || 'free').toLowerCase();
 
-    // =========================================
-    // FIX FREE: Last Alert = STATO, non TEMPO
-    // =========================================
-    rows[2].querySelector('strong').textContent =
-        (data.high && data.high > 0)
-            ? 'Recently detected'
-            : 'Monitoring active';
+    const row0Label = rows[0].querySelector('.ip-alert-row-label');
+    const row0Value = rows[0].querySelector('strong');
+
+    const row1Label = rows[1].querySelector('.ip-alert-row-label');
+    const row1Value = rows[1].querySelector('strong');
+
+    const row2Label = rows[2].querySelector('.ip-alert-row-label');
+    const row2Value = rows[2].querySelector('strong');
+
+    if (!row0Label || !row0Value || !row1Label || !row1Value || !row2Label || !row2Value) {
+        return;
+    }
+
+    if (mode === 'free') {
+        const botSignalsToday = Number(data.bot_signals_today ?? data.high ?? 0);
+        const lastSignal = data.last_signal || data.last_detection_text || 'No bot signals today';
+        const riskLevel = data.risk_level_text || data.risk_level || 'Monitoring';
+
+        if (titleEl) titleEl.textContent = 'Bot Monitoring Overview';
+        if (badgeEl) badgeEl.textContent = 'MONITOR';
+        if (noteEl) noteEl.style.display = 'block';
+
+        row0Label.textContent = 'Bot Signals Today:';
+        row0Value.textContent = botSignalsToday;
+
+        row1Label.textContent = 'Type:';
+        row1Value.textContent = lastSignal;
+
+        row2Label.textContent = 'Risk Level:';
+        row2Value.textContent = riskLevel;
+
+        alertsCard.setAttribute('data-mode', 'free');
+    } else {
+        if (titleEl) titleEl.textContent = 'Bot Mitigation Overview';
+        if (badgeEl) badgeEl.textContent = 'PRO';
+        if (noteEl) noteEl.style.display = 'none';
+
+        row0Label.textContent = 'High-Risk Mitigated:';
+        row0Value.textContent = data.high ?? 0;
+
+        row1Label.textContent = 'Medium-Risk Mitigated:';
+        row1Value.textContent = data.medium ?? 0;
+
+        row2Label.textContent = 'Last Detection:';
+        row2Value.textContent = data.last_detection_text ?? 'Monitoring active';
+
+        alertsCard.setAttribute('data-mode', 'pro');
+    }
 
     alertsCard.classList.remove('ok', 'warning', 'critical');
 
-    if (data.state === 'action_required') {
+    const high = Number(data.high ?? 0);
+    const medium = Number(data.medium ?? 0);
+    const botSignals = Number(data.bot_signals_today ?? 0);
+
+    if (high > 0 || botSignals > 0) {
         alertsCard.classList.add('critical');
-    } else if (data.state === 'monitor') {
+    } else if (medium > 0) {
         alertsCard.classList.add('warning');
     } else {
         alertsCard.classList.add('ok');
     }
 }
 
-function loadAlertsLive() {
 
+function loadAlertsLive() {
     if (!window.IronPhantomDashboard) return;
 
     fetch(IronPhantomDashboard.ajaxurl, {
@@ -550,7 +901,10 @@ function loadAlertsLive() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', loadAlertsLive);
+document.addEventListener('DOMContentLoaded', () => {
+    loadAlertsLive();
+    setInterval(loadAlertsLive, ALERTS_REFRESH_MS);
+});
 
 
 
@@ -611,40 +965,42 @@ function loadCerebrusXStatus() {
             'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
         },
         body: new URLSearchParams({
-            action: 'ironphantom_get_cerebrusx_system',
-            nonce: IronPhantomDashboard.nonce
+            action: 'ironphantom_get_cerebrusx_status',
+            nonce: IronPhantomDashboard.nonce,
+            consume_toast: '0'
         })
     })
     .then(r => r.json())
     .then(r => {
 
-        if (!r || !r.success || !r.data) return;
-
-        /* 🔁 ADAPTER LAYER — FIX CRITICO
-           NON distrugge i dati alert (user_id, pattern, trend, ecc.)
-           Aggiunge solo capability di sistema */
-        const data = {
-            ...(r.data || {}),
-
-            status: r.data.status === 'ACTIVE' || r.data.status === 'active'
-                ? 'active'
-                : 'restricted',
-
-            behavioral_engine: r.data.behavioral_engine,
-            anomaly_detection: r.data.anomaly_detection,
-            learning_mode: r.data.learning_mode
-        };
-
-        // 🔖 badge sempre aggiornato
-        updateCerebrusXBadge(data.status);
-
-        // 🔒 FREE / TRIAL → preview silenziosa (NO ROSSO)
-        if (data.status === 'restricted') {
+        if (!r || !r.success || !r.data) {
             updateCerebrusXPreview();
             return;
         }
 
+        const payload = r.data || {};
+
+        const data = {
+            ...payload,
+            fire: Boolean(payload.fire),
+            status: payload.fire ? 'active' : 'restricted',
+            behavioral_engine: payload.behavioral_engine,
+            anomaly_detection: payload.anomaly_detection,
+            learning_mode: payload.learning_mode
+        };
+
+        // badge sempre aggiornato
+        updateCerebrusXBadge(data.status);
+
+        // FIX: aggiorna sempre la card con i dati reali,
+        // anche quando non c'è un evento attivo
         updateCerebrusXCard(data);
+
+        // se non c'è evento reale → mantieni anche la preview visiva
+        if (!data.fire) {
+            updateCerebrusXPreview(data);
+        }
+
     })
     .catch(() => {
         const s = document.getElementById('cx-status');
@@ -652,13 +1008,123 @@ function loadCerebrusXStatus() {
     });
 }
 
+/* =========================================================
+   CEREBRUS-X — ADMIN THREAT TOAST
+   ---------------------------------------------------------
+   Renders the live admin toast for real bot/threat events
+   coming from the backend dashboard status endpoint.
+
+   Purpose:
+   - Show a visual toast only for new real events
+   - Keep mitigation/action labels clean and readable
+   - Reuse the dashboard event flow already active
+
+   Notes:
+   - Triggered by loadCerebrusXAlert()
+   - Uses event_id to avoid duplicate popups
+   - Does not depend on the standalone Cerebrus poller
+========================================================= */
+
+function formatMitigationLabel(action) {
+    if (!action) return 'None';
+
+    return String(action)
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function triggerIronPhantomToast(d) {
+    if (!d || typeof d !== 'object') return;
+
+    let container = document.getElementById('ironphantom-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'ironphantom-toast-container';
+        document.body.appendChild(container);
+    }
+
+    const confidence = Math.round((d.confidence || 0) * 100);
+    const action = d.mitigation?.action || 'none';
+    const actionLabel = formatMitigationLabel(action);
+    const botType = d.bot_type || 'Unknown';
+    const mode = String(d.mode || '').toLowerCase();
+    const riskLevel = String(d.risk_level || '').toLowerCase();
+
+    const mitigationLocked = mode === 'free' && action.toLowerCase().includes('available in pro');
+
+    let variantClass = 'pro';
+    let attackTitle = 'Automation detected';
+    let attackIcon = '🛡️';
+
+    if (mitigationLocked) {
+        variantClass = 'free variant-locked';
+        attackTitle = 'Threat detected';
+        attackIcon = '🟣';
+    } else if (action === 'heavy_delay' || riskLevel === 'high') {
+        variantClass = 'pro variant-critical';
+        attackTitle = 'Aggressive Bot Attack';
+        attackIcon = '🔴';
+    } else if (action === 'js_challenge') {
+        variantClass = 'pro variant-challenge';
+        attackTitle = 'Suspicious Automation';
+        attackIcon = '🟠';
+    } else if (action === 'light_delay') {
+        variantClass = 'pro variant-mild';
+        attackTitle = 'Automated Behavior Detected';
+        attackIcon = '🟡';
+    }
+
+    let toast = document.createElement('div');
+    toast.className = 'ironphantom-cx-toast ' + variantClass;
+
+    toast.innerHTML = `
+        <div class="cx-header">
+            <div class="cx-header-text">
+                <div class="cx-title">CEREBRUS-X</div>
+                <div class="cx-subtitle">${attackTitle}</div>
+            </div>
+            <button class="cx-close-btn" aria-label="Close">×</button>
+        </div>
+
+        <div class="cx-body">
+            <div>${attackIcon} <b>${botType}</b> (${confidence}%)</div>
+            <div>⚙ Mitigation: ${actionLabel}</div>
+            ${d.merchant_intelligence?.detection_reason ? `<div>🔍 ${d.merchant_intelligence.detection_reason}</div>` : ''}
+            ${d.merchant_intelligence?.business_impact ? `<div>💼 Impact: ${d.merchant_intelligence.business_impact}</div>` : ''}
+            ${mitigationLocked
+                ? `<div>🔒 Upgrade to Pro to enable automated mitigation</div>`
+                : `<div>🧠 Active defense deployed</div>`
+            }
+        </div>
+    `;
+
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.classList.add('show');
+    });
+
+    const closeBtn = toast.querySelector('.cx-close-btn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        });
+    }
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 9000);
+}
 
 /* =========================================================
    CEREBRUS-X — ALERT CARD (REAL EVENTS)
    Source: /api/cerebrusx/status
+   VERSIONE COMPLETA: Mantiene nomi, struttura e AJAX originale.
 ========================================================= */
-function loadCerebrusXAlert() {
 
+function loadCerebrusXAlert() {
     if (!window.IronPhantomDashboard) return;
 
     fetch(IronPhantomDashboard.ajaxurl, {
@@ -668,68 +1134,63 @@ function loadCerebrusXAlert() {
         },
         body: new URLSearchParams({
             action: 'ironphantom_get_cerebrusx_status',
-            nonce: IronPhantomDashboard.nonce
+            nonce: IronPhantomDashboard.nonce,
+            consume_toast: '1'
         })
     })
     .then(r => r.json())
     .then(r => {
+        // Se non ci sono dati base, standby silenzioso
+        if (!r || !r.success || !r.data) {
+            return;
+        }
 
-        if (!r || !r.success || !r.data) return;
+        const payload = r.data || {};
 
-        const d = r.data;
+        // FIX: costruisce uno status coerente dal backend reale
+        const d = {
+            ...payload,
+            fire: Boolean(payload.fire),
+            status: payload.fire ? 'active' : 'restricted'
+        };
 
-        // ❗ nessun evento → card silenziosa
-        if (!d.status || d.status !== 'active') return;
+        // ============================================================
+        // 1️⃣ LOGICA TOAST (Backend Driven)
+        // ============================================================
+        if (d.show_toast === true) {
+            if (typeof triggerIronPhantomToast === 'function') {
+                triggerIronPhantomToast(d);
+            }
+        }
 
-        // ===============================
-        // POPOLA CARD ALERT
-        // ===============================
-        document.getElementById('cx-user').textContent =
-            d.user_id || '—';
-
-        document.getElementById('cx-pattern').textContent =
-            d.pattern || '—';
-
-        document.getElementById('cx-trend').textContent =
-            d.trend || '—';
-
-        document.getElementById('cx-decision').textContent =
-            d.suggestion || 'Monitoring';
-
-        document.getElementById('cx-level').textContent =
-            d.risk_level || '—';
-
-        document.getElementById('cx-score').textContent =
-            (typeof d.risk_score === 'number')
-                ? d.risk_score + '%'
-                : '—';
-
-        document.getElementById('cx-confidence').textContent =
-            d.mode === 'pro' ? 'High' : '—';
-
-        // ===============================
-        // BADGE + FEEDBACK VISIVO
-        // ===============================
+        // ============================================================
+        // 2️⃣ LOGICA BADGE ONLY
+        // ============================================================
         const card = document.getElementById('cerebrusx-card');
         const badge = card?.querySelector('.ip-stat-badge');
 
         if (badge) {
-            badge.textContent = 'LIVE';
-            badge.classList.remove('warning', 'critical');
-            badge.classList.add('active');
+            if (d.fire) {
+                badge.textContent = 'THREAT';
+                badge.classList.remove('active', 'warning', 'preview');
+                badge.classList.add('critical');
+            } else {
+                badge.textContent = 'LIVE';
+                badge.classList.remove('warning', 'critical', 'preview');
+                badge.classList.add('active');
+            }
         }
 
+        // Heartbeat visivo
         if (card) {
             card.classList.add('ip-checked');
             setTimeout(() => card.classList.remove('ip-checked'), 300);
         }
     })
     .catch(() => {
-        // silenzioso per UX professionale
+        // silenzioso: non deve forzare preview o header
     });
 }
-
-
 /* =========================================================
    CEREBRUS-X — SYSTEM STATUS CARD (TOP)
    WordPress AJAX → Flask (SECURE)
@@ -786,112 +1247,202 @@ function loadCerebrusXSystemStatus() {
 }
 
 
-/* =========================================================
-   CEREBRUS-X — UPDATE DASHBOARD CARD
-   Real data + visual heartbeat (SOC style)
-========================================================= */
-function updateCerebrusXCard(d) {
+/* =========================================
+   UPGRADE BUTTON SYNC
+   Keeps the Free → Pro CTA aligned with
+   the live backend mode during dashboard polling.
+========================================= */
+function syncUpgradeButton(mode) {
+    const upgradeWrap = document.querySelector('.ip-free-upgrade-wrap');
+    const upgradeBtn = document.getElementById('ip-upgrade-pro-btn');
 
-    document.getElementById('cx-user').textContent =
-        d.user_id || '—';
-
-    document.getElementById('cx-pattern').textContent =
-        d.pattern || '—';
-
-    document.getElementById('cx-score').textContent =
-        (typeof d.risk_score === 'number')
-            ? d.risk_score + '%'
-            : '—';
-
-    document.getElementById('cx-level').textContent =
-        d.risk_level || '—';
-
-    document.getElementById('cx-confidence').textContent =
-        (typeof d.confidence === 'number')
-            ? d.confidence + '%'
-            : '—';
-
-    document.getElementById('cx-trend').textContent =
-        d.trend || '—';
-
-    document.getElementById('cx-decision').textContent =
-        d.suggestion || 'Monitoring';
-
-    // 🔥 HEARTBEAT SEMPRE ATTIVO (FIX FREE vs PRO)
-    const statusEl = document.getElementById('cx-status');
-    if (!statusEl) return;
-
-    if (
-        d.mode === 'pro' &&
-        typeof d.risk_score === 'number' &&
-        d.risk_score > 0
-    ) {
-        statusEl.textContent = 'Behavioral deviation detected';
-    } else {
-        statusEl.textContent = 'Monitoring user activity';
+    if (!upgradeWrap || !upgradeBtn) {
+        return;
     }
 
-    // micro “pulse” visivo (molto soft)
-    const card = statusEl.closest('.ip-stat-card');
-    if (card) {
-        card.classList.add('ip-checked');
-        setTimeout(() => card.classList.remove('ip-checked'), 250);
+    const normalizedMode = String(mode || 'free').toLowerCase();
+
+    if (normalizedMode === 'pro') {
+        upgradeWrap.style.display = 'none';
+        upgradeBtn.disabled = true;
+        upgradeBtn.classList.remove('is-loading');
+    } else {
+        upgradeWrap.style.display = '';
+        upgradeBtn.disabled = false;
     }
 }
 
 /* =========================================================
-   CEREBRUS-X — PREVIEW MODE (FREE / TRIAL)
-   ---------------------------------------------------------
-   What it does:
-   - Observes user behavior across multiple transactions
-   - Learns normal patterns (time, amount, IP, device)
-   - Detects abnormal deviations that may indicate
-     Account Takeover (ATO)
-
-   Preview behavior:
-   - No risk score shown
-   - No alerts triggered
-   - No red / warning states
-   - Neutral, informational output
-
-   Full behavioral insights are available with PRO plan.
+   CEREBRUS-X — COMPLETE REAL-TIME ENGINE
+   Mantiene nomi, ID e struttura originale.
+   Aggiunge: Pulsazione sincronizzata + Glow Dinamico.
 ========================================================= */
-function updateCerebrusXPreview() {
 
-    // Neutral preview values
-    document.getElementById('cx-user').textContent = '—';
-    document.getElementById('cx-pattern').textContent =
-        'Behavioral analysis across multiple user transactions';
-    document.getElementById('cx-score').textContent = '—';
-    document.getElementById('cx-level').textContent = 'Monitoring';
-    document.getElementById('cx-confidence').textContent = '—';
-    document.getElementById('cx-trend').textContent = '→ Stable';
-    document.getElementById('cx-decision').textContent =
-        'Behavioral engine ready (upgrade to PRO for insights)';
+function updateCerebrusXCard(d) {
+    if (!d) return;
 
-    // Informational status banner
+    // 1. RIFERIMENTI ELEMENTI (Tua struttura originale)
+    const userEl = document.getElementById('cx-user');
+    const scoreEl = document.getElementById('cx-score');
+    const levelEl = document.getElementById('cx-level');
+    const patternEl = document.getElementById('cx-pattern');
+    const confidenceEl = document.getElementById('cx-confidence');
+    const trendEl = document.getElementById('cx-trend');
+    const decisionEl = document.getElementById('cx-decision');
     const statusEl = document.getElementById('cx-status');
+    const card = document.getElementById('cerebrusx-card') || (statusEl ? statusEl.closest('.ip-stat-card') : null);
+
+    // FIX: header reale dashboard (nessun nuovo ID inventato)
+    const headerStatusEl = document.querySelector('.ip-header .ip-status');
+    const headerStatusSubEl = document.querySelector('.ip-header .ip-status-sub');
+
+    if (!card) return;
+
+    // FIX: usa il mode deciso dal backend
+    const mode = String(d.mode || 'free').toLowerCase();
+
+    // Sync live CTA visibility with current plan mode
+    syncUpgradeButton(mode);
+
+    // FIX: aggiorna FREE / PRO nell'header senza cambiare struttura HTML
+    if (headerStatusEl) {
+        const mainLabel = mode === 'pro' ? 'IRONPHANTOM PRO' : 'IRONPHANTOM FREE';
+
+        if (headerStatusSubEl) {
+            headerStatusEl.childNodes[0].nodeValue = mainLabel + ' ';
+            headerStatusSubEl.textContent = mode === 'pro'
+                ? 'Full Protection Active'
+                : 'Core Protection Active';
+        } else {
+            headerStatusEl.textContent = mainLabel;
+        }
+    }
+
+
+    // 2. AGGIORNAMENTO DATI REALI DAL DATABASE
+
+    // FIX: backend non sempre manda user_id
+    userEl.textContent =
+        d.user_id ||
+        d.ip ||
+        d.bot_type ||
+        'IDLE';
+
+    // FIX: pattern può arrivare come bot_type dal backend
+    patternEl.textContent =
+        d.pattern ||
+        d.bot_type ||
+        d.merchant_intelligence?.detection_reason ||
+        'Scanning traffic...';
+
+    levelEl.textContent =
+        d.risk_level ||
+        'Monitoring';
+
+    // FIX: trend può essere derivato dal flag fire
+    trendEl.textContent =
+        d.trend ||
+        (d.fire ? '↑ Threat detected' : '→ Stable');
+
+    // FIX ROBUSTO confidence (gestisce 0.65 oppure 65)
+    confidenceEl.textContent =
+        (typeof d.confidence === 'number')
+            ? (d.confidence <= 1
+                ? Math.round(d.confidence * 100) + '%'
+                : Math.round(d.confidence) + '%')
+            : '—';
+
+    // 3. LOGICA DINAMICA: PULSAZIONE (FLICKER) TESTI "IN CORSO"
+
+    if (userEl.textContent === 'IDLE') {
+        userEl.classList.add('cx-is-analyzing');
+    } else {
+        userEl.classList.remove('cx-is-analyzing');
+    }
+
+    if (patternEl.textContent.includes('Scanning')) {
+        patternEl.classList.add('cx-is-analyzing');
+    } else {
+        patternEl.classList.remove('cx-is-analyzing');
+    }
+
+    // FIX: non dipendere da mode === 'pro'
+    if (typeof d.risk_score === 'number') {
+
+        scoreEl.textContent = d.risk_score + '%';
+        scoreEl.classList.remove('cx-is-analyzing');
+
+        decisionEl.textContent =
+            d.suggestion ||
+            d.merchant_intelligence?.prevention_tip ||
+            'Monitoring';
+
+    } else {
+
+        scoreEl.textContent = 'ANALYZING';
+        scoreEl.classList.add('cx-is-analyzing');
+        decisionEl.textContent = 'AI Engine Observing...';
+
+    }
+
+    // 4. GESTIONE STATUS TEXT
     if (statusEl) {
         statusEl.textContent =
-            'Cerebrus-X monitors user behavior to detect account takeovers';
+            (typeof d.risk_score === 'number' && d.risk_score > 60)
+                ? 'Behavioral deviation detected'
+                : 'Monitoring user activity';
     }
 
-    // Ensure neutral visual state (NO ROSSO)
-    const card = statusEl?.closest('.ip-stat-card');
-    if (card) {
-        card.classList.remove('critical', 'warning');
+    // 5. LOGICA ESTETICA: GLOW ROSSO / BLU
+    card.classList.remove('cx-status-critical', 'cx-status-safe');
+
+    if (typeof d.risk_score === 'number' && d.risk_score >= 60) {
+        card.classList.add('cx-status-critical');
+    } else {
+        card.classList.add('cx-status-safe');
     }
 
-    // ✅ FIX BADGE 
-    const badge = document.querySelector('#cerebrusx-card .ip-stat-badge');
-    if (badge) {
-        badge.textContent = 'PREVIEW';
-        badge.classList.remove('warning', 'active');
-        // non aggiungiamo classi nuove: usa il CSS base
-    }
+    // 6. VISUAL HEARTBEAT
+    card.style.transform = 'scale(1.01)';
+    setTimeout(() => {
+        card.style.transform = 'scale(1)';
+    }, 200);
+
+    card.classList.add('ip-checked');
+    setTimeout(() => card.classList.remove('ip-checked'), 250);
 }
 
+/* =========================================================
+   CEREBRUS-X — STANDBY / PREVIEW MODE (LOCKED TO LIVE)
+   Questa funzione evita i trattini "—" e mantiene il flicker
+   ========================================================= */
+function updateCerebrusXPreview(d = {}) {
+    // Uses the main card renderer to keep the idle state visually consistent
+    // while preserving the same dashboard behavior and live-status layout.
+    updateCerebrusXCard({
+        mode: d.mode || 'free',
+        user_id: 'IDLE',
+        pattern: 'Behavioral baseline active',
+        risk_level: 'Monitoring',
+        trend: '→ Stable',
+        risk_score: 0
+    });
 
+    // Professional live badge
+    const badge = document.querySelector('#cerebrusx-card .ip-stat-badge');
+    if (badge) {
+        badge.textContent = 'LIVE';
+        badge.style.display = 'inline-flex';
+        badge.classList.remove('warning');
+        badge.classList.add('active');
+    }
+
+    // Informational status line
+    const statusEl = document.getElementById('cx-status');
+    if (statusEl) {
+        statusEl.textContent = 'Cerebrus-X continuously monitors behavioral signals to detect account takeover patterns and suspicious automated activity';
+    }
+}
 
 /* =========================================
    SUSPICIOUS ACTIVITY MONITOR – LIVE MODE
@@ -1097,6 +1648,257 @@ function loadSystemStatusLive() {
     });
 }
 
+
+
+/* =========================================
+   SENSOR TOGGLE – DASHBOARD
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+    const sensorToggle = document.getElementById("ip-sensor-toggle");
+    const sensorBadge = document.getElementById("ip-sensor-badge");
+    const sensorStatusText = document.getElementById("ip-sensor-status-text");
+
+    if (!sensorToggle || typeof IronPhantomDashboard === "undefined") {
+        console.warn("[IronPhantom Dashboard] Sensor toggle not initialized.");
+        return;
+    }
+
+    sensorToggle.addEventListener("change", async function () {
+        const enabled = sensorToggle.checked ? "1" : "0";
+
+        const formData = new FormData();
+        formData.append("action", "ironphantom_toggle_sensor");
+        formData.append("enabled", enabled);
+        formData.append("nonce", IronPhantomDashboard.nonce);
+
+        try {
+            const response = await fetch(IronPhantomDashboard.ajaxurl, {
+                method: "POST",
+                body: formData,
+                credentials: "same-origin"
+            });
+
+            const result = await response.json();
+
+// console.log("[IronPhantom Dashboard] Toggle response:", result, "HTTP:", response.status);
+
+            if (!response.ok || !result || !result.success) {
+                throw new Error(
+                    result && result.data && result.data.reason
+                        ? result.data.reason
+                        : "toggle_failed"
+                );
+            }
+
+            if (enabled === "1") {
+                if (sensorBadge) sensorBadge.textContent = "Enabled";
+                if (sensorStatusText) sensorStatusText.textContent = "Active";
+            } else {
+                if (sensorBadge) sensorBadge.textContent = "Disabled";
+                if (sensorStatusText) sensorStatusText.textContent = "Inactive";
+            }
+
+// console.log("[IronPhantom Dashboard] Sensor toggle saved:", enabled);
+        } catch (error) {
+            console.error("[IronPhantom Dashboard] Sensor toggle save failed:", error);
+            sensorToggle.checked = !sensorToggle.checked;
+        }
+    });
+});
+
+/* =========================================
+   IRONPHANTOM FREE → PRO TRIAL CTA
+   Modal-based confirmation flow
+   ========================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+    const upgradeBtn = document.getElementById('ip-upgrade-pro-btn');
+
+    const trialModal = document.getElementById('ip-pro-trial-modal');
+    const trialModalClose = document.getElementById('ip-trial-modal-close');
+    const trialModalX = document.getElementById('ip-trial-modal-x');
+    const confirmTrialBtn = document.getElementById('ip-confirm-trial');
+    const privacyCheck = document.getElementById('ip-trial-privacy-check');
+
+    if (!upgradeBtn) {
+        return;
+    }
+
+    if (!trialModal || !confirmTrialBtn || !privacyCheck) {
+        console.warn('[IronPhantom] Pro trial modal elements missing.');
+        return;
+    }
+
+    function openTrialModal() {
+        trialModal.classList.add('is-active');
+        trialModal.setAttribute('aria-hidden', 'false');
+        privacyCheck.checked = false;
+        confirmTrialBtn.disabled = true;
+        confirmTrialBtn.classList.remove('is-loading');
+    }
+
+    function closeTrialModal() {
+        trialModal.classList.remove('is-active');
+        trialModal.setAttribute('aria-hidden', 'true');
+        confirmTrialBtn.classList.remove('is-loading');
+        confirmTrialBtn.disabled = !privacyCheck.checked;
+    }
+
+    function updateConfirmState() {
+        confirmTrialBtn.disabled = !privacyCheck.checked;
+    }
+
+    upgradeBtn.addEventListener('click', function () {
+        openTrialModal();
+    });
+
+    if (trialModalClose) {
+        trialModalClose.addEventListener('click', closeTrialModal);
+    }
+
+    if (trialModalX) {
+        trialModalX.addEventListener('click', closeTrialModal);
+    }
+
+    trialModal.addEventListener('click', function (event) {
+        if (event.target === trialModal) {
+            closeTrialModal();
+        }
+    });
+
+    privacyCheck.addEventListener('change', updateConfirmState);
+
+    confirmTrialBtn.addEventListener('click', function () {
+        const ajaxUrl = window.ironphantomUpgrade?.ajax_url;
+        const nonce = window.ironphantomUpgrade?.nonce;
+
+        if (!privacyCheck.checked) {
+            alert('Please accept the Privacy Policy to continue.');
+            return;
+        }
+
+        if (!ajaxUrl || !nonce) {
+            alert('Trial configuration missing.');
+            return;
+        }
+
+        confirmTrialBtn.disabled = true;
+        confirmTrialBtn.classList.add('is-loading');
+
+        const body = new URLSearchParams();
+        body.append('action', 'ironphantom_activate_pro_trial');
+        body.append('nonce', nonce);
+
+        fetch(ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            },
+            body: body.toString()
+        })
+        .then(function (response) {
+            return response.text().then(function (text) {
+                let parsed = null;
+
+                try {
+                    parsed = JSON.parse(text);
+                } catch (e) {
+                    parsed = { raw_text: text };
+                }
+
+                return {
+                    okHttp: response.ok,
+                    status: response.status,
+                    parsed: parsed
+                };
+            });
+        })
+        .then(function (payload) {
+            console.log('[IronPhantom] Pro trial AJAX payload:', payload);
+
+            const result = payload.parsed;
+            const data = result?.data || {};
+
+            if (!payload.okHttp || !result || !result.success || data.mode !== 'pro') {
+                throw new Error(
+                    data.message ||
+                    data.error ||
+                    result?.message ||
+                    result?.raw_text ||
+                    'Unable to activate Pro trial'
+                );
+            }
+
+            closeTrialModal();
+            window.location.reload();
+        })
+        .catch(function (error) {
+            console.error('[IronPhantom] Pro trial error:', error);
+            alert(error.message || 'Unable to activate Pro trial.');
+
+            confirmTrialBtn.disabled = !privacyCheck.checked;
+            confirmTrialBtn.classList.remove('is-loading');
+        });
+    });
+});
+
+/* =========================================
+   VERIFY USER — TRIAL DISABLED POPUP
+   Opens a dedicated modal when Verify User is clicked during Pro Trial
+   ========================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+    const verifyTrialModal = document.getElementById('ip-verify-trial-modal');
+
+    function openVerifyTrialModal() {
+        if (!verifyTrialModal) {
+            console.warn('[IronPhantom] Verify User trial modal missing.');
+            return;
+        }
+
+        verifyTrialModal.classList.add('is-active');
+        verifyTrialModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeVerifyTrialModal() {
+        if (!verifyTrialModal) {
+            return;
+        }
+
+        verifyTrialModal.classList.remove('is-active');
+        verifyTrialModal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('click', function (event) {
+        const trialVerifyButton = event.target.closest('[data-ip-verify-trial-disabled]');
+
+        if (trialVerifyButton) {
+            event.preventDefault();
+            event.stopPropagation();
+            openVerifyTrialModal();
+            return;
+        }
+
+        if (event.target.closest('[data-ip-close-verify-trial]')) {
+            event.preventDefault();
+            closeVerifyTrialModal();
+            return;
+        }
+
+        if (verifyTrialModal && event.target === verifyTrialModal) {
+            closeVerifyTrialModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeVerifyTrialModal();
+        }
+    });
+});
+
+
 /* =========================================
    IRONPHANTOM – LIVE DASHBOARD CONTROLLER
 ========================================= */
@@ -1138,22 +1940,317 @@ function ironphantomLiveRefresh() {
 /* =========================================
    LIVE REFRESH TIMING
 ========================================= */
-
 document.addEventListener('DOMContentLoaded', function () {
     ironphantomLiveRefresh();
     setInterval(ironphantomLiveRefresh, 30000); // 30s = vivo, credibile
-});
-
-
-
-/* =========================================================
-   CEREBRUS-X — INIT SYSTEM STATUS (ONE SHOT)
-   Card statica → caricata una sola volta
-========================================================= */
-document.addEventListener('DOMContentLoaded', function () {
 
     if (typeof loadCerebrusXSystemStatus === 'function') {
         loadCerebrusXSystemStatus();
     }
 
+    if (typeof loadCerebrusXStatus === 'function') {
+        loadCerebrusXStatus();
+        setInterval(loadCerebrusXStatus, 60000);
+    }
 });
+
+
+/* =========================================================
+ * IronPhantom Custom Dashboard Popup
+ * Replaces native browser alert/confirm dialogs with
+ * a branded security-style modal for warnings, confirmations,
+ * and operational error messages inside the dashboard.
+ * ========================================================= */
+
+function ironphantomPopup(title, message) {
+    return new Promise((resolve) => {
+        const old = document.getElementById('ip-popup-overlay');
+        if (old) old.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'ip-popup-overlay';
+        overlay.style.position = 'fixed';
+        overlay.style.inset = '0';
+        overlay.style.background = 'rgba(0, 0, 0, 0.72)';
+        overlay.style.backdropFilter = 'blur(4px)';
+        overlay.style.display = 'flex';
+        overlay.style.alignItems = 'center';
+        overlay.style.justifyContent = 'center';
+        overlay.style.zIndex = '999999';
+
+        const modal = document.createElement('div');
+        modal.style.width = 'min(430px, calc(100vw - 32px))';
+        modal.style.background = 'linear-gradient(180deg, #0b0b0d 0%, #121216 100%)';
+        modal.style.border = '1px solid rgba(179, 0, 0, 0.35)';
+        modal.style.borderRadius = '18px';
+        modal.style.padding = '24px';
+        modal.style.boxShadow = '0 20px 60px rgba(0,0,0,0.55)';
+        modal.style.color = '#f5f5f5';
+        modal.style.fontFamily = 'inherit';
+        modal.style.position = 'relative';
+
+        modal.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                <div style="
+                    width:10px;
+                    height:10px;
+                    border-radius:50%;
+                    background:#b30000;
+                    box-shadow:0 0 12px rgba(179,0,0,0.85);
+                "></div>
+                <div style="
+                    font-size:12px;
+                    letter-spacing:0.14em;
+                    text-transform:uppercase;
+                    color:rgba(255,255,255,0.55);
+                    font-weight:700;
+                ">
+                    IronPhantom Alert
+                </div>
+            </div>
+
+            <div style="
+                font-size:19px;
+                font-weight:700;
+                margin-bottom:10px;
+                color:#ffffff;
+            ">
+                ${escapeHtml(title)}
+            </div>
+
+            <div style="
+                font-size:14px;
+                line-height:1.65;
+                color:rgba(255,255,255,0.78);
+                margin-bottom:20px;
+            ">
+                ${escapeHtml(message)}
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+                <button id="ip-popup-ok" type="button" style="
+                    background:linear-gradient(180deg, #b30000 0%, #7f0000 100%);
+                    color:#fff;
+                    border:none;
+                    border-radius:12px;
+                    padding:10px 18px;
+                    cursor:pointer;
+                    font-weight:700;
+                    letter-spacing:0.02em;
+                    box-shadow:0 8px 20px rgba(179,0,0,0.28);
+                ">
+                    Acknowledge
+                </button>
+            </div>
+        `;
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        const closePopup = () => {
+            overlay.remove();
+            resolve();
+        };
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closePopup();
+        });
+
+        modal.querySelector('#ip-popup-ok').addEventListener('click', closePopup);
+    });
+}
+
+function ironphantomConfirmPopup(title, message) {
+    return new Promise((resolve) => {
+        const old = document.getElementById('ip-confirm-overlay');
+        if (old) old.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'ip-confirm-overlay';
+        overlay.style.position = 'fixed';
+        overlay.style.inset = '0';
+        overlay.style.background = 'rgba(0, 0, 0, 0.72)';
+        overlay.style.backdropFilter = 'blur(4px)';
+        overlay.style.display = 'flex';
+        overlay.style.alignItems = 'center';
+        overlay.style.justifyContent = 'center';
+        overlay.style.zIndex = '999999';
+
+        const modal = document.createElement('div');
+        modal.style.width = 'min(460px, calc(100vw - 32px))';
+        modal.style.background = 'linear-gradient(180deg, #0b0b0d 0%, #121216 100%)';
+        modal.style.border = '1px solid rgba(179, 0, 0, 0.35)';
+        modal.style.borderRadius = '18px';
+        modal.style.padding = '24px';
+        modal.style.boxShadow = '0 20px 60px rgba(0,0,0,0.55)';
+        modal.style.color = '#f5f5f5';
+        modal.style.fontFamily = 'inherit';
+
+        modal.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                <div style="
+                    width:10px;
+                    height:10px;
+                    border-radius:50%;
+                    background:#b30000;
+                    box-shadow:0 0 12px rgba(179,0,0,0.85);
+                "></div>
+                <div style="
+                    font-size:12px;
+                    letter-spacing:0.14em;
+                    text-transform:uppercase;
+                    color:rgba(255,255,255,0.55);
+                    font-weight:700;
+                ">
+                    IronPhantom Confirmation
+                </div>
+            </div>
+
+            <div style="
+                font-size:19px;
+                font-weight:700;
+                margin-bottom:10px;
+                color:#ffffff;
+            ">
+                ${escapeHtml(title)}
+            </div>
+
+            <div style="
+                font-size:14px;
+                line-height:1.65;
+                color:rgba(255,255,255,0.78);
+                margin-bottom:20px;
+            ">
+                ${escapeHtml(message)}
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button id="ip-confirm-cancel" type="button" style="
+                    background:#1a1a1f;
+                    color:#f0f0f0;
+                    border:1px solid rgba(255,255,255,0.08);
+                    border-radius:12px;
+                    padding:10px 18px;
+                    cursor:pointer;
+                    font-weight:700;
+                ">
+                    Cancel
+                </button>
+
+                <button id="ip-confirm-ok" type="button" style="
+                    background:linear-gradient(180deg, #b30000 0%, #7f0000 100%);
+                    color:#fff;
+                    border:none;
+                    border-radius:12px;
+                    padding:10px 18px;
+                    cursor:pointer;
+                    font-weight:700;
+                    box-shadow:0 8px 20px rgba(179,0,0,0.28);
+                ">
+                    Delete
+                </button>
+            </div>
+        `;
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        const closeConfirm = (value) => {
+            overlay.remove();
+            resolve(value);
+        };
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeConfirm(false);
+        });
+
+        modal.querySelector('#ip-confirm-cancel').addEventListener('click', () => closeConfirm(false));
+        modal.querySelector('#ip-confirm-ok').addEventListener('click', () => closeConfirm(true));
+    });
+}
+
+/* =========================================================
+   IRONPHANTOM EMPTY PLACEHOLDER TYPEWRITER
+   ---------------------------------------------------------
+   Safe version:
+   - does NOT touch transactions table
+   - does NOT hide/show placeholder
+   - only updates the text inside #ip-empty-placeholder .empty-title
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+    const titleEl = document.querySelector("#ip-empty-placeholder .empty-title");
+
+    if (!titleEl) {
+        return;
+    }
+
+    const phrases = [
+        "No critical transactions detected",
+        "IronPhantom Behavioral Technology"
+    ];
+
+    let phraseIndex = 0;
+    let charIndex = phrases[0].length;
+    let isDeleting = false;
+
+    const typingSpeed = 65;
+    const deletingSpeed = 35;
+
+    /*
+     * 5 minutes before switching phrase.
+     * 5 minutes = 300000 ms
+     */
+    const holdTime = 300000;
+
+    /*
+     * Build safe internal structure without changing external classes.
+     */
+    titleEl.innerHTML = `
+        <span id="ip-typewriter-text">${phrases[0]}</span>
+        <span class="ip-typewriter-cursor">|</span>
+    `;
+
+    const target = document.getElementById("ip-typewriter-text");
+
+    if (!target) {
+        return;
+    }
+
+    function typeLoop() {
+        const currentPhrase = phrases[phraseIndex];
+
+        if (!isDeleting) {
+            target.textContent = currentPhrase.substring(0, charIndex + 1);
+            charIndex++;
+
+            if (charIndex >= currentPhrase.length) {
+                isDeleting = true;
+                setTimeout(typeLoop, holdTime);
+                return;
+            }
+
+            setTimeout(typeLoop, typingSpeed);
+            return;
+        }
+
+        target.textContent = currentPhrase.substring(0, charIndex - 1);
+        charIndex--;
+
+        if (charIndex <= 0) {
+            isDeleting = false;
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            setTimeout(typeLoop, 400);
+            return;
+        }
+
+        setTimeout(typeLoop, deletingSpeed);
+    }
+
+    /*
+     * Wait 5 minutes before the first change.
+     * This avoids the text changing too fast on page load.
+     */
+    setTimeout(typeLoop, holdTime);
+});
+

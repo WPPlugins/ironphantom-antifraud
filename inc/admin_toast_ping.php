@@ -111,7 +111,7 @@ add_action('wp_ajax_ironphantom_admin_toast_ping', function () {
     $installation_id = ironphantom_get_or_create_installation_id();
     $domain = wp_parse_url(home_url(), PHP_URL_HOST);
 
-    $event = isset($_POST['event']) ? sanitize_text_field($_POST['event']) : 'admin_login_toast';
+    $event = isset($_POST['event']) ? sanitize_text_field(wp_unslash($_POST['event'])) : 'admin_login_toast';
 
     $payload = array(
         'installation_id' => $installation_id,

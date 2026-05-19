@@ -11,7 +11,6 @@
         return;
     }
 
-    // 🌍 i18n fallback di sicurezza
     const i18n = (typeof CerebrusXI18n !== 'undefined') ? CerebrusXI18n : {
         monitoring_alert: 'Monitoring Alert',
         new_user: 'New user',
@@ -20,28 +19,27 @@
         manual_verify: 'Manual verification recommended',
         upgrade_pro: 'Upgrade to PRO for advanced analysis',
 
-        // segnali
         flag_ip: 'High-risk IP',
         flag_email: 'Exposed email',
         flag_password: 'Compromised password',
         flag_card: 'Blacklisted card'
     };
 
-    // 🔁 mapping pattern → lingua (NON cambia struttura dati)
     const patternMap = {
         ip_high: i18n.flag_ip,
         email_exposed: i18n.flag_email,
         password_compromised: i18n.flag_password,
-        card_blacklisted: i18n.flag_card
+        card_blacklisted: i18n.flag_card,
+        IP_HIGH_RISK: i18n.flag_ip,
+        CREDENTIALS_COMPROMISED: i18n.flag_password,
+        CARD_BLACKLISTED: i18n.flag_card,
+        EMAIL_EXPOSED: i18n.flag_email
     };
 
     let lastEventKey = sessionStorage.getItem('cx_last_event') || null;
     let hideTimer = null;
     let showTimer = null;
 
-    /* =========================
-       Container
-       ========================= */
     function ensureContainer() {
         let c = document.getElementById('ironphantom-toast-container');
         if (!c) {
@@ -54,7 +52,6 @@
 
     function removeToast(toast) {
         if (!toast) return;
-
         toast.classList.remove('show');
         setTimeout(() => {
             toast.remove();
@@ -71,22 +68,22 @@
             removeToast(toast);
         });
     }
+    function formatMitigationLabel(action) {
+        if (!action) return 'None';
+        return String(action)
+            .replace(/_/g, ' ')
+            .replace(/\b\w/g, c => c.toUpperCase());
+    }
 
-    /* =========================
-       Render / Update
-       ========================= */
     function renderToast(d) {
         const container = ensureContainer();
 
-        // fingerprint evento (persistente)
-        const eventKey = `${d.user_id}|${d.timestamp}|${d.risk_score}`;
-
+        const eventKey = `${d.user_id || ''}|${d.timestamp}|${d.confidence || d.risk_score || ''}`;
         if (eventKey === lastEventKey) return;
 
         lastEventKey = eventKey;
         sessionStorage.setItem('cx_last_event', eventKey);
 
-        // delay casuale 2–4s
         const randomDelay = Math.floor(Math.random() * 2000) + 2000;
 
         showTimer = setTimeout(() => {
@@ -95,9 +92,7 @@
 
             if (!toast) {
                 toast = document.createElement('div');
-                toast.className = 'ironphantom-cx-toast ' + (d.mode === 'pro' ? 'pro' : 'free');
                 container.appendChild(toast);
-
                 requestAnimationFrame(() => {
                     toast.classList.add('show');
                 });
@@ -106,47 +101,51 @@
             /* =========================
                🔥 PRO TOAST
                ========================= */
-            if (d.mode === 'pro') {
+            if (d.mode === 'pro' && d.confidence !== undefined) {
 
-                const confidence = d.confidence
-                    ? Math.round(d.confidence * 100)
-                    : Math.round(d.risk_score ?? 0);
+                let variantClass = 'pro';
+                let attackTitle = 'Automation detected';
+                let attackIcon = '🛡️';
 
-                const delay = d.mitigation?.delay_ms ?? '—';
-                const mitigated = d.merchant_intelligence?.similar_activity?.count_today ?? '—';
+                const action = d.mitigation?.action || 'none';
+                const actionLabel = formatMitigationLabel(action);
+                const botType = d.bot_type || 'Unknown';
+                const confidence = Math.round((d.confidence || 0) * 100);
 
-                const cardBin = d.card_bin || null;
-                let binLine = '';
-                if (cardBin) {
-                    binLine = `<div>💳 Card BIN: <b>${cardBin}</b></div>`;
+                if (action === 'heavy_delay') {
+                    variantClass = 'pro variant-critical';
+                    attackTitle = 'Aggressive Bot Attack';
+                    attackIcon = '🔴';
                 }
+                else if (action === 'js_challenge') {
+                    variantClass = 'pro variant-challenge';
+                    attackTitle = 'Suspicious Automation';
+                    attackIcon = '🟠';
+                }
+                else if (action === 'light_delay') {
+                    variantClass = 'pro variant-mild';
+                    attackTitle = 'Automated Behavior Detected';
+                    attackIcon = '🟡';
+                }
+
+                toast.className = 'ironphantom-cx-toast ' + variantClass;
 
                 toast.innerHTML = `
                     <div class="cx-header">
                         <div class="cx-header-text">
                             <div class="cx-title">CEREBRUS-X</div>
-                            <div class="cx-subtitle">PRO – Bot Mitigation</div>
+                            <div class="cx-subtitle">${attackTitle}</div>
                         </div>
                         <button class="cx-close-btn" aria-label="Close">×</button>
                     </div>
 
                     <div class="cx-body">
-                        <div>🛡️ <b>Bot rilevato</b> (${confidence}%)</div>
-                        ${binLine}
-                        <div>✅ Delay di ${delay}ms applicato</div>
-                        <div>📊 ${mitigated} bot mitigati oggi</div>
-
-                        <hr>
-
-                        <div><b>🔍 Attività sospette:</b></div>
-                        <div>• Multiple Payment Attempts: ${d.monitoring?.multiple_payment_attempts ?? '—'}</div>
-                        <div>• Possible Card Testing: ${d.monitoring?.possible_card_testing ?? '—'}</div>
-                        <div>• Ghost Orders Pattern: ${d.monitoring?.ghost_orders ?? '—'}</div>
-
-                        <hr>
-
-                        <div>🔧 ${d.bot_type ?? 'Automation detected'}</div>
-                        <div>💡 ${d.merchant_intelligence?.prevention_tip ?? ''}</div>
+                        <div>${attackIcon} <b>${botType}</b> (${confidence}%)</div>
+                        <div>⚙ Mitigation: ${actionLabel}</div>
+                        ${d.mitigation?.delay_ms ? `<div>⏳ Delay applied: ${d.mitigation.delay_ms}ms</div>` : ''}
+                        ${d.merchant_intelligence?.detection_reason ? `<div>🔍 ${d.merchant_intelligence.detection_reason}</div>` : ''}
+                        ${d.merchant_intelligence?.business_impact ? `<div>💼 Impact: ${d.merchant_intelligence.business_impact}</div>` : ''}
+                        <div>🧠 Active defense deployed</div>
                     </div>
                 `;
             }
@@ -156,13 +155,12 @@
                ========================= */
             else {
 
-                const orders = d.orders_count ?? 0;
+                toast.className = 'ironphantom-cx-toast free';
 
-                // 🔁 pattern tradotto (compatibile anche con stringhe legacy)
                 let patternHtml = '';
-                if (d.pattern) {
-                    patternHtml = d.pattern
-                        .split(',')
+                if (d.pattern_codes || d.pattern) {
+                    const source = d.pattern_codes || d.pattern.split(',');
+                    patternHtml = source
                         .map(p => {
                             const key = p.trim();
                             return `<div>• ${patternMap[key] || key}</div>`;
@@ -180,11 +178,8 @@
                     </div>
 
                     <div class="cx-body">
-                        <div>👤 <b>${i18n.new_user}</b> (${orders} ${i18n.orders})</div>
                         <div>⚠️ ${i18n.no_behavior}</div>
-
                         ${patternHtml}
-
                         <div class="cx-footer">
                             ✅ ${i18n.manual_verify}<br>
                             🔓 ${i18n.upgrade_pro}
@@ -202,9 +197,6 @@
         }, randomDelay);
     }
 
-    /* =========================
-       Backend ping
-       ========================= */
     function pingBackend() {
 
         if (!window.location.search.includes('page=ironphantom-dashboard')) {
@@ -218,28 +210,37 @@
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
             body: new URLSearchParams({
-                action: 'ironphantom_cerebrusx_status',
+                action: 'ironphantom_get_cerebrusx_status',
                 nonce: ironphantom_ajax.nonce
             })
         })
         .then(r => r.json())
         .then(resp => {
-            if (!resp || !resp.data) return;
-            if (!resp.data.fire) return;
 
-            renderToast(resp.data);
+            if (!resp || !resp.data) return;
+
+            // 🔥 FIX STRUTTURA WP ANNIDATA
+            const payload = resp.data.data ? resp.data.data : resp.data;
+
+            if (!payload.fire) return;
+
+            renderToast(payload);
         })
+
         .catch(err => {
             console.warn('[Cerebrus-X] ping error', err);
         });
     }
 
-    /* =========================
-       Init
-       ========================= */
-    document.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(pingBackend, 3000);
+            setInterval(pingBackend, 30000);
+        });
+
+    } else {
         setTimeout(pingBackend, 3000);
         setInterval(pingBackend, 30000);
-    });
+    }
 
 })();

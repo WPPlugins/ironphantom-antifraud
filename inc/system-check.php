@@ -188,7 +188,7 @@ class IronPhantom_System_Check {
 
                 <p style="text-align:center; margin-top:20px; color:var(--iron-muted);">
                     If the popup doesn’t open automatically,
-                    <a href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer" style="color:var(--iron-red-light); text-decoration:none;">
+                    <a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" style="color:var(--iron-red-light); text-decoration:none;">
                         click here to open it manually
                     </a>.
                 </p>
