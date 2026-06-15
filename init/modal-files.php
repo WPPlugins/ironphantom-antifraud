@@ -61,6 +61,7 @@ function ironphantom_handle_api_key_request() {
         // Maschera la chiave per il browser (JS solo gli asterischi)
         $decoded['api_key'] = substr($real_key, 0, 4) . '****************' . substr($real_key, -4);
         $decoded['already_saved'] = true; // Flag per il JS
+        $decoded['redirect_url'] = admin_url( 'admin.php?page=ironphantom-dashboard' );
     }
 
     wp_send_json_success($decoded);
@@ -102,12 +103,16 @@ function ironphantom_verify_api_key() {
     }
 
     if (!empty($decoded['valid']) && (int)$decoded['valid'] === 1) {
-        // l’utente ha inserito una key
+        // L’utente ha inserito una API key valida.
         update_option('ironphantom_api_key', $api_key);
+        update_option('ironphantom_enabled', 'yes');
+        update_option('ironphantom_resume_installation', 'no');
+        update_option('ironphantom_activation_modal', 'no');
 
         wp_send_json_success([
-            'message'  => 'API key is valid ✅',
-            'response' => 'valid',
+            'message'      => 'API key is valid ✅',
+            'response'     => 'valid',
+            'redirect_url' => admin_url( 'admin.php?page=ironphantom-dashboard' ),
         ]);
     }
 
@@ -168,9 +173,10 @@ function ironphantom_save_settings() {
     }
 
     wp_send_json_success([
-        'message'     => 'Settings saved successfully',
-        'api_key'     => $display_key,
-        'saved_new'   => !empty($api_key),
-        'iron_enabled'=> $consent,
+        'message'      => 'Settings saved successfully',
+        'api_key'      => $display_key,
+        'saved_new'    => !empty($api_key),
+        'iron_enabled' => $consent,
+        'redirect_url' => admin_url( 'admin.php?page=ironphantom-dashboard' ),
     ]);
 }

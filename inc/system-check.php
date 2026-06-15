@@ -20,12 +20,13 @@ class IronPhantom_System_Check {
         $api_key    = get_option( IRONPHANTOM_OPT_APIKEY, '' );
         $is_enabled = get_option( IRONPHANTOM_OPT_ENABLED, 'no' );
 
-        // Warning if plugin not active
+        // Warning if plugin is not active yet.
+        // Do not return here: the IronPhantom dashboard page must remain accessible
+        // so the setup wizard can be displayed before the API key exists.
         if ( empty( $api_key ) || $is_enabled !== 'yes' ) {
             add_action( 'admin_notices', function() {
-                echo '<div class="notice notice-warning"><p><strong>IronPhantom</strong> is not active yet. Please insert your API Key in WooCommerce → Settings → General to unlock the System Check.</p></div>';
+                echo '<div class="notice notice-warning"><p><strong>IronPhantom</strong> is not active yet. Please complete the setup to unlock the dashboard.</p></div>';
             });
-            return;
         }
 
         // Dashboard main page
@@ -34,7 +35,7 @@ class IronPhantom_System_Check {
             'IronPhantom',
             'manage_options',
             'ironphantom-dashboard',
-            'ironphantom_render_dashboard_page', // 👈 funzione nel file nuovo
+            'ironphantom_render_dashboard_page',
             'dashicons-shield-alt',
             58
         );

@@ -3,7 +3,7 @@
  * Plugin Name: IronPhantom Antifraud
  * Plugin URI: https://redflagai.tech/
  * Description: Integrazione antifrode con MGFirewallAI per WooCommerce.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: IronPhantom Team
  * Author URI: https://redflagai.tech
  * License: GPL-2.0-or-later
@@ -24,6 +24,9 @@ require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-sensor-toggle.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-upgrade.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-pro-trial.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/trial-status.php';
+require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-manual-api-key.php';
+require_once plugin_dir_path( __FILE__ ) . 'inc/order-risk-metabox.php';
+
 
 //  _                       _
 // (_)_ __ ___  _ __  _ __| |__   __ _ _ __ | |_ ___  _ __ ___
@@ -39,6 +42,7 @@ define('IRONPHANTOM_PLUGIN_Path', plugin_dir_path(__FILE__));
 
 //Initialize Files
 include_once IRONPHANTOM_PLUGIN_Path. 'init/modal-files.php';
+
 
 // Privacy: testo suggerito nella pagina "Privacy" (Impostazioni → Privacy)
 add_action( 'admin_init', function () {
@@ -94,6 +98,7 @@ define('IRONPHANTOM_OPT_APIKEY',  'ironphantom_api_key');
 define('IRONPHANTOM_OPT_ENABLED', 'ironphantom_enabled'); // consenso
 define('IRONPHANTOM_OPT_DEBUG',   'ironphantom_debug');   // toggle log
 define('IRONPHANTOM_OPT_SENSOR_ENABLED', 'ironphantom_sensor_enabled'); // sensore comportamentale
+
 
 
 
@@ -376,9 +381,65 @@ function ironphantom_check_api_key_and_send($order_id, $order_data = null){
             if (!empty($decoded['motivi']) && is_array($decoded['motivi'])) {
                 $order_data->update_meta_data('ironphantom_motivi', implode(', ', array_map('sanitize_text_field', $decoded['motivi'])));
             }
+            /*
+             * Checkout insight fields calculated by MGFirewallAI backend.
+             * These values are used by the WooCommerce metabox.
+             */
+            if ( isset($decoded['checkout_review_score']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_checkout_review_score',
+                    sanitize_text_field($decoded['checkout_review_score'])
+                );
+            }
+
+            if ( isset($decoded['card_testing_likelihood']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_card_testing_likelihood',
+                    sanitize_text_field($decoded['card_testing_likelihood'])
+                );
+            }
+
+            if ( isset($decoded['card_testing_pattern']) && !is_null($decoded['card_testing_pattern']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_card_testing_pattern',
+                    sanitize_text_field($decoded['card_testing_pattern'])
+                );
+            }
+
+            if ( isset($decoded['recent_attempts_count']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_recent_attempts_count',
+                    absint($decoded['recent_attempts_count'])
+                );
+            }
+
+            if ( isset($decoded['pattern_window_minutes']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_pattern_window_minutes',
+                    absint($decoded['pattern_window_minutes'])
+                );
+            }
+
+            if ( isset($decoded['checkout_recommendation']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_checkout_recommendation',
+                    sanitize_text_field($decoded['checkout_recommendation'])
+                );
+            }
+
+            /*
+             * Optional legacy compatibility.
+             */
+            if ( isset($decoded['fraud_probability']) ) {
+                $order_data->update_meta_data(
+                    'ironphantom_fraud_probability',
+                    sanitize_text_field($decoded['fraud_probability'])
+                );
+            }
+
             $order_data->update_meta_data('ironphantom_sent', 1);
             $order_data->save();
-            ironphantom_log_debug("💾 Meta antifrode salvati e ordine segnato come inviato.");
+            ironphantom_log_debug("💾 Meta antifrode + checkout insight salvati e ordine segnato come inviato.");
         } else {
             ironphantom_log_debug("⚠️ Invio non riuscito (code: ".(isset($res['code'])?$res['code']:'n/a')."). Ritenteremo sui backup hook.");
         }
@@ -476,54 +537,98 @@ function iron_phn_enqueue_scripts() {
 
     // ✅ Pass AJAX URL and nonce to JS
     wp_localize_script('iron_phn_modaljs', 'ironphantomnonce', array(
-        'ajaxurl' => admin_url('admin-ajax.php'),
-        'nonce'   => wp_create_nonce('iron_phantom_nonce_action'), // must match backend
+        'ajaxurl'              => admin_url('admin-ajax.php'),
+        'nonce'                => wp_create_nonce('iron_phantom_nonce_action'), // must match backend
+        'manual_api_key_nonce' => wp_create_nonce('ironphantom_verify_manual_api_key'),
     ));
 }
 
 
         add_action('admin_enqueue_scripts', 'iron_phn_enqueue_scripts'); // admin page
 
-        add_action( 'admin_footer', 'iron_phn_show_activation_modal' );
+        // add_action( 'admin_footer', 'iron_phn_show_activation_modal' ); // Disabled: wizard is rendered directly by dashboard page.
 
 
 function iron_phn_show_activation_modal() {
-    // Check if the option exists and equals 'yes'
+
+    // Show the wizard only inside the IronPhantom dashboard page.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page check, no data is modified.
+    $ironphantom_current_page = isset( $_GET["page"] ) ? sanitize_key( wp_unslash( $_GET["page"] ) ) : "";
+
+    if ( "ironphantom-dashboard" !== $ironphantom_current_page ) {
+        return;
+    }
+
+    // Show the wizard only if activation is still pending.
     $show_modal = get_option( 'ironphantom_activation_modal' );
 
-   if ( $show_modal === 'yes' ) {
-        $modal_path = plugin_dir_path( __FILE__ ) . 'inc/modal.php';
-
-        if ( file_exists( $modal_path ) ) {
-            include $modal_path;
-
-            // Once displayed, update the option to prevent showing again
-            update_option( 'ironphantom_activation_modal', 'no' );
-     }
-    }
-}
-
-/**
- * TEST ONLY: force IronPhantom wizard on shop.redflagai.tech.
- *
- * Remove this function after testing.
- */
-function ironphantom_test_force_wizard_on_shop_domain() {
-    if ( ! is_admin() ) {
+    if ( $show_modal !== 'yes' ) {
         return;
     }
 
-    $host = isset( $_SERVER['HTTP_HOST'] )
-        ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) )
-        : '';
+    // If the API key already exists, IronPhantom is already configured.
+    $api_key = get_option( 'ironphantom_api_key', '' );
 
-    if ( $host !== 'shop.redflagai.tech' ) {
+    if ( ! empty( $api_key ) ) {
         return;
     }
 
-    update_option( 'ironphantom_on_activation_modal_seen', 'no' );
+    $modal_path = plugin_dir_path( __FILE__ ) . 'inc/modal.php';
+
+    if ( file_exists( $modal_path ) ) {
+        include $modal_path;
+    }
 }
-add_action( 'admin_init', 'ironphantom_test_force_wizard_on_shop_domain' );
+
+
+add_action( 'admin_init', 'ironphantom_redirect_after_activation' );
+
+function ironphantom_redirect_after_activation() {
+
+    // Avoid redirect during AJAX or cron requests.
+    if ( wp_doing_ajax() || wp_doing_cron() ) {
+        return;
+    }
+
+    // If merchant clicked Exit, allow them to leave the wizard.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce value is sanitized and verified before updating the wizard exit option.
+    $ironphantom_exit_wizard = isset( $_GET["ironphantom_exit_wizard"] ) ? sanitize_key( wp_unslash( $_GET["ironphantom_exit_wizard"] ) ) : "";
+
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce value is sanitized and verified before updating the wizard exit option.
+    $ironphantom_exit_nonce = isset( $_GET["ironphantom_exit_nonce"] ) ? sanitize_text_field( wp_unslash( $_GET["ironphantom_exit_nonce"] ) ) : "";
+
+    if ( "1" === $ironphantom_exit_wizard ) {
+        if ( ! wp_verify_nonce( $ironphantom_exit_nonce, "ironphantom_exit_wizard" ) ) {
+            return;
+        }
+
+        update_option( "ironphantom_wizard_exit", "yes" );
+        return;
+    }
+
+    // If merchant already exited the wizard manually, do not force redirect anymore.
+    if ( get_option( 'ironphantom_wizard_exit' ) === 'yes' ) {
+        return;
+    }
+
+    // Redirect only if the wizard is pending.
+    if ( get_option( 'ironphantom_activation_modal' ) !== 'yes' ) {
+        return;
+    }
+
+    // Do not redirect if we are already inside the IronPhantom dashboard.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page check, no data is modified.
+    $ironphantom_current_page = isset( $_GET["page"] ) ? sanitize_key( wp_unslash( $_GET["page"] ) ) : "";
+
+    if ( "ironphantom-dashboard" === $ironphantom_current_page ) {
+        return;
+    }
+
+    wp_safe_redirect( admin_url( 'admin.php?page=ironphantom-dashboard' ) );
+    exit;
+}
+
+
 
 // 2️⃣ AJAX — Skip setup (resume installation)
 add_action('wp_ajax_ironphantom_on_activation_skip_setup', 'ironphantom_on_activation_skip_setup');
@@ -641,6 +746,17 @@ function ironphantom_dashboard_assets($hook) {
 
     // carica solo nelle pagine IronPhantom
     if ( strpos($hook, 'ironphantom') === false ) {
+        return;
+    }
+
+    $api_key    = get_option( 'ironphantom_api_key', '' );
+    $is_enabled = get_option( 'ironphantom_enabled', 'no' );
+
+    /*
+     * If IronPhantom is not configured yet, do not load dashboard assets.
+     * The setup wizard has its own CSS and must stay WordPress-style.
+     */
+    if ( empty( $api_key ) || $is_enabled !== 'yes' ) {
         return;
     }
 
@@ -2004,7 +2120,11 @@ if ( is_admin() ) {
 
     // carica il toast SOLO se NON siamo in IronPhantom
     if ( ! $is_ironphantom_page ) {
-        require_once plugin_dir_path( __FILE__ ) . 'inc/toast-admin-notification.php';
+        /*
+         * Admin toast notification temporarily disabled for this release.
+         * The file is kept in the plugin but not loaded until the notification logic is reviewed.
+         */
+        // require_once plugin_dir_path( __FILE__ ) . 'inc/toast-admin-notification.php';
     }
 }
 

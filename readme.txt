@@ -1,24 +1,25 @@
-=== IronPhantom Anti-Fraud – Bot Protection, Card Testing & VPN Detection for WooCommerce ===
+=== IronPhantom Antifraud ===
 Contributors: izioh1979
 Tags: woocommerce, fraud, security, bot-detection, card-testing
 Requires at least: 6.1
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
 WC tested up to: 10.1
 
-AI-assisted fraud detection, bot protection, card testing and VPN/proxy monitoring for WooCommerce, powered by MGFirewallAI risk intelligence.
+AI-assisted fraud monitoring and bot defense for WooCommerce, powered by MGFirewallAI risk intelligence.
 
 == Description ==
 
-IronPhantom Anti-Fraud brings AI-assisted fraud detection, bot protection and WooCommerce security monitoring to online stores.
+IronPhantom Antifraud brings AI-assisted fraud monitoring and bot defense to WooCommerce.
 
-The plugin works in a non-intrusive way by analyzing checkout, order, login, behavioral and technical risk signals in real time. It helps identify suspicious orders, card testing attempts, compromised account indicators, risky IP patterns, VPN/proxy traffic, automated activity, fake checkout behavior and session anomalies before they become a serious operational problem.
+The plugin works in a non-intrusive way by analyzing checkout, order, login, behavioral, and technical risk signals in real time. It helps identify risky behavior, compromised account indicators, suspicious IP patterns, automated activity, and session anomalies before they become a serious operational problem.
 
-IronPhantom is designed for merchants who want more visibility, more control and less noise when reviewing risky WooCommerce activity.
+IronPhantom is designed for merchants who want more visibility, more control, and less noise.
+
 
 ### Automated Provisioning
 
@@ -243,12 +244,6 @@ Availability of specific integrations may depend on the current configuration, t
 
 IronPhantom is designed as a SaaS-based solution. Heavy analysis is handled outside the WordPress installation, helping keep the local WordPress environment lighter and focused on essential plugin settings, status information, and relevant risk summaries.
 
-== Screenshots ==
-
-1. IronPhantom dashboard overview with behavioral sensor, live monitoring, bot defense status and system health cards.
-2. Activation screen with privacy notice, automatic API key generation and protection setup.
-3. Suspicious transactions monitoring with anomalous order signals, VPN/proxy indicators and Verify User workflow support.
-
 
 == Frequently Asked Questions ==
 
@@ -381,6 +376,15 @@ Future paid plans may introduce additional limits, advanced mitigation, identity
 
 == Changelog ==
 
+= 1.1.1 =
+* Improved WordPress-friendly onboarding flow.
+* Improved plugin activation experience and dashboard access flow.
+* Added Exit action from the onboarding screen.
+* Improved WooCommerce order risk metabox layout.
+* Removed frontend toast notification to reduce merchant-facing noise.
+* Improved internal admin risk messaging and review workflow.
+* Minor stability and compatibility improvements.
+
 = 1.1.0 =
 * Added Behavioral AI Sensor documentation and monitoring support.
 * Clarified that the Behavioral AI Sensor is disabled by default.
@@ -406,6 +410,9 @@ Future paid plans may introduce additional limits, advanced mitigation, identity
 * WordPress 6.8 compatibility.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Improved onboarding flow, WooCommerce order risk metabox, dashboard access experience, and removed frontend toast notifications for a cleaner merchant workflow.
 
 = 1.1.0 =
 Added Behavioral AI Sensor documentation, Didit identity verification workflow documentation, improved privacy wording, testing phase clarification, and merchant decision responsibility wording.

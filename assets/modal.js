@@ -10,6 +10,10 @@ jQuery(document).ready(function ($) {
   const $msgTitle = $("#ironphantom_activation_message_title");
   const $msgBody  = $("#ironphantom_activation_message_body");
 
+  const $manualKeyBtn     = $("#ironphantom_have_key_btn");
+  const $manualKeySection = $("#ironphantom_manual_key_section");
+  const $verifyManualBtn  = $("#ironphantom_verify_manual_key_btn");
+
   /*
    * Prefer the AJAX URL localized by WordPress.
    */
@@ -105,6 +109,17 @@ jQuery(document).ready(function ($) {
     }
   }
 
+  function setManualBusy(isBusy) {
+    $verifyManualBtn.data("busy", isBusy);
+    $verifyManualBtn.prop("disabled", isBusy);
+
+    if (isBusy) {
+      $verifyManualBtn.addClass("disabled").text("Verifying...");
+    } else {
+      $verifyManualBtn.removeClass("disabled").text("Activate protection");
+    }
+  }
+
   function tryParseJson(text) {
     try {
       return JSON.parse(text);
@@ -112,6 +127,133 @@ jQuery(document).ready(function ($) {
       return null;
     }
   }
+
+  // CLICK — SHOW MANUAL API KEY FIELD
+  $manualKeyBtn.on("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    hideIronPhantomMessage();
+
+    $manualKeySection.slideDown(180, function () {
+      if ($apiField.length) {
+        $apiField.trigger("focus");
+      }
+    });
+
+    showIronPhantomMessage(
+      "info",
+      "Manual API Key",
+      "Paste your existing IronPhantom API key and click Activate protection."
+    );
+  });
+
+  // CLICK — VERIFY EXISTING MANUAL API KEY
+  $verifyManualBtn.on("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    hideIronPhantomMessage();
+
+    if ($verifyManualBtn.data("busy")) {
+      showIronPhantomMessage(
+        "warning",
+        "Verification Already Running",
+        "IronPhantom is already verifying your API key."
+      );
+      return;
+    }
+
+    const apiKey = ($apiField.val() || "").trim();
+
+    if (!apiKey) {
+      showIronPhantomMessage(
+        "warning",
+        "API Key Required",
+        "Please paste your existing IronPhantom API key before continuing."
+      );
+      return;
+    }
+
+    if (apiKey.length < 8) {
+      showIronPhantomMessage(
+        "warning",
+        "Invalid API Key",
+        "The API key format looks too short. Please check it and try again."
+      );
+      return;
+    }
+
+    if (
+      !ipAjaxUrl ||
+      typeof ironphantomnonce === "undefined" ||
+      !ironphantomnonce.manual_api_key_nonce
+    ) {
+      showIronPhantomMessage(
+        "error",
+        "WordPress AJAX Not Available",
+        "IronPhantom could not find the WordPress AJAX URL or manual API key nonce."
+      );
+      return;
+    }
+
+    $loader.css("display", "flex");
+    setManualBusy(true);
+
+    $.post(
+      ipAjaxUrl,
+      {
+        action: "ironphantom_verify_manual_api_key",
+        nonce: ironphantomnonce.manual_api_key_nonce,
+        api_key: apiKey
+      },
+      function (response) {
+        $loader.hide();
+        setManualBusy(false);
+
+        if (!response || !response.success) {
+          const msg = (response && response.data && response.data.message)
+            ? response.data.message
+            : "The API key could not be verified.";
+
+          showIronPhantomMessage(
+            "error",
+            "Activation Failed",
+            msg
+          );
+          return;
+        }
+
+        const data = response.data || {};
+
+        showIronPhantomMessage(
+          "success",
+          "IronPhantom Activated",
+          data.message || "Your API key has been verified and protection is now active."
+        );
+
+        setTimeout(function () {
+          if (data.redirect_url) {
+            window.location.href = data.redirect_url;
+            return;
+          }
+
+          if (window.location && window.location.reload) {
+            window.location.reload();
+          }
+        }, 1200);
+      }
+    ).fail(function () {
+      $loader.hide();
+      setManualBusy(false);
+
+      showIronPhantomMessage(
+        "error",
+        "Connection Failed",
+        "Could not verify the API key through WordPress AJAX."
+      );
+    });
+  });
 
   // 1️⃣ CLICK — GENERA / RUOTA API KEY + ATTIVA
   $btnGen.on("click", function (e) {
@@ -213,7 +355,12 @@ jQuery(document).ready(function ($) {
           );
 
           setTimeout(function () {
-            $(".ironphantom_on_activation_modal_overlay").fadeOut();
+            if (res.redirect_url) {
+              window.location.href = res.redirect_url;
+              return;
+            }
+
+            window.location.reload();
           }, 1200);
           return;
         }
@@ -232,7 +379,12 @@ jQuery(document).ready(function ($) {
             if (response && response.success) {
               showIronPhantomMessage("success", "IronPhantom Activated", "Protection is now active.");
               setTimeout(function () {
-                $(".ironphantom_on_activation_modal_overlay").fadeOut();
+                if (response.data && response.data.redirect_url) {
+                  window.location.href = response.data.redirect_url;
+                  return;
+                }
+
+                window.location.reload();
               }, 1200);
             }
           }
@@ -244,6 +396,7 @@ jQuery(document).ready(function ($) {
       showIronPhantomMessage("error", "Connection Failed", "Could not contact WordPress AJAX.");
     });
   });
+
 
   // 3️⃣ CLICK — SKIP SETUP
   $("#ironphantom_skip_btn").on("click", function (e) {

@@ -568,6 +568,24 @@ if ( ! function_exists( 'ironphantom_render_dashboard_page' ) ) {
      * @return void
      */
     function ironphantom_render_dashboard_page() {
+
+        $api_key    = get_option( 'ironphantom_api_key', '' );
+        $is_enabled = get_option( 'ironphantom_enabled', 'no' );
+
+        /*
+         * If IronPhantom is not configured yet, show the activation wizard
+         * instead of loading the dashboard.
+         */
+        if ( empty( $api_key ) || $is_enabled !== 'yes' ) {
+            $modal_path = __DIR__ . '/modal.php';
+
+            if ( file_exists( $modal_path ) ) {
+                include $modal_path;
+            }
+
+            return;
+        }
+
         $dashboard = new IronPhantom_Dashboard();
         $dashboard->render_page();
     }
