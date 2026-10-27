@@ -133,13 +133,8 @@ foreach ( $ironphantom_meta_patterns as $ironphantom_pattern ) {
 }
 
 /*
- * 6. WooCommerce HPOS metadata cleanup is intentionally not performed with
- * custom SQL here.
- *
- * WordPress Plugin Check warns against dynamically interpolated HPOS table
- * names in uninstall queries. IronPhantom cleans legacy WooCommerce metadata
- * from postmeta above, while HPOS-specific cleanup should be handled only
- * through WooCommerce-supported APIs in a future production-safe routine.
+ * HPOS metadata is not removed with direct SQL because WooCommerce
+ * order tables should be handled through supported WooCommerce APIs.
  */
 
 /*

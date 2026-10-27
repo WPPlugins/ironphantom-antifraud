@@ -15,21 +15,17 @@ class IronPhantom_System_Check {
         add_action( 'wp_ajax_ironphantom_system_check', [ $this, 'run_system_check' ] );
     }
 
-    /** Register admin pages */
     public function register_admin_pages() {
         $api_key    = get_option( IRONPHANTOM_OPT_APIKEY, '' );
         $is_enabled = get_option( IRONPHANTOM_OPT_ENABLED, 'no' );
 
-        // Warning if plugin is not active yet.
-        // Do not return here: the IronPhantom dashboard page must remain accessible
-        // so the setup wizard can be displayed before the API key exists.
+        // Keep the dashboard accessible before activation so the setup wizard can run.
         if ( empty( $api_key ) || $is_enabled !== 'yes' ) {
             add_action( 'admin_notices', function() {
                 echo '<div class="notice notice-warning"><p><strong>IronPhantom</strong> is not active yet. Please complete the setup to unlock the dashboard.</p></div>';
             });
         }
 
-        // Dashboard main page
         add_menu_page(
             'IronPhantom Security',
             'IronPhantom',
@@ -70,7 +66,6 @@ class IronPhantom_System_Check {
     }
 
 
-    /** Load CSS & JS (also for Cloud Console page) */
     public function enqueue_assets( $hook ) {
 
         if (! is_string( $hook ) ) return;
@@ -119,7 +114,6 @@ class IronPhantom_System_Check {
 
 
 
-    /** Main dashboard */
     public function render_dashboard_placeholder() {
         ?>
         <div class="wrap ironphantom-wrap">
@@ -142,7 +136,6 @@ class IronPhantom_System_Check {
         <?php
     }
 
-    /** Compatibility Check page */
     public function render_system_check_page() {
         ?>
         <div class="wrap ironphantom-wrap">
@@ -162,7 +155,6 @@ class IronPhantom_System_Check {
         <?php
     }
 
-    /** Cloud Console page */
     public function render_cloud_console_page() {
         $url = esc_url( 'https://redflagai.tech/access' );
         ?>
@@ -209,25 +201,21 @@ class IronPhantom_System_Check {
         <?php
     }
 
-    /** AJAX handler */
     public function run_system_check() {
         check_ajax_referer( 'ironphantom_system_check_nonce', 'nonce' );
 
         $results = [];
 
-        // PHP version check
         $results['php'] = [
             'label'  => 'PHP ' . PHP_VERSION,
             'status' => version_compare( PHP_VERSION, '8.0', '>=' ) ? 'ok' : 'fail'
         ];
 
-        // cURL check
         $results['curl'] = [
-            'label'  => function_exists( 'curl_version' ) ? 'Enabled' : 'Missing',
+            'label'  => function_exists( 'curl_version' ) ? 'AVAILABLE' : 'UNAVAILABLE',
             'status' => function_exists( 'curl_version' ) ? 'ok' : 'fail'
         ];
 
-        // Network reachability
         $url  = 'https://redflagai.tech/api/predict';
         $resp = wp_remote_get( $url, [
             'timeout'     => 5,
@@ -243,10 +231,10 @@ class IronPhantom_System_Check {
         } else {
             $code = (int) wp_remote_retrieve_response_code( $resp );
             if ( $code === 200 ) {
-                $label = 'HTTP 200 (OK)';
+                $label = 'REACHABLE';
                 $status = 'ok';
             } elseif ( $code === 405 ) {
-                $label = 'HTTP 405 (reachable, POST required)';
+                $label = 'REACHABLE';
                 $status = 'ok';
             } else {
                 $label = 'HTTP ' . $code;
@@ -259,7 +247,6 @@ class IronPhantom_System_Check {
             ];
         }
 
-        // ✅ FIXED WAF detection (no more array warnings)
         $headers = [];
         if ( ! is_wp_error( $resp ) ) {
             $raw_headers = wp_remote_retrieve_headers( $resp );
@@ -270,7 +257,7 @@ class IronPhantom_System_Check {
             }
         }
 
-        // Flatten header values safely
+        // Normalize header values before WAF signature matching.
         $headers_flat = [];
         if ( is_array( $headers ) ) {
             foreach ( $headers as $key => $value ) {
@@ -286,12 +273,12 @@ class IronPhantom_System_Check {
 
         if ( preg_match( '/cloudflare|sucuri|mod_security|wordfence|imunify|akamai/', $joined ) ) {
             $results['waf'] = [
-                'label'  => 'Possible WAF detected',
+                'label'  => 'POSSIBLE WAF DETECTED',
                 'status' => 'warn'
             ];
         } else {
             $results['waf'] = [
-                'label'  => 'No WAF signatures detected',
+                'label'  => 'NOT DETECTED',
                 'status' => 'ok'
             ];
         }

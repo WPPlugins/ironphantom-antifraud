@@ -74,7 +74,7 @@
     color: #ffffff !important;
     background: linear-gradient(135deg, #1d4ed8 0%, #06b6d4 100%) !important;
     border: 1px solid #2563eb !important;
-    border-radius: 20px;
+    border-radius: 18px;
     white-space: nowrap;
     line-height: 1;
     box-shadow:
@@ -166,4 +166,1109 @@
 .transaction-action .ip-verify-btn,
 .transaction-action .ip-pending {
     max-width: 100%;
+}
+
+/* =========================================
+   TRANSACTION ROW ACTIONS
+   Verify User + Delete
+   ========================================= */
+.ip-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.transaction-action .ip-row-actions .ip-verify-btn,
+.transaction-action .ip-row-actions .ip-row-delete {
+    box-sizing: border-box;
+    width: 150px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.transaction-action .ip-row-delete {
+    background: linear-gradient(135deg, #5f1722 0%, #8f2638 100%);
+    color: #ffffff;
+    border: 1px solid #a53245;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow:
+        0 0 0 1px rgba(143, 38, 56, 0.10),
+        0 3px 10px rgba(95, 23, 34, 0.18);
+}
+
+.transaction-action .ip-row-delete:hover {
+    background: linear-gradient(135deg, #7a1e2d 0%, #b42f43 100%);
+    border-color: #c33b50;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 0 1px rgba(180, 47, 67, 0.16),
+        0 5px 14px rgba(180, 47, 67, 0.24);
+}
+
+.transaction-action .ip-row-delete:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================================
+   VERIFY USER — PRO INFORMATION MODAL
+   IronPhantom Identity Security Console
+   ========================================================= */
+
+.ip-verify-info-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background:
+        radial-gradient(
+            circle at 50% 12%,
+            rgba(180, 47, 67, 0.18),
+            transparent 34%
+        ),
+        rgba(3, 3, 6, 0.82);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.ip-verify-info-modal.is-open {
+    display: flex;
+}
+
+.ip-verify-info-modal .ip-verify-modal-backdrop {
+    position: absolute;
+    inset: 0;
+}
+
+/* Main security panel */
+.ip-verify-info-modal .ip-verify-modal-dialog {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 760px;
+
+    padding: 0;
+    overflow: hidden;
+
+    color: #ffffff;
+
+    border:
+        1px solid
+        rgba(196, 62, 83, 0.42);
+
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            circle at 12% 0%,
+            rgba(180, 47, 67, 0.15),
+            transparent 30%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(18, 18, 23, 0.99),
+            rgba(7, 7, 10, 0.99)
+        );
+
+    box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.68),
+        0 0 55px rgba(180, 47, 67, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+    animation: ipVerifyInfoEnter 0.20s ease-out;
+}
+
+/* Bordeaux atmospheric glow */
+.ip-verify-info-modal .ip-verify-modal-dialog::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            115deg,
+            rgba(180, 47, 67, 0.055),
+            transparent 32%,
+            transparent 72%,
+            rgba(180, 47, 67, 0.025)
+        );
+
+    pointer-events: none;
+}
+
+/* Top security line */
+.ip-verify-info-modal .ip-verify-modal-dialog::after {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 11%;
+    right: 11%;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 105, 128, 0.92),
+            transparent
+        );
+
+    box-shadow:
+        0 0 15px rgba(180, 47, 67, 0.55);
+
+    pointer-events: none;
+}
+
+@keyframes ipVerifyInfoEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Close */
+.ip-verify-info-modal .ip-verify-modal-close {
+    position: absolute;
+    z-index: 10;
+
+    top: 18px;
+    right: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.09);
+
+    border-radius: 9px;
+
+    background:
+        rgba(255, 255, 255, 0.025);
+
+    color:
+        rgba(255, 255, 255, 0.58);
+
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease,
+        transform 0.18s ease;
+}
+
+.ip-verify-info-modal .ip-verify-modal-close:hover {
+    color: #ffffff;
+
+    border-color:
+        rgba(255, 111, 132, 0.40);
+
+    background:
+        rgba(180, 47, 67, 0.13);
+
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.ip-verify-info-modal .ip-verify-modal-hero {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    grid-template-columns: 66px 1fr auto;
+    align-items: center;
+
+    gap: 20px;
+
+    padding:
+        30px
+        72px
+        27px
+        30px;
+
+    border-bottom:
+        1px solid
+        rgba(255, 255, 255, 0.055);
+}
+
+/* Shield */
+.ip-verify-info-modal .ip-verify-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+
+    border-radius: 20px;
+
+    color: #ffffff;
+
+    border:
+        1px solid
+        rgba(255, 118, 139, 0.46);
+
+    background:
+        radial-gradient(
+            circle at 35% 20%,
+            rgba(255, 110, 132, 0.30),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(184, 43, 65, 0.98),
+            rgba(86, 13, 27, 0.98)
+        );
+
+    box-shadow:
+        0 15px 32px rgba(180, 47, 67, 0.25),
+        0 0 25px rgba(180, 47, 67, 0.17),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.ip-verify-info-modal .ip-verify-modal-icon svg {
+    width: 31px;
+    height: 31px;
+
+    filter:
+        drop-shadow(
+            0 4px 9px rgba(0, 0, 0, 0.34)
+        );
+}
+
+/* Heading */
+.ip-verify-info-modal .ip-verify-modal-heading {
+    min-width: 0;
+}
+
+.ip-verify-info-modal .ip-verify-modal-eyebrow {
+    margin-bottom: 5px;
+
+    color: #e75b70;
+
+    font-size: 0.64rem;
+    font-weight: 900;
+
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.ip-verify-info-modal .ip-verify-modal-heading h2 {
+    margin: 0 0 5px;
+
+    color: #ffffff;
+
+    font-size: 1.48rem;
+    font-weight: 800;
+
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+}
+
+.ip-verify-info-modal .ip-verify-modal-heading p {
+    max-width: 470px;
+
+    margin: 0;
+
+    color:
+        rgba(255, 255, 255, 0.60);
+
+    font-size: 0.80rem;
+    line-height: 1.55;
+}
+
+/* Secure check badge */
+.ip-verify-info-modal .ip-verify-modal-status {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 8px 11px;
+
+    border:
+        1px solid
+        rgba(180, 47, 67, 0.30);
+
+    border-radius: 9px;
+
+    background:
+        rgba(180, 47, 67, 0.065);
+
+    color:
+        rgba(255, 255, 255, 0.68);
+
+    font-size: 0.61rem;
+    font-weight: 900;
+
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+.ip-verify-info-modal .ip-verify-modal-status-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #e8546b;
+
+    box-shadow:
+        0 0 9px rgba(232, 84, 107, 0.80);
+}
+
+/* =========================================================
+   CONTENT
+   ========================================================= */
+
+.ip-verify-info-modal .ip-verify-modal-content {
+    position: relative;
+    z-index: 1;
+
+    padding: 27px 30px 24px;
+}
+
+/* Process */
+.ip-verify-info-modal .ip-verify-modal-steps {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        56px
+        minmax(0, 1fr)
+        56px
+        minmax(0, 1fr);
+
+    align-items: center;
+
+    margin-bottom: 25px;
+}
+
+.ip-verify-info-modal .ip-verify-modal-step {
+    min-width: 0;
+}
+
+.ip-verify-info-modal .ip-verify-step-number {
+    margin-bottom: 7px;
+
+    color: #e3546a;
+
+    font-size: 0.65rem;
+    font-weight: 900;
+
+    letter-spacing: 0.13em;
+}
+
+.ip-verify-info-modal .ip-verify-step-title {
+    margin-bottom: 4px;
+
+    color: #ffffff;
+
+    font-size: 0.78rem;
+    font-weight: 900;
+
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+}
+
+.ip-verify-info-modal .ip-verify-step-text {
+    color:
+        rgba(255, 255, 255, 0.47);
+
+    font-size: 0.68rem;
+    line-height: 1.45;
+}
+
+/* Connector */
+.ip-verify-info-modal .ip-verify-step-connector {
+    position: relative;
+
+    height: 1px;
+
+    margin:
+        0
+        13px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(180, 47, 67, 0.20),
+            rgba(229, 75, 98, 0.72),
+            rgba(180, 47, 67, 0.20)
+        );
+
+    box-shadow:
+        0 0 7px rgba(180, 47, 67, 0.16);
+}
+
+.ip-verify-info-modal .ip-verify-step-connector::after {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    right: -1px;
+
+    width: 5px;
+    height: 5px;
+
+    border-top:
+        1px solid
+        rgba(232, 85, 107, 0.80);
+
+    border-right:
+        1px solid
+        rgba(232, 85, 107, 0.80);
+
+    transform:
+        translateY(-50%)
+        rotate(45deg);
+}
+
+/* Secure flow panel */
+.ip-verify-info-modal .ip-verify-modal-flow {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    margin-bottom: 12px;
+
+    padding: 14px 16px;
+
+    border:
+        1px solid
+        rgba(180, 47, 67, 0.20);
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(180, 47, 67, 0.075),
+            rgba(180, 47, 67, 0.025)
+        );
+}
+
+.ip-verify-info-modal .ip-verify-modal-flow-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 9px;
+
+    border:
+        1px solid
+        rgba(255, 110, 130, 0.24);
+
+    background:
+        rgba(180, 47, 67, 0.10);
+
+    color: #e75a70;
+}
+
+.ip-verify-info-modal .ip-verify-modal-flow-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ip-verify-info-modal .ip-verify-modal-flow strong {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color:
+        rgba(255, 255, 255, 0.88);
+
+    font-size: 0.73rem;
+    font-weight: 800;
+}
+
+.ip-verify-info-modal .ip-verify-modal-flow span {
+    display: block;
+
+    color:
+        rgba(255, 255, 255, 0.47);
+
+    font-size: 0.67rem;
+    line-height: 1.45;
+}
+
+/* Information note */
+.ip-verify-info-modal .ip-verify-modal-note {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 10px 13px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.065);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255, 255, 255, 0.018);
+
+    color:
+        rgba(255, 255, 255, 0.48);
+
+    font-size: 0.67rem;
+}
+
+.ip-verify-info-modal .ip-verify-modal-note-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    width: 19px;
+    height: 19px;
+
+    border-radius: 50%;
+
+    border:
+        1px solid
+        rgba(231, 88, 111, 0.42);
+
+    color: #e75a70;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.ip-verify-info-modal .ip-verify-modal-footer {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 17px 30px 20px;
+
+    border-top:
+        1px solid
+        rgba(255, 255, 255, 0.055);
+
+    background:
+        rgba(0, 0, 0, 0.12);
+}
+
+/* IronPhantom signature */
+.ip-verify-info-modal .ip-verify-modal-brand {
+    display: flex;
+    align-items: baseline;
+
+    gap: 7px;
+
+    white-space: nowrap;
+}
+
+.ip-verify-info-modal .ip-verify-modal-brand strong {
+    color:
+        rgba(255, 255, 255, 0.48);
+
+    font-size: 0.60rem;
+    font-weight: 900;
+
+    letter-spacing: 0.13em;
+}
+
+.ip-verify-info-modal .ip-verify-modal-brand span {
+    color:
+        rgba(255, 255, 255, 0.24);
+
+    font-size: 0.53rem;
+    font-weight: 700;
+
+    letter-spacing: 0.10em;
+}
+
+.ip-verify-info-modal .ip-verify-modal-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+/* Buttons */
+.ip-verify-info-modal .ip-verify-modal-footer button {
+    min-height: 40px;
+
+    padding:
+        10px
+        18px;
+
+    border-radius: 10px;
+
+    font-size: 0.66rem;
+    font-weight: 900;
+
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+/* Exit */
+.ip-verify-info-modal .ip-verify-modal-exit {
+    min-width: 86px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.11);
+
+    background:
+        rgba(255, 255, 255, 0.025);
+
+    color:
+        rgba(255, 255, 255, 0.68);
+}
+
+.ip-verify-info-modal .ip-verify-modal-exit:hover {
+    color: #ffffff;
+
+    border-color:
+        rgba(255, 255, 255, 0.22);
+
+    background:
+        rgba(255, 255, 255, 0.055);
+
+    transform: translateY(-1px);
+}
+
+/* Continue */
+.ip-verify-info-modal .ip-verify-modal-continue {
+    min-width: 194px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    border:
+        1px solid
+        rgba(255, 111, 132, 0.50);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(188, 45, 67, 0.98),
+            rgba(108, 16, 32, 0.98)
+        );
+
+    color: #ffffff;
+
+    box-shadow:
+        0 10px 24px rgba(180, 47, 67, 0.23),
+        inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+.ip-verify-info-modal .ip-verify-modal-continue span {
+    font-size: 1rem;
+    line-height: 0;
+}
+
+.ip-verify-info-modal .ip-verify-modal-continue:hover {
+    transform: translateY(-1px);
+
+    border-color:
+        rgba(255, 139, 155, 0.74);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(211, 55, 79, 0.99),
+            rgba(127, 20, 38, 0.99)
+        );
+
+    box-shadow:
+        0 14px 30px rgba(180, 47, 67, 0.31),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ip-verify-info-modal .ip-verify-modal-continue:active,
+.ip-verify-info-modal .ip-verify-modal-exit:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .ip-verify-info-modal {
+        padding: 14px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-dialog {
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+
+        border-radius: 18px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-hero {
+        grid-template-columns: 54px 1fr;
+
+        gap: 15px;
+
+        padding:
+            24px
+            52px
+            22px
+            20px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-icon {
+        width: 52px;
+        height: 52px;
+
+        border-radius: 16px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-icon svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-status {
+        grid-column: 1 / -1;
+
+        justify-self: start;
+
+        margin-top: 2px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-content {
+        padding:
+            22px
+            20px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-steps {
+        grid-template-columns: 1fr;
+
+        gap: 13px;
+    }
+
+    .ip-verify-info-modal .ip-verify-step-connector {
+        display: none;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-step {
+        padding:
+            0
+            0
+            12px;
+
+        border-bottom:
+            1px solid
+            rgba(255, 255, 255, 0.05);
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-footer {
+        align-items: stretch;
+        flex-direction: column;
+
+        padding:
+            16px
+            20px
+            20px;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-brand {
+        justify-content: center;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-actions {
+        width: 100%;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-actions button {
+        flex: 1;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-continue {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 440px) {
+
+    .ip-verify-info-modal .ip-verify-modal-heading h2 {
+        font-size: 1.28rem;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-actions button {
+        width: 100%;
+    }
+
+    .ip-verify-info-modal .ip-verify-modal-brand {
+        display: none;
+    }
+}
+
+/* =========================================================
+   VERIFY USER — READABILITY TUNING
+   ========================================================= */
+
+/* Hero description */
+.ip-verify-info-modal .ip-verify-modal-heading p {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.88rem;
+}
+
+/* Secure Check */
+.ip-verify-info-modal .ip-verify-modal-status {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.68rem;
+}
+
+/* Step numbers */
+.ip-verify-info-modal .ip-verify-step-number {
+    font-size: 0.72rem;
+}
+
+/* REQUEST / VERIFY / RESULT */
+.ip-verify-info-modal .ip-verify-step-title {
+    color: #ffffff;
+    font-size: 0.86rem;
+}
+
+/* Step descriptions */
+.ip-verify-info-modal .ip-verify-step-text {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+/* Secure verification flow title */
+.ip-verify-info-modal .ip-verify-modal-flow strong {
+    color: #ffffff;
+    font-size: 0.80rem;
+}
+
+/* Secure verification flow description */
+.ip-verify-info-modal .ip-verify-modal-flow span {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+/* Information note */
+.ip-verify-info-modal .ip-verify-modal-note {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.74rem;
+}
+
+/* Footer branding */
+.ip-verify-info-modal .ip-verify-modal-brand strong {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.64rem;
+}
+
+.ip-verify-info-modal .ip-verify-modal-brand span {
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.57rem;
+}
+
+/* Buttons */
+.ip-verify-info-modal .ip-verify-modal-footer button {
+    font-size: 0.70rem;
+}
+
+
+/* =========================================================
+   VERIFY USER — HIGH CONTRAST TEXT
+   ========================================================= */
+
+.ip-verify-info-modal .ip-verify-modal-heading p,
+.ip-verify-info-modal .ip-verify-modal-status,
+.ip-verify-info-modal .ip-verify-step-title,
+.ip-verify-info-modal .ip-verify-step-text,
+.ip-verify-info-modal .ip-verify-modal-flow strong,
+.ip-verify-info-modal .ip-verify-modal-flow span,
+.ip-verify-info-modal .ip-verify-modal-note {
+    color: #ffffff;
+}
+
+/* Slightly larger secondary text */
+.ip-verify-info-modal .ip-verify-modal-heading p {
+    font-size: 0.92rem;
+}
+
+.ip-verify-info-modal .ip-verify-step-text {
+    font-size: 0.80rem;
+}
+
+.ip-verify-info-modal .ip-verify-modal-flow span {
+    font-size: 0.79rem;
+}
+
+.ip-verify-info-modal .ip-verify-modal-note {
+    font-size: 0.78rem;
+}
+
+/* Keep SOC accents Bordeaux */
+.ip-verify-info-modal .ip-verify-step-number,
+.ip-verify-info-modal .ip-verify-modal-eyebrow {
+    color: #ff6f86;
+}
+
+
+/* =========================================================
+   VERIFY USER — BRAND SIGNATURE
+   ========================================================= */
+
+.ip-verify-info-modal .ip-verify-modal-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.ip-verify-info-modal .ip-verify-modal-brand strong {
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    line-height: 1;
+}
+
+.ip-verify-info-modal .ip-verify-modal-brand span {
+    color: #ff6f86;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+}
+
+
+/* =========================================================
+   VERIFY USER — STEP CONNECTORS VISIBILITY
+   ========================================================= */
+
+.ip-verify-info-modal .ip-verify-step-connector {
+    height: 2px;
+
+    margin: 0 15px;
+
+    background: linear-gradient(
+        90deg,
+        rgba(255, 91, 116, 0.35),
+        #ff5b74 45%,
+        #ff7188 100%
+    );
+
+    box-shadow:
+        0 0 7px rgba(255, 91, 116, 0.42),
+        0 0 14px rgba(180, 47, 67, 0.18);
+}
+
+.ip-verify-info-modal .ip-verify-step-connector::after {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    right: -1px;
+
+    width: 8px;
+    height: 8px;
+
+    border-top: 2px solid #ff7188;
+    border-right: 2px solid #ff7188;
+
+    transform:
+        translateY(-50%)
+        rotate(45deg);
+
+    filter:
+        drop-shadow(0 0 4px rgba(255, 91, 116, 0.65));
+}
+
+
+/* Verify User hero description — desktop/mobile */
+@media (min-width: 701px) {
+    .ip-verify-info-modal .ip-verify-modal-heading p {
+        max-width: none;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 700px) {
+    .ip-verify-info-modal .ip-verify-modal-heading p {
+        max-width: 100%;
+        white-space: normal;
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
 }

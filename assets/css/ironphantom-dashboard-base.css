@@ -99,8 +99,8 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
 .ip-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    padding: 30px 40px;
+    gap: 10px;
+    padding: 10px 40px;
 }
 
 .ip-stat-card {
@@ -187,4 +187,83 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
     .ip-stats {
         grid-template-columns: 1fr;
     }
+}
+
+/* =========================================
+   TRANSACTION REASON ICONS
+========================================= */
+
+.ip-reason-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0;
+    line-height: 1.35;
+}
+
+.ip-reason-icon {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+}
+
+.ip-reason-icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.ip-reason-network {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.24);
+}
+
+.ip-reason-email {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.24);
+}
+
+.ip-reason-critical {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.24);
+}
+
+.ip-reason-text {
+    display: inline-block;
+}
+
+/* =========================================
+   RISK PROFILE UNCHANGED
+========================================= */
+
+.ip-risk-unchanged {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(14, 165, 233, 0.06);
+    border: 1px solid rgba(14, 165, 233, 0.65);
+    box-shadow:
+        0 0 0 1px rgba(14, 165, 233, 0.06),
+        0 0 10px rgba(14, 165, 233, 0.10);
+}
+
+
+.ip-risk-unchanged::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    box-shadow: 0 0 8px rgba(203, 213, 225, 0.45);
 }

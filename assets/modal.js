@@ -255,7 +255,7 @@ jQuery(document).ready(function ($) {
     });
   });
 
-  // 1️⃣ CLICK — GENERA / RUOTA API KEY + ATTIVA
+  
   $btnGen.on("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
@@ -346,7 +346,7 @@ jQuery(document).ready(function ($) {
           showIronPhantomMessage("success", "API Key Generated", "Your IronPhantom API key has been generated successfully.");
         }
 
-        // 🔥 FIX: Se il server ha già salvato internamente la chiave reale, terminiamo qui
+        
         if (res.already_saved) {
           showIronPhantomMessage(
             "success",
@@ -365,7 +365,7 @@ jQuery(document).ready(function ($) {
           return;
         }
 
-        // 2️⃣ SALVATAGGIO AUTOMATICO (Fallback se non salvato dal server)
+        
         $.post(
           ipAjaxUrl,
           {
@@ -398,7 +398,7 @@ jQuery(document).ready(function ($) {
   });
 
 
-  // 3️⃣ CLICK — SKIP SETUP
+  
   $("#ironphantom_skip_btn").on("click", function (e) {
     e.preventDefault();
     e.stopPropagation();

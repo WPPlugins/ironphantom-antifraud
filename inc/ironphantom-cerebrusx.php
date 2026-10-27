@@ -1,32 +1,15 @@
 <?php
-/**
- * IronPhantom – Cerebrus-X AJAX Bridge (MERCHANT ONLY)
- *
- * Espone endpoint AJAX per Cerebrus-X:
- * - status   → FREE / preview
- * - behavior → PRO only
- *
- * Accesso consentito SOLO a merchant IronPhantom
- * (API key configurata nel pannello)
- */
 
 if ( ! defined('ABSPATH') ) {
     exit;
 }
 
-/* =================================================
- * AJAX REGISTRATION (SOLO UTENTI LOGGATI)
- * ================================================= */
 add_action('wp_ajax_ironphantom_cerebrusx_status',   'ironphantom_cerebrusx_status');
 add_action('wp_ajax_ironphantom_cerebrusx_behavior', 'ironphantom_cerebrusx_behavior');
 
 
-/* =================================================
- * Helper: validate merchant (API key)
- * ================================================= */
 function ironphantom_cx_validate_merchant() {
 
-    // 🔐 Utente deve essere loggato
     if ( ! is_user_logged_in() ) {
         wp_send_json_error([
             'error'   => true,
@@ -34,7 +17,6 @@ function ironphantom_cx_validate_merchant() {
         ], 403);
     }
 
-    // 🔐 Nonce
     if (
         ! isset($_POST['nonce']) ||
         ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'ironphantom_dashboard_nonce')
@@ -45,7 +27,7 @@ function ironphantom_cx_validate_merchant() {
         ], 403);
     }
 
-    // 🔑 API key = identità merchant
+    // The API key identifies the merchant to the Cerebrus-X backend.
     $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
     if ( empty($api_key) ) {
         wp_send_json_error([
@@ -58,9 +40,6 @@ function ironphantom_cx_validate_merchant() {
 }
 
 
-/* =================================================
- * AJAX: Cerebrus-X Status (FREE / PREVIEW)
- * ================================================= */
 function ironphantom_cerebrusx_status() {
 
     $api_key = ironphantom_cx_validate_merchant();
@@ -97,9 +76,6 @@ function ironphantom_cerebrusx_status() {
 }
 
 
-/* =================================================
- * AJAX: Cerebrus-X Behavioral Engine (PRO)
- * ================================================= */
 function ironphantom_cerebrusx_behavior() {
 
     $api_key = ironphantom_cx_validate_merchant();
@@ -125,7 +101,7 @@ function ironphantom_cerebrusx_behavior() {
     $code = wp_remote_retrieve_response_code($response);
     $body = json_decode(wp_remote_retrieve_body($response), true);
 
-    // 🔒 Account FREE / non-PRO
+    // A 403 response indicates that behavioral analysis is not available for this plan.
     if ( $code === 403 ) {
         wp_send_json_error([
             'status'  => 'restricted',

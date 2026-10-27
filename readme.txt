@@ -1,421 +1,204 @@
-=== IronPhantom Antifraud ===
+=== IronPhantom Fraud Defense ===
 Contributors: izioh1979
-Tags: woocommerce, fraud, security, bot-detection, card-testing
+Tags: woocommerce, fraud detection, bot detection, vpn detection, ip reputation
 Requires at least: 6.1
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
 WC tested up to: 10.1
 
-AI-assisted fraud monitoring and bot defense for WooCommerce, powered by MGFirewallAI risk intelligence.
+AI-assisted fraud detection, bot monitoring, and behavioral threat intelligence for WooCommerce stores.
 
 == Description ==
 
-IronPhantom Antifraud brings AI-assisted fraud monitoring and bot defense to WooCommerce.
+**IronPhantom Fraud Defense — Behavioral Threat Intelligence and Fraud Analysis for WooCommerce.**
 
-The plugin works in a non-intrusive way by analyzing checkout, order, login, behavioral, and technical risk signals in real time. It helps identify risky behavior, compromised account indicators, suspicious IP patterns, automated activity, and session anomalies before they become a serious operational problem.
+=== The Problem: How Cyberattacks Against E-commerce Stores Begin ===
 
-IronPhantom is designed for merchants who want more visibility, more control, and less noise.
+Every day, data breaches affecting companies and digital platforms expose login credentials, email addresses, personal information, and, in some cases, payment card data.
 
+Stolen information may be sold through criminal marketplaces, publicly distributed, or reused in fraudulent activities.
 
-### Automated Provisioning
+**Data theft is often only the beginning.**
 
-IronPhantom is built for fast activation.
+Once obtained, compromised information can be exploited through bots, automated scripts, and distributed infrastructure to perform repeated login attempts, authentication requests, and payment transactions across different websites.
 
-After the merchant accepts the Privacy Policy and enables the service, the plugin can automatically generate a unique API Key linked to the store domain and connect the WooCommerce installation to the MGFirewallAI SaaS environment.
+**An online store does not need to suffer a data breach to become a target.**
 
-No risk analysis data is sent to MGFirewallAI until the merchant accepts the Privacy Policy and activates the service.
+Credentials and payment information stolen elsewhere can be used against legitimate e-commerce features, including customer login, registration, shopping carts, and checkout systems.
 
+These threats affect large marketplaces as well as small and medium-sized online businesses.
 
-### Smart Correlation Engine
+=== The Main Automated Threats ===
 
-Traditional fraud tools often generate too much noise.
+**Credential Stuffing and Account Takeover (ATO)**
 
-IronPhantom focuses on correlated risk signals instead of isolated events. The dashboard is designed to highlight the most relevant suspicious transactions, where multiple indicators suggest a concrete risk.
+Credential stuffing involves the automated reuse of email and password combinations obtained from previous data breaches.
 
-Examples of correlated signals may include:
+Attackers use bots and automated scripts to attempt unauthorized access to customer accounts, exploiting password reuse across different services.
 
-* Anonymous or high-risk IP address
-* Email address associated with previous data breaches
-* Password exposure indicator using privacy-preserving checks where applicable
-* Repeated checkout attempts
-* Suspicious user-agent or device behavior
-* Behavioral patterns compatible with automation
-* Unusual order or session activity
-* Technical signals related to suspicious sessions or checkout abuse
+Successful attempts can lead to Account Takeover (ATO), potentially exposing personal information or enabling unauthorized account activity.
 
-This helps merchants focus on the cases that actually require attention.
+**Card Testing and Carding**
 
+Stolen credit and debit card information may be reused in fraudulent payment attempts.
 
-### Decision Support, Not Automatic Checkout Blocking
+During card testing attacks, automated systems submit repeated payment requests, sometimes involving small amounts, to determine whether compromised payment cards remain valid.
 
-IronPhantom is designed to support merchant decisions, not replace them blindly.
+An online store can become a testing environment for stolen payment information without having suffered a security breach itself.
 
-By default, the plugin does not automatically block the WooCommerce checkout. This reduces the risk of false positives damaging legitimate sales.
+These activities may cause repeated declined payments, operational costs, payment disputes, and potential chargebacks.
 
-IronPhantom is intended to support the merchant before order fulfillment and shipping. When a suspicious transaction is detected, the plugin provides risk context and supporting signals so the merchant can make a more informed decision before dispatching the product.
+**Sophisticated Bots and Automated Abuse**
 
-IronPhantom does not automatically block payments, cancel orders, refund orders, or stop shipments. Any decision to approve, review, verify, hold, cancel, refund, or ship an order remains under the merchant’s control and responsibility.
+Sophisticated bots can imitate legitimate browser behavior, rotate IP addresses, use proxy networks, and distribute requests over time to make detection more difficult.
 
-Instead, IronPhantom provides clear risk signals, context, and decision-support information so the merchant can decide whether to approve, review, verify, hold, refund, cancel, or ship an order.
+For merchants, distinguishing legitimate customers from suspicious automated activity becomes increasingly challenging when relying only on standard e-commerce platform information.
 
-Advanced mitigation features may be available in future paid or Pro plans, depending on the configuration enabled by the merchant.
+When suspicious activity is recognized too late, an order may already have been processed or shipped.
 
+=== The Solution: How IronPhantom Helps E-commerce Businesses ===
 
-### Merchant Decision Responsibility
+**IronPhantom Fraud Defense** is a behavioral threat intelligence and fraud analysis software platform designed to help online businesses identify suspicious behavior, automated attacks, and potentially fraudulent transactions.
 
-IronPhantom provides risk intelligence, alerts, and decision-support information.
+The platform transforms technical, behavioral, network, and transactional signals into meaningful risk intelligence.
 
-The plugin does not make final business decisions on behalf of the merchant. Decisions such as approving, holding, verifying, refunding, cancelling, or shipping an order remain entirely under the merchant’s control and responsibility.
+Rather than evaluating individual events in isolation, IronPhantom correlates multiple indicators to highlight suspicious patterns and activities that may require further investigation.
 
-Risk scores, alerts, provider responses, and behavioral signals are intended to support review workflows and should not be considered a guarantee that an order is fraudulent or safe.
+=== Multi-Layer Risk Analysis and Signal Correlation ===
 
+IronPhantom analyzes different categories of security and transaction information:
 
-### Behavioral AI Sensor
+* **Behavioral Analysis:** Interaction patterns, session duration, browsing activity, and automation-related indicators through the optional behavioral sensor.
+* **Network Intelligence:** IP reputation, VPN and proxy usage, anonymization indicators, and potentially suspicious network connections.
+* **Transaction Analysis:** Unusual orders, repeated checkout attempts, and patterns potentially associated with card testing or payment abuse.
+* **Credential Risk Intelligence:** Indicators associated with email addresses exposed in known data breaches and potential credential compromise.
+* **Technical Anomaly Detection:** Browser information, session metadata, user-agent characteristics, and other relevant technical signals.
 
-IronPhantom includes an optional behavioral sensor that can monitor interaction patterns such as mouse movement, scroll behavior, click timing, session duration, and technical browser signals.
+**Why Signal Correlation Matters**
 
-The sensor is designed to help detect patterns compatible with:
+A single indicator, such as VPN usage or an unusually short session, does not necessarily indicate fraud.
 
-* Bot activity
-* Card testing attempts
-* Credential stuffing
-* Automated checkout abuse
-* Suspicious session behavior
-* Abnormal interaction patterns
+However, when multiple suspicious indicators occur together, their correlation may reveal a more significant risk.
 
-The Behavioral AI Sensor is disabled by default and can be enabled manually from the IronPhantom dashboard after the merchant has reviewed the privacy information and service settings.
+IronPhantom helps merchants identify these situations and focus their attention on activities requiring additional verification.
 
-The sensor is designed to analyze behavioral and technical patterns. It is not intended to record payment card numbers, CVV codes, plain-text passwords, or the content of private form fields.
+=== Integrated WooCommerce Fraud Monitoring Dashboard ===
 
-In the current testing phase, the sensor may operate in monitoring mode. Advanced mitigation and active response features may be introduced in future paid or Pro plans.
+IronPhantom provides a WooCommerce fraud monitoring dashboard that makes risk intelligence accessible without requiring merchants to interpret complex technical logs.
 
+Through the dashboard, merchants can:
 
-### Identity Verification Workflow
+* **Identify Potentially Risky Transactions:** Highlight orders associated with suspicious indicators.
+* **Understand Risk Signals:** Review the technical, behavioral, network, and transactional information contributing to risk assessments.
+* **Support Operational Decisions:** Evaluate whether additional checks are necessary before order fulfillment and shipment.
 
-For high-risk cases or high-value orders, IronPhantom can support an identity verification workflow through **Didit**.
+The objective is to make relevant risk information more visible and easier to investigate, rather than overwhelming merchants with isolated alerts.
 
-Identity verification is handled externally by Didit. IronPhantom does not process or store identity documents, facial recognition data, biometric data, or government document images.
+=== Fraud Intelligence Without Automatic Checkout Blocking ===
 
-IronPhantom receives only the limited verification result/status required to support the merchant’s risk decision.
+E-commerce security should not become an obstacle for legitimate customers.
 
-Identity verification features may be limited, disabled, or reserved for future paid or Pro plans depending on the current service configuration.
+Overly aggressive fraud prevention systems may interrupt genuine purchases and negatively affect customer experience.
 
+IronPhantom follows a risk intelligence and decision-support approach.
 
-### Testing Phase
+In its current configuration, it does not automatically block checkout, cancel orders, or interrupt payment processing.
 
-IronPhantom is currently available for testing and evaluation.
+Merchants retain control over decisions to review, verify, approve, hold, cancel, or fulfill orders.
 
-During this phase, merchants may be able to test the plugin and its connected MGFirewallAI risk intelligence features without payment.
+=== Independent Backend Architecture ===
 
-Future paid plans may introduce additional features, extended limits, advanced mitigation, identity verification workflows, and enhanced dashboard capabilities.
+IronPhantom Fraud Defense is more than a traditional WordPress security plugin.
 
+It is a behavioral threat intelligence and fraud analysis platform built around an independent backend infrastructure.
 
-== Key Features ==
+The WooCommerce integration collects relevant signals and displays risk intelligence through the integrated dashboard.
 
-* **AI-Assisted Risk Intelligence** – Detect suspicious order, login, checkout, behavioral, and technical risk signals.
-* **Behavioral AI Sensor** – Optional sensor for interaction-based bot and automation detection, disabled by default.
-* **Smart Risk Dashboard** – Shows priority transactions where multiple signals indicate a meaningful risk.
-* **Bot & Card Testing Detection** – Helps detect patterns compatible with automated checkout abuse and repeated payment attempts.
-* **Credential Risk Signals** – Supports checks related to compromised emails and password exposure indicators.
-* **External Risk Intelligence** – Supports integrations with providers such as FraudLabs Pro, ProxyCheck, and Have I Been Pwned, where configured.
-* **Identity Verification Support** – Optional workflow through Didit for high-risk cases, where available.
-* **Decision Support Mode** – Helps merchants decide without automatically interrupting legitimate customers.
-* **Pre-Fulfillment Review Support** – Helps merchants review suspicious orders before shipping products.
-* **GDPR-First Approach** – Built with data minimization, pseudonymization where applicable, and privacy-aware processing.
-* **SaaS Architecture** – Keeps heavy analysis outside the WordPress installation.
-* **Testing Mode Availability** – Current testing access may be available without payment while the service is being evaluated.
+The main risk analysis and signal correlation processes take place outside the WooCommerce installation, reducing local computational requirements and providing the foundation for future integrations with other e-commerce platforms.
 
+=== Better Risk Visibility for Your E-commerce Business ===
+
+Cyberattacks against online stores do not necessarily begin with a fraudulent transaction.
+
+They may originate earlier through stolen credentials, compromised payment information, data breaches, and automated attacks.
+
+Recognizing suspicious indicators helps merchants better understand what is happening within their e-commerce environment.
+
+**IronPhantom Fraud Defense** makes suspicious activities more visible, correlates different risk signals, and provides actionable intelligence to support informed decisions.
+
+**IronPhantom Fraud Defense — Make Threats Visible. Understand the Risk. Protect Your E-commerce Business.**
 
 == Installation ==
 
-1. **Install the Plugin**
-   Search for **IronPhantom Antifraud** from the WordPress Plugins menu and click **Install**.
+1. Install and activate IronPhantom Fraud Defense from the WordPress Plugins menu.
+2. Review and accept the Privacy Policy and Terms of Use.
+3. Complete the setup wizard to generate the store's API key and connect to MGFirewallAI.
+4. Open the IronPhantom dashboard from the WordPress administration sidebar.
+5. Configure optional features as needed.
 
-2. **Activate IronPhantom**
-   Activate the plugin from the WordPress admin area.
-
-3. **Accept Privacy Policy & Terms**
-   Before risk analysis is activated, the merchant must review and accept the Privacy Policy and service conditions.
-
-4. **Automatic API Key Setup**
-   After acceptance, IronPhantom can automatically generate a unique API Key linked to the store domain and connect the plugin to MGFirewallAI.
-
-5. **Open the Dashboard**
-   Go to the **IronPhantom** menu in the WordPress admin sidebar.
-
-6. **Enable Optional Features**
-   From the dashboard, the merchant can enable or disable optional features such as the Behavioral AI Sensor.
-
-
-== Privacy & Data Security ==
-
-IronPhantom follows a **Privacy by Design** approach.
-
-The system is designed to process only the data required for fraud prevention, bot detection, security monitoring, and risk intelligence.
-
-No risk analysis data is sent to MGFirewallAI until the merchant accepts the Privacy Policy and activates the service.
-
-The Behavioral AI Sensor is disabled by default and must be enabled manually by the merchant from the dashboard.
-
-
-### Data Used for Risk Analysis
-
-Depending on the plugin configuration and WooCommerce event, IronPhantom may process limited technical, behavioral, and transactional metadata such as:
-
-* Order ID or transaction reference
-* Store domain or merchant identifier
-* Email address or pseudonymized identifier where applicable
-* IP address
-* Order amount
-* Timestamp
-* Browser and user-agent information
-* Session and technical metadata
-* Behavioral sensor signals, if enabled
-* Risk-related status returned by external providers
-
-
-### Behavioral Sensor Data
-
-If enabled by the merchant, the Behavioral AI Sensor may process interaction and technical signals such as:
-
-* Mouse movement patterns
-* Scroll behavior
-* Click timing
-* Session duration
-* Browser and user-agent signals
-* Technical indicators related to automation or abnormal sessions
-
-The sensor is intended to analyze behavioral patterns and technical signals. It is not intended to record payment card numbers, CVV codes, plain-text passwords, or the content of private form fields.
-
-
-### Payment Data
-
-IronPhantom does **not** process, collect, transmit, or store:
-
-* Full payment card numbers
-* CVV codes
-* Full payment credentials
-* Plain-text passwords
-* Banking credentials
-
-Payment processing remains handled by the store’s payment gateway or WooCommerce payment provider.
-
-
-### Didit Identity Verification
-
-For high-risk cases or high-value orders, IronPhantom can support an identity verification workflow through **Didit**, where available.
-
-Identity verification is handled externally by Didit.
-
-During the 14-day trial period, the **"Verify User"** button and the identity verification workflow through Didit are disabled for security and abuse prevention purposes.
-
-Identity verification is reserved for full Pro subscriptions or specifically approved configurations.
-
-IronPhantom does **not** store:
-
-* Identity document images
-* Facial recognition data
-* Biometric data
-* Government ID files
-* Liveness check media
-
-IronPhantom receives only the limited verification result/status needed to support the merchant’s fraud review process.
----
-
-### External Intelligence Providers
-
-IronPhantom may use external providers such as:
-
-* FraudLabs Pro
-* ProxyCheck
-* Have I Been Pwned
-* Didit
-
-These integrations are used only for security, fraud prevention, identity verification, and risk validation purposes, as described in the Privacy Policy.
-
-Availability of specific integrations may depend on the current configuration, testing phase, or future paid service plan.
-
-
-### WordPress Database Impact
-
-IronPhantom is designed as a SaaS-based solution. Heavy analysis is handled outside the WordPress installation, helping keep the local WordPress environment lighter and focused on essential plugin settings, status information, and relevant risk summaries.
-
+WooCommerce must be installed and active.
 
 == Frequently Asked Questions ==
 
-= Does IronPhantom block my checkout? =
+= Does IronPhantom automatically block checkout or make decisions about orders? =
 
-By default, no.
+No. In its current configuration, IronPhantom does not automatically block checkout, interrupt payments, cancel orders, issue refunds, or stop shipments.
 
-IronPhantom analyzes and reports risk signals without automatically interrupting the WooCommerce checkout flow. This helps reduce the risk of false positives affecting legitimate customers.
+It provides risk indicators and decision-support information. Merchants remain responsible for deciding whether to approve, review, verify, hold, cancel, refund, or fulfill an order.
 
-Advanced mitigation features may be available in future paid or Pro plans and can be enabled depending on the merchant’s configuration.
-
-
-= Does IronPhantom block payments, orders, or shipments? =
-
-No.
-
-IronPhantom does not automatically block payments, cancel WooCommerce orders, refund orders, or stop shipments.
-
-When a suspicious transaction is detected, IronPhantom provides risk signals and context to help the merchant make a better decision before fulfilling or shipping the order.
-
-The final decision to approve, review, verify, hold, refund, cancel, or ship the order always remains with the merchant.
-
-
-= Is IronPhantom responsible for merchant decisions? =
-
-No.
-
-IronPhantom provides risk signals, alerts, and decision-support information. The final decision to approve, hold, verify, refund, cancel, or ship an order always remains with the merchant.
-
-Risk scores and alerts are not guarantees. They are tools designed to help merchants review suspicious activity with more context.
-
-
-= Why do I only see some orders in the dashboard? =
-
-IronPhantom is designed to reduce noise.
-
-The dashboard focuses on transactions where multiple correlated signals indicate a meaningful risk. Safe or low-risk orders may not appear as priority alerts.
-
+Risk assessments do not guarantee that an order is fraudulent or safe.
 
 = What does the Behavioral AI Sensor do? =
 
-The Behavioral AI Sensor monitors interaction and technical patterns that may indicate automated or suspicious activity.
+The optional Behavioral AI Sensor analyzes interaction patterns such as mouse movements, scrolling behavior, click timing, session duration, and technical browser signals.
 
-Examples include mouse movement, scroll behavior, click timing, session duration, browser signals, and checkout interaction patterns.
+These indicators help identify patterns potentially associated with bots, automated checkout abuse, credential stuffing, and suspicious sessions.
 
-The sensor is intended to support bot and automation detection by analyzing behavioral and technical patterns.
+The sensor is disabled by default and must be manually enabled by the merchant after reviewing the relevant privacy information.
 
+It is not intended to record payment card numbers, CVV codes, plaintext passwords, or private form contents.
 
-= Is the sensor enabled by default? =
+= What data does IronPhantom process, and are external services involved? =
 
-No.
+After the merchant accepts the required privacy information and activates the service, IronPhantom connects to the MGFirewallAI backend for fraud risk analysis.
 
-The Behavioral AI Sensor is disabled by default and can be enabled manually from the IronPhantom dashboard after the merchant has reviewed the privacy information and service settings.
+Depending on the configuration, processed data may include order references, email addresses or pseudonymized identifiers, IP addresses, order amounts, timestamps, browser information, session metadata, and optional behavioral signals.
 
+IronPhantom does not collect or store full payment card numbers, CVV codes, plaintext passwords, or banking credentials.
 
-= Does the Behavioral AI Sensor record passwords or payment data? =
+The service uses MGFirewallAI (https://redflagai.tech) to analyze fraud signals and return risk information to WooCommerce.
 
-No.
+Depending on the enabled features, risk analysis may involve external intelligence providers including:
 
-The sensor is not intended to record payment card numbers, CVV codes, plain-text passwords, or the content of private form fields.
+* FraudLabs Pro (https://www.fraudlabspro.com) for fraud risk intelligence.
+* ProxyCheck (https://proxycheck.io) for IP, VPN, and proxy intelligence.
+* Have I Been Pwned (https://haveibeenpwned.com) for credential exposure intelligence.
 
-It is designed to analyze behavioral and technical patterns related to session activity, automation, and abnormal interaction behavior.
+For details about data processing, service conditions, and applicable privacy practices, see the IronPhantom Privacy Policy and Terms of Use linked below.
 
+= How does identity verification through Didit work? =
 
-= What is the difference between Free, Testing, and Pro features? =
+Where available, IronPhantom supports identity verification through Didit (https://didit.me) for high-risk transactions or high-value orders.
 
-During the current testing phase, merchants may be able to evaluate IronPhantom without payment.
+Verification is performed externally by Didit when the merchant initiates the verification workflow.
 
-Basic monitoring and visibility may be available for testing purposes. Future paid or Pro plans may include advanced behavioral analysis, stronger mitigation options, identity verification workflows, extended threat intelligence, and additional dashboard features.
+IronPhantom receives only the limited verification result or status required to support the merchant's decision.
 
-Feature availability may change as the service evolves.
+IronPhantom does not store identity document images, biometric data, facial recognition data, or government identification files.
 
+The Verify User feature is available during the 5-day Pro trial and with an active Pro subscription, subject to the current service configuration.
 
-= Is there a 14-day Pro trial? =
+= Is IronPhantom free, and where can I find additional information? =
 
-Where available, IronPhantom may offer a 14-day Pro trial without requiring a credit card.
+IronPhantom is currently available for testing and evaluation without payment where access is provided.
 
-During the trial, the merchant can test selected advanced Pro features, including enhanced visibility into the Behavioral AI Sensor and smart risk correlation.
+A 5-day Pro trial may be available to evaluate selected advanced features. Feature availability depends on the current service configuration.
 
-For security and abuse prevention purposes, the **"Verify User"** button and the identity verification workflow through Didit are **disabled during the 14-day trial period**.
+For additional details about privacy, data processing, external services, and service conditions, please refer to:
 
-Identity verification is reserved for full Pro subscriptions or specifically approved configurations.
-
-At the end of the trial, the account may return to the standard testing or Free mode unless the merchant chooses to upgrade when paid plans become available.
-
-
-= Does IronPhantom store credit card data? =
-
-No.
-
-IronPhantom does not process or store full credit card numbers, CVV codes, or full payment credentials.
-
-
-= Does IronPhantom process passwords? =
-
-IronPhantom does not store plain-text passwords.
-
-Where password compromise checks are supported, privacy-preserving methods are used where applicable, such as k-anonymity-based checks through Have I Been Pwned.
-
-
-= Are identity documents stored by IronPhantom? =
-
-No.
-
-Identity verification, when requested, is handled externally by Didit. IronPhantom receives only a limited verification result/status and does not store identity documents, biometric data, facial recognition data, or government ID images.
-
-
-= Can IronPhantom work alongside other security tools? =
-
-Yes.
-
-IronPhantom is designed to complement existing security tools such as firewalls, anti-spam systems, hosting-level security, CAPTCHA alternatives, and WooCommerce fraud prevention workflows.
-
-
-= Is IronPhantom suitable for stores that already use Cloudflare or hosting security? =
-
-Yes.
-
-Cloudflare, WAF systems, and hosting security tools are useful for perimeter protection. IronPhantom focuses on WooCommerce-specific fraud behavior, checkout abuse, suspicious transactions, compromised credential indicators, behavioral anomalies, and merchant decision support.
-
-The two approaches can work together.
-
-
-= Is IronPhantom currently paid? =
-
-IronPhantom is currently available for testing and evaluation without payment, where access is provided.
-
-Future paid plans may introduce additional limits, advanced mitigation, identity verification workflows, and extended risk intelligence features.
-
-
-== Changelog ==
-
-= 1.1.1 =
-* Improved WordPress-friendly onboarding flow.
-* Improved plugin activation experience and dashboard access flow.
-* Added Exit action from the onboarding screen.
-* Improved WooCommerce order risk metabox layout.
-* Removed frontend toast notification to reduce merchant-facing noise.
-* Improved internal admin risk messaging and review workflow.
-* Minor stability and compatibility improvements.
-
-= 1.1.0 =
-* Added Behavioral AI Sensor documentation and monitoring support.
-* Clarified that the Behavioral AI Sensor is disabled by default.
-* Added privacy clarification for behavioral sensor data.
-* Added Didit identity verification workflow documentation, where available.
-* Added 14-day Pro trial documentation, where available.
-* Added merchant decision responsibility clarification.
-* Added pre-fulfillment and shipping decision support clarification.
-* Clarified that IronPhantom does not automatically block payments, cancel orders, refund orders, or stop shipments.
-* Added FAQ entries for payment, order, shipment, behavioral sensor, trial mode, and merchant decision responsibility.
-* Added clarification regarding "Verify User" button availability during trial or approved configurations.
-* Improved Privacy by Design and external provider wording.
-* Improved Free, Testing, and future Pro feature wording.
-* Updated WooCommerce and WordPress compatibility metadata.
-
-= 1.0.1 =
-* Internal testing release.
-* Automated API Key generation after merchant acceptance.
-* Smart Correlation Engine for priority risk dashboard.
-* WooCommerce checkout and login risk signal support.
-* Basic external risk intelligence support.
-* WooCommerce HPOS compatibility.
-* WordPress 6.8 compatibility.
-
-== Upgrade Notice ==
-
-= 1.1.1 =
-Improved onboarding flow, WooCommerce order risk metabox, dashboard access experience, and removed frontend toast notifications for a cleaner merchant workflow.
-
-= 1.1.0 =
-Added Behavioral AI Sensor documentation, Didit identity verification workflow documentation, improved privacy wording, testing phase clarification, and merchant decision responsibility wording.
-
-= 1.0.1 =
-Internal testing release of IronPhantom Antifraud with AI-assisted risk intelligence, smart dashboard filtering, WooCommerce risk signal support, and SaaS-based MGFirewallAI integration.
+* Privacy Policy: https://redflagai.tech/privacy-policy
+* Terms of Use: https://redflagai.tech/terms-of-use.html

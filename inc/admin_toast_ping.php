@@ -1,12 +1,4 @@
 <?php
-/**
- * inc/admin_toast_ping.php
- *
- * IronPhantom - Admin LIVE Ping (backend)
- * - wp-admin: 1 volta al giorno per utente admin
- * - AJAX: chiama /api/ping sul server e ritorna ok/errore
- * - Il toast vero lo farà assets/admin_toast_ping.js (stile IronPhantom)
- */
 
 if (!defined('ABSPATH')) exit;
 
@@ -29,26 +21,18 @@ add_action('admin_enqueue_scripts', function () {
     $cooldown_until = (int) get_user_meta($user_id, 'ironphantom_live_toast_cooldown_until', true);
     if ($cooldown_until && time() < $cooldown_until) return;
 
-    // -------------------------------------------------
-    // ✅ FIX: URL puliti (no ../) + cache-bust con filemtime
-    // -------------------------------------------------
+    $base_url = plugin_dir_url(__FILE__);
+    $base_url = preg_replace('~/?inc/?$~', '', rtrim($base_url, '/')) . '/';
 
-    // Base URL plugin (rimuove /inc/ dalla url)
-    $base_url = plugin_dir_url(__FILE__); // .../plugins/ironphantom-antifraud/inc/
-    $base_url = preg_replace('~/?inc/?$~', '', rtrim($base_url, '/')) . '/'; // .../plugins/ironphantom-antifraud/
-
-    // Paths su filesystem (per filemtime)
     $js_path  = plugin_dir_path(__FILE__) . '../assets/admin_toast_ping.js';
     $css_path = plugin_dir_path(__FILE__) . '../assets/css/toast-admin-notification.css';
 
-    // URLs pubbliche (pulite)
     $js_url  = $base_url . 'assets/admin_toast_ping.js';
     $css_url = $base_url . 'assets/css/toast-admin-notification.css';
 
     $js_ver  = file_exists($js_path)  ? filemtime($js_path)  : (defined('IRONPHANTOM_VERSION') ? IRONPHANTOM_VERSION : '1.0.0');
     $css_ver = file_exists($css_path) ? filemtime($css_path) : (defined('IRONPHANTOM_VERSION') ? IRONPHANTOM_VERSION : '1.0.0');
 
-    // ✅ enqueue JS admin (toast LIVE)
     wp_enqueue_script(
         'ironphantom_admin_toast_ping',
         $js_url,
@@ -57,7 +41,6 @@ add_action('admin_enqueue_scripts', function () {
         true
     );
 
-    // ✅ CSS reale toast admin (quello che già usi)
     wp_enqueue_style(
         'ironphantom_toast_admin_notification_css',
         $css_url,
@@ -118,6 +101,7 @@ add_action('wp_ajax_ironphantom_admin_toast_ping', function () {
         'domain'          => (string) $domain,
         'plugin_version'  => defined('IRONPHANTOM_VERSION') ? IRONPHANTOM_VERSION : 'unknown',
         'event'           => $event,
+        'security_email'  => sanitize_email(get_option('admin_email', '')),
     );
 
     $resp = wp_remote_post(ironphantom_get_ping_url(), array(

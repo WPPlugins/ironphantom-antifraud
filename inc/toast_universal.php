@@ -3,14 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/**
- * ==========================================================
- * 🛡️ IRONPHANTOM TOAST (Production Mode)
- * ----------------------------------------------------------
- * Mostra un toast antifrode solo una volta dopo il login,
- * con barra di caricamento e dissolvenza automatica.
- * ==========================================================
- */
 
 /**
  * Stampa HTML + CSS + JS del toast nel footer
@@ -18,7 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 function ironphantom_render_login_toast() {
     ?>
     <style>
-        /* ====== IRONPHANTOM LOGIN TOAST (style simile a .ip-admin-toast) ====== */
         #ironphantom-toast {
             display: none;
             opacity: 0;
@@ -27,7 +18,6 @@ function ironphantom_render_login_toast() {
             right: 24px;
             z-index: 9999999;
 
-            /* Stile dark + glow come l'admin toast */
             min-width: 320px;
             max-width: 420px;
             background: radial-gradient(circle at top left, #1f2937 0, #020617 55%, #020617 100%);
@@ -39,7 +29,6 @@ function ironphantom_render_login_toast() {
                 0 18px 45px rgba(0, 0, 0, 0.85),
                 0 0 0 1px rgba(15, 23, 42, 0.7);
 
-            /* layout: icona a sinistra + testo */
             padding: 10px 14px 12px 50px;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             backdrop-filter: blur(10px);
@@ -50,7 +39,6 @@ function ironphantom_render_login_toast() {
                 transform 0.25s ease;
         }
 
-        /* Icona tonda a sinistra (🛡️) in stile admin toast */
         #ironphantom-toast::before {
             content: "🛡️";
             position: absolute;
@@ -69,16 +57,14 @@ function ironphantom_render_login_toast() {
                 0 0 16px rgba(248, 113, 113, 0.65);
         }
 
-        /* Titolo (lasciamo la scritta che hai già) */
         #ironphantom-toast strong {
             font-size: 12px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.12em;
-            color: #f9fafb; /* inline style è ancora #ff6b6b, quindi visivamente resta rosso */
+            color: #f9fafb;
         }
 
-        /* Messaggio principale (lasciamo il testo originale) */
         #ironphantom-toast #ironphantom-toast-msg {
             display: block;
             margin-top: 4px;
@@ -87,7 +73,6 @@ function ironphantom_render_login_toast() {
             color: #e5e7eb;
         }
 
-        /* Barra di avanzamento in stile IronPhantom */
         #ironphantom-progress {
             margin-top: 10px;
             height: 3px;
@@ -116,7 +101,6 @@ function ironphantom_render_login_toast() {
             }
         }
 
-        /* Stato visibile (usato dallo JS cambiando solo opacity) */
         #ironphantom-toast.iph-visible {
             opacity: 1;
             transform: translateY(0) translateX(0);
@@ -169,7 +153,6 @@ function ironphantom_render_login_toast() {
             if(!toast) return;
             toast.style.display = "block";
 
-            // aggiungo solo una classe per animazione, senza cambiare struttura o nomi
             setTimeout(function(){
                 toast.classList.add("iph-visible");
             }, 150);
@@ -208,10 +191,8 @@ function ironphantom_login_toast_controller() {
     $just_logged_in = get_user_meta( $user_id, 'ironphantom_appena_loggato', true );
 
     if ( $just_logged_in ) {
-        // Reset flag per evitare riapparizione al refresh
         update_user_meta( $user_id, 'ironphantom_appena_loggato', 0 );
 
-        // Aggancio il renderer al footer
         add_action( 'wp_footer', 'ironphantom_render_login_toast', 100 );
     }
 }

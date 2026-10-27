@@ -45,6 +45,56 @@ class IronPhantomIdentityManager {
   }
 
   /**
+   * Show information modal before starting identity verification.
+   * PRO mode only.
+   *
+   * @param {HTMLElement} btn
+   * @returns {void}
+   */
+  showVerifyInfoModal(btn) {
+    const modal = document.getElementById("ip-verify-user-info-modal");
+
+    // Safety fallback: if modal HTML is missing,
+    // preserve the existing PRO verification flow.
+    if (!modal) {
+      this.requestIdentity(btn);
+      return;
+    }
+
+    const exitBtn = modal.querySelector(".ip-verify-modal-exit");
+    const closeBtn = modal.querySelector(".ip-verify-modal-close");
+    const continueBtn = modal.querySelector(".ip-verify-modal-continue");
+    const backdrop = modal.querySelector(".ip-verify-modal-backdrop");
+
+    const closeModal = () => {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+    };
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+
+    if (exitBtn) {
+      exitBtn.onclick = closeModal;
+    }
+
+    if (closeBtn) {
+      closeBtn.onclick = closeModal;
+    }
+
+    if (backdrop) {
+      backdrop.onclick = closeModal;
+    }
+
+    if (continueBtn) {
+      continueBtn.onclick = async () => {
+        closeModal();
+        await this.requestIdentity(btn);
+      };
+    }
+  }
+
+  /**
    * Apply the identity verification status to the button UI.
    *
    * Returns:
@@ -105,7 +155,6 @@ class IronPhantomIdentityManager {
    * @returns {number}
    */
   startPolling(id, button) {
-    console.log(`[IronPhantom] Polling started for order: ${id}`);
 
     const interval = setInterval(async () => {
       try {
@@ -125,7 +174,6 @@ class IronPhantomIdentityManager {
         const status = finalData.identity_status;
 
         if (status) {
-          console.log(`[IronPhantom] Polling status ${id}:`, status);
 
           const result = this.applyIdentityStatus(button, status, id);
 
@@ -178,7 +226,6 @@ class IronPhantomIdentityManager {
       // SUCCESS / CONFLICT
       if (res.ok || res.status === 409 || finalData.status === "ok") {
         const currentStatus = finalData.identity_status || "REQUESTED";
-        console.log("[IronPhantom] Success or Conflict. Status:", currentStatus);
 
         const result = this.applyIdentityStatus(btn, currentStatus, orderId);
 
@@ -226,10 +273,10 @@ class IronPhantomIdentityManager {
     // FREE -> solo modal / landing, nessuna richiesta identity
     if (mode !== "pro") {
       this.showProModal();
-    return;
+      return;
     }
-    // PRO -> richiesta reale
-    await this.requestIdentity(btn);
+    // PRO -> popup informativo prima della richiesta reale
+    this.showVerifyInfoModal(btn);
   }
 }
 

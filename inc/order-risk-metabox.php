@@ -118,11 +118,7 @@ function ironphantom_render_order_risk_metabox( $post ) {
     $motivi     = $order->get_meta( 'ironphantom_motivi' );
     $sent       = $order->get_meta( 'ironphantom_sent' );
 
-    /*
-     * Backend checkout insight.
-     * These values are calculated by MGFirewallAI and stored as WooCommerce order meta.
-     * The metabox only displays them.
-     */
+    // Checkout insight is read from order meta populated by the backend.
     $checkout_review_score     = $order->get_meta( 'ironphantom_checkout_review_score' );
     $card_testing_likelihood   = $order->get_meta( 'ironphantom_card_testing_likelihood' );
     $card_testing_pattern      = $order->get_meta( 'ironphantom_card_testing_pattern' );
@@ -167,10 +163,7 @@ function ironphantom_render_order_risk_metabox( $post ) {
 
     $score_class = ironphantom_get_score_class( $display_score );
 
-    /*
-     * Display badge based on the actual metabox score.
-     * This avoids showing ALERT when the backend insight is low-risk.
-     */
+    // Derive the badge from the displayed score to keep both indicators consistent.
     if ( 'green' === $score_class ) {
         $risk_label = __( 'CLEAN', 'ironphantom-antifraud' );
         $risk_class = 'clean';
@@ -210,7 +203,7 @@ function ironphantom_render_order_risk_metabox( $post ) {
 
             <strong>
                 <span class="ironphantom-review-score-dot"></span>
-                <?php echo esc_html( $display_score ); ?>%
+                <?php echo esc_html( $risk_label ); ?>
             </strong>
         </div>
 
@@ -347,10 +340,7 @@ if ( ! function_exists( 'ironphantom_get_review_score' ) ) {
             false !== strpos( $motivi_lower, 'ip and email compromised' )
         );
 
-        /*
-         * Signal-based score.
-         * This keeps the score useful without making VPN/email cases look like confirmed fraud.
-         */
+        // Weight individual signals conservatively to avoid treating them as confirmed fraud.
         if ( $has_network && $has_email && $has_ip_email_compromised ) {
             return 70;
         }
@@ -419,11 +409,11 @@ if ( ! function_exists( 'ironphantom_get_short_recommendation' ) ) {
             return __( 'Pending analysis', 'ironphantom-antifraud' );
         }
 
-        if ( $review_score >= 80 ) {
+        if ( $review_score >= 75 ) {
             return __( 'Manual review suggested', 'ironphantom-antifraud' );
         }
 
-        if ( $review_score >= 45 ) {
+        if ( $review_score >= 30 ) {
             return __( 'Review suggested', 'ironphantom-antifraud' );
         }
 
@@ -573,7 +563,7 @@ if ( ! function_exists( 'ironphantom_get_suggested_checks' ) ) {
             );
         }
 
-        if ( $review_score < 45 ) {
+        if ( $review_score < 30 ) {
             return array(
                 __( 'Process normally', 'ironphantom-antifraud' ),
             );
@@ -585,7 +575,7 @@ if ( ! function_exists( 'ironphantom_get_suggested_checks' ) ) {
             __( 'Billing / shipping match', 'ironphantom-antifraud' ),
         );
 
-        if ( $review_score >= 80 ) {
+        if ( $review_score >= 75 ) {
             $checks[] = __( 'Contact customer if needed', 'ironphantom-antifraud' );
         }
 
@@ -597,9 +587,9 @@ if ( ! function_exists( 'ironphantom_get_score_class' ) ) {
     /**
      * Get score color class.
      *
-     * Green: 0-44
-     * Yellow: 45-79
-     * Red: 80-100
+     * Green: 0-29
+     * Yellow: 30-74
+     * Red: 75-100
      *
      * @param int $review_score Review score.
      * @return string
@@ -607,11 +597,11 @@ if ( ! function_exists( 'ironphantom_get_score_class' ) ) {
     function ironphantom_get_score_class( $review_score ) {
         $review_score = absint( $review_score );
 
-        if ( $review_score >= 80 ) {
+        if ( $review_score >= 75 ) {
             return 'red';
         }
 
-        if ( $review_score >= 45 ) {
+        if ( $review_score >= 30 ) {
             return 'yellow';
         }
 

@@ -1,4 +1,3 @@
-// assets/admin_toast_ping.js
 (function ($) {
   'use strict';
 

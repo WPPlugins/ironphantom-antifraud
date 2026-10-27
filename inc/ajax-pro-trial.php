@@ -1,9 +1,9 @@
 <?php
 /**
- * IronPhantom SaaS — 14-Day Pro Trial AJAX Bridge
+ * IronPhantom SaaS — 5-Day Pro Trial AJAX Bridge
  *
  * This file handles the WordPress admin AJAX request triggered when
- * a merchant clicks "Try Pro Free for 14 Days" from the dashboard.
+ * a merchant clicks "Try Pro Free for 5 Days" from the dashboard.
  *
  * Flow:
  * - JS calls admin-ajax.php with action ironphantom_activate_pro_trial
@@ -23,7 +23,7 @@ add_action( 'wp_ajax_ironphantom_refresh_trial_status', 'ironphantom_refresh_tri
 if ( ! function_exists( 'ironphantom_activate_pro_trial' ) ) {
 
     /**
-     * Activate the 14-day Pro trial for the current merchant.
+     * Activate the 5-day Pro trial for the current merchant.
      *
      * @return void
      */
@@ -115,8 +115,11 @@ if ( ! function_exists( 'ironphantom_activate_pro_trial' ) ) {
                         : ( isset( $body['error'] )
                             ? sanitize_text_field( $body['error'] )
                             : 'Unable to activate Pro trial.' ),
-                    'error'  => isset( $body['error'] ) ? sanitize_text_field( $body['error'] ) : '',
-                    'status' => absint( $code ),
+                    'error'        => isset( $body['error'] ) ? sanitize_text_field( $body['error'] ) : '',
+                    'status'       => absint( $code ),
+                    'mode'         => isset( $body['mode'] ) ? sanitize_text_field( $body['mode'] ) : 'free',
+                    'trial_used'   => ! empty( $body['trial_used'] ),
+                    'trial_active' => ! empty( $body['trial_active'] ),
                 ),
                 400
             );

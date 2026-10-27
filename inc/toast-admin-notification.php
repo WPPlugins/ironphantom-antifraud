@@ -1,13 +1,6 @@
 <?php
 /**
- * IronPhantom – Admin Toast Notifications
- *
- * Shows intelligent toast notifications inside the WordPress admin area:
- *  - Polling every X seconds
- *  - No trigger on simple refresh or manual testing
- *  - Each installation uses its own API key
- *  - Checks high-risk anomalies
- *  - Button redirects to the IronPhantom dashboard
+ * IronPhantom admin risk notifications.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -83,10 +76,6 @@ class IronPhantom_Admin_Toast_Notification {
                 'riskThreshold' => self::RISK_THRESHOLD,
                 'dashboardUrl'  => admin_url( 'admin.php?page=ironphantom-dashboard' ),
 
-                /**
-                 *
-                 * No WordPress translation layer needed anymore.
-                 */
                 'texts' => [
                     'title_detected' => 'Suspicious activity detected',
                     'order_risk'     => 'shows risk indicators',
@@ -100,10 +89,7 @@ class IronPhantom_Admin_Toast_Notification {
                     'flag_card'      => 'Payment card risk signal detected',
                 ],
 
-                /**
-                 * Kept for backward compatibility.
-                 * If the current JS still reads config.i18n, it will not break.
-                 */
+                // Preserve the legacy i18n config expected by older JavaScript.
                 'i18n' => [
                     'title_detected' => 'Suspicious activity detected',
                     'order_risk'     => 'Order #%1$s shows %2$d risk indicator(s)',
@@ -266,9 +252,7 @@ class IronPhantom_Admin_Toast_Notification {
     }
 
     /**
-     * Extracts the WooCommerce order ID from different possible backend keys.
-     *
-     * This avoids toast messages showing a wrong or empty order number.
+     * Extract the WooCommerce order ID from supported backend keys.
      *
      * @param array $tx Transaction payload from MGFirewallAI.
      * @return string

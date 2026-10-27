@@ -1,6 +1,5 @@
 /* =========================================================
    IronPhantom Dashboard – Dark Style + Export/Delete Actions
-   CSS estratto 1:1 dal file PHP (NO MODIFICHE)
    ========================================================= */
 
 body.wp-admin.toplevel_page_ironphantom-dashboard #wpcontent,
@@ -264,7 +263,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
 
 /* ===============================
    SYSTEM STATS – BOTTOM CARDS
-   CLEAN SOC / ENTERPRISE
 =============================== */
 
 /* ===============================
@@ -463,8 +461,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
 }
 
 /* =================================================
-   HEADER CENTERING & BRAND POLISH (SAFE PATCH)
-   NO HTML CHANGES
 ================================================= */
 
 /* centra otticamente SOLO il blocco testo header */
@@ -532,7 +528,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
 
 /* =================================================
    IRONPHANTOM DIVIDER – HEADER → LIVE AREA
-   CSS ONLY / NO HTML CHANGES
 ================================================= */
 
 .ip-transactions-section {
@@ -543,7 +538,7 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
     content: "";
     display: block;
 
-    width: 70%;              /* ✅ più lunga */
+    width: 70%;              
     max-width: 560px;        /* limite enterprise */
     height: 2px;
     margin: 0 auto 26px;
@@ -560,8 +555,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
 
 
 /* =========================================================
-   CEREBRUS-X ALERT – ADVANCED SOC STYLE (WOW ZONE)
-   Dedicated visual layer – NO STRUCTURE CHANGES
 ========================================================= */
 
 /* evidenzia la card Cerebrus-X */
@@ -1035,7 +1028,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
 }
 /* =========================================================
    IRONPHANTOM DASHBOARD – MOBILE FIX PATCH
-   SAFE • NO STRUCTURE CHANGE • CSS ONLY
    ========================================================= */
 
 @media (max-width: 768px) {
@@ -1176,8 +1168,6 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
 }
 
 /* =================================================
-   CEREBRUS-X CARD – FINAL OVERRIDE (NO CONFLICT)
-   This block neutralizes inherited pseudo-labels
 ================================================= */
 
 #cerebrusx-card::after {
@@ -1251,7 +1241,7 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
 
     color: #ffffff;
     font-weight: 600;
-    text-transform: uppercase; /* Un tocco più "IronPhantom" */
+    text-transform: uppercase; 
     letter-spacing: 0.5px;
 }
 
@@ -1296,11 +1286,10 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
 }
 
 /* =========================================================
-   CEREBRUS-X — DYNAMIC GLOW ENGINE (FINAL SOC STYLE)
    ========================================================= */
 
 /* 1. STATO UNIVERSALE (BASE / FREE / PRO SAFE) */
-/* Questa configurazione assicura che la card sia sempre "accesa" */
+
 #cerebrusx-card, 
 .ip-stat-card.cx-status-safe,
 .ip-stat-card:not(.cx-status-critical) {
@@ -1310,7 +1299,7 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
     position: relative;
     overflow: hidden;
     
-    /* Glow Blu soffuso interno: indica "Sistema Operativo" */
+    
     box-shadow: 
         0 20px 50px rgba(0, 0, 0, 0.8),
         inset -20px -20px 50px rgba(0, 102, 255, 0.03);
@@ -1322,7 +1311,7 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
     background: #0b0b0b !important;
     animation: ip-critical-pulse 1.8s ease-in-out infinite !important;
     
-    /* Glow Rosso interno: indica "Rilevamento Minaccia" */
+    
     box-shadow: 
         0 20px 60px rgba(0, 0, 0, 0.9),
         inset 20px 20px 60px rgba(255, 51, 51, 0.06) !important;
@@ -1345,7 +1334,7 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
     text-shadow: 0 0 10px rgba(0, 204, 255, 0.3);
 }
 
-/* 4. EFFETTO SCANNER (Universale - Indica lettura DB reale) */
+
 #cerebrusx-card::before {
     content: "";
     position: absolute;
@@ -1691,4 +1680,70 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
     .ip-upgrade-pro-btn-sub {
         font-size: 0.68rem;
     }
+}
+
+/* Behavioral Sensor — active green knob */
+#ip-sensor-toggle:checked::before {
+    background: #79df6d !important;
+    box-shadow:
+        0 0 0 3px rgba(121, 223, 109, 0.10),
+        0 0 10px rgba(121, 223, 109, 0.65) !important;
+}
+/* END Behavioral Sensor — active green knob */
+
+.ip-transaction-risk-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.ip-transaction-risk-score {
+    color: #8f98a8;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.ip-risk-score-low {
+    color: #00c875;
+}
+
+.ip-risk-score-medium {
+    color: #d9a62e;
+}
+
+.ip-risk-score-high {
+    color: #e05260;
+}
+
+/* Transaction Amount + Risk Score */
+.ip-transaction-amount-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+/* Transaction Risk Score – spacing and risk colors */
+.ip-transaction-amount-wrap .ip-transaction-risk-score {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.ip-transaction-amount-wrap .ip-risk-score-low {
+    color: #00c875 !important;
+}
+
+.ip-transaction-amount-wrap .ip-risk-score-medium {
+    color: #d9a62e !important;
+}
+
+.ip-transaction-amount-wrap .ip-risk-score-high {
+    color: #e05260 !important;
 }

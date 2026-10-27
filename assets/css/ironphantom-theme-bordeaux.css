@@ -1,7 +1,5 @@
 /* =========================================
    IRONPHANTOM THEME – BORDEAUX COMMERCIAL
-   same ids / same naming / improved layout
-   elegant / modern / matte black / bordeaux
    ========================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -280,7 +278,7 @@ body {
     background: linear-gradient(180deg, rgba(24, 24, 28, 0.97), rgba(16, 16, 19, 0.97));
     border-radius: var(--ip-radius-lg);
     border: 1px solid rgba(255,255,255,0.07);
-    padding: 24px;
+    padding: 14px 20px;
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,0.03),
         var(--ip-shadow-md);
@@ -1226,8 +1224,8 @@ body {
 /* ================= FOOTER MINIMAL MODERN ================= */
 .ip-footer {
     position: relative;
-    margin-top: 36px;
-    padding: 18px 24px 22px;
+    margin-top: 8px;
+    padding: 10px 24px 12px;
     background: linear-gradient(180deg, rgba(15, 15, 18, 0.84), rgba(8, 8, 10, 0.96));
     border-top: 1px solid rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(12px);
@@ -3048,3 +3046,6600 @@ body {
         font-size: 0.88rem;
     }
 }
+
+/* =========================================================
+   BEHAVIORAL SENSOR - COMPACT DESKTOP LAYOUT
+   Mobile/tablet layout remains unchanged
+   ========================================================= */
+@media (min-width: 769px) {
+
+    .ip-sensor-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 17px 20px 11px 20px !important;
+    }
+
+    .ip-sensor-card .ip-stat-header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 16px;
+        margin: 0;
+        flex: 1;
+    }
+
+    .ip-sensor-card .ip-stat-title {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .ip-sensor-card .ip-stat-badge {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    /* Information already represented by the compact status */
+    .ip-sensor-card .ip-stat-list,
+    .ip-sensor-card .ip-sensor-description {
+        display: none;
+    }
+
+    .ip-sensor-card .ip-sensor-toggle-wrap {
+        width: auto;
+        margin: 0;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .ip-sensor-card .ip-toggle-label {
+        margin: 0;
+    }
+}
+
+/* Behavioral Sensor - final desktop positioning */
+@media (min-width: 769px) {
+
+    
+    .ip-sensor-card .ip-stat-header {
+        display: none;
+    }
+
+    
+    .ip-sensor-card > .ip-stat-badge {
+        flex: 0 0 auto;
+        margin: 0;
+        white-space: nowrap;
+    }
+}
+
+
+/* Behavioral Sensor - force badge beside button on desktop */
+@media (min-width: 769px) {
+
+    .ip-sensor-card {
+        flex-wrap: nowrap !important;
+    }
+
+    .ip-sensor-card .ip-sensor-toggle-wrap {
+        flex: 0 0 auto;
+        margin: 0 !important;
+    }
+
+    .ip-sensor-card > #ip-sensor-badge {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        width: auto;
+        margin: 0 !important;
+        white-space: nowrap;
+    }
+}
+
+
+/* Behavioral Sensor - definitive desktop inline alignment */
+@media (min-width: 769px) {
+
+    .ip-sensor-card {
+        justify-content: center !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .ip-sensor-card .ip-sensor-toggle-wrap {
+        margin: 0 !important;
+        flex: 0 0 auto !important;
+    }
+
+    .ip-sensor-card > #ip-sensor-badge {
+        display: inline-flex !important;
+        align-items: center;
+        width: auto !important;
+        max-width: none !important;
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+    }
+}
+
+
+/* =========================================================
+   TRANSACTIONS - EXPORT / DELETE BUTTONS
+   Elegant outlined desktop controls
+   ========================================================= */
+@media (min-width: 769px) {
+
+    /* Shared compact style */
+    .ip-transactions-section #ip-export,
+    .ip-transactions-section #ip-delete {
+        min-height: 38px;
+        padding: 8px 18px;
+        border-radius: 9px;
+        background: rgba(18, 19, 23, 0.72);
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.025),
+            0 5px 14px rgba(0,0,0,0.12);
+    }
+
+    /* Export - subtle neutral/bordeaux outline */
+    .ip-transactions-section #ip-export {
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        color: rgba(255,255,255,0.92);
+    }
+
+    .ip-transactions-section #ip-export:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.42);
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow:
+            0 0 0 1px rgba(180,47,67,0.06),
+            0 7px 18px rgba(0,0,0,0.16);
+    }
+
+    /* Delete - destructive action */
+    .ip-transactions-section #ip-delete {
+        border: 1px solid rgba(220, 62, 79, 0.62);
+        color: rgba(239, 113, 124, 0.96);
+    }
+
+    .ip-transactions-section #ip-delete:hover {
+        transform: translateY(-1px);
+        border-color: rgba(239, 82, 98, 0.90);
+        background: rgba(180, 38, 55, 0.18);
+        color: #ffffff;
+        box-shadow:
+            0 0 0 1px rgba(220,62,79,0.08),
+            0 7px 18px rgba(0,0,0,0.16);
+    }
+}
+
+
+/* =========================================================
+   LIVE TRANSACTIONS TOOLBAR - DESKTOP
+   ========================================================= */
+@media (min-width: 769px) {
+
+    .ip-transactions-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        width: 100%;
+        margin: -13px 0 7px;
+    }
+
+    .ip-toolbar-filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .ip-toolbar-search,
+    .ip-toolbar-select {
+        height: 38px;
+        min-height: 38px;
+        margin: 0;
+        border: 1px solid rgba(255,255,255,0.11);
+        border-radius: 9px;
+        background: #ffffff;
+        color: #202126;
+        font-size: 0.78rem;
+        font-weight: 600;
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.04),
+            0 5px 14px rgba(0,0,0,0.10);
+        transition:
+            border-color 0.20s ease,
+            background 0.20s ease,
+            box-shadow 0.20s ease;
+    }
+
+    .ip-toolbar-search {
+        width: 260px;
+        padding: 0 13px;
+    }
+
+    .ip-toolbar-select {
+        width: auto;
+        min-width: 130px;
+        padding: 0 30px 0 12px;
+    }
+
+    .ip-toolbar-search::placeholder {
+        color: rgba(32,33,38,0.58);
+    }
+
+    .ip-toolbar-search:hover,
+    .ip-toolbar-select:hover {
+        border-color: rgba(255,255,255,0.22);
+        background: #ffffff;
+    }
+
+    .ip-toolbar-search:focus,
+    .ip-toolbar-select:focus {
+        outline: none;
+        border-color: rgba(180,47,67,0.62);
+        box-shadow:
+            0 0 0 1px rgba(180,47,67,0.08),
+            0 0 16px rgba(180,47,67,0.08),
+            inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .ip-transactions-toolbar .ip-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 10px;
+        margin: 0;
+        flex: 0 0 auto;
+    }
+}
+
+
+/* Behavioral Sensor - compact outer section desktop */
+@media (min-width: 769px) {
+    .ip-sensor-section {
+        padding: 5px 40px !important;
+    }
+}
+
+
+/* =========================================
+   TOP STATUS CARDS - COMPACT DESKTOP
+   ========================================= */
+@media (min-width: 769px) {
+
+    #cerebrusx-card,
+    #suspicious-activity-card,
+    #ip-system-card {
+        min-height: 170px !important;
+        padding: 14px 18px !important;
+        gap: 6px !important;
+    }
+
+    #cerebrusx-card .ip-stat-title,
+    #suspicious-activity-card .ip-stat-title,
+    #ip-system-card .ip-stat-title {
+        margin-bottom: 4px !important;
+    }
+
+    #suspicious-activity-card p,
+    #suspicious-activity-card li,
+    #ip-system-card p,
+    #ip-system-card li {
+        padding-top: 3px !important;
+        padding-bottom: 3px !important;
+    }
+}
+
+/* =========================================
+   TOP 3 CARDS - REDUCED HEIGHT DESKTOP
+   Cerebrus-X / Bot Mitigation / System Status
+   ========================================= */
+@media (min-width: 769px) {
+
+    #cerebrusx-card,
+    #suspicious-activity-card,
+    #ip-system-card {
+        min-height: 125px !important;
+        padding: 5px 16px !important;
+        gap: 1px !important;
+    }
+
+    #cerebrusx-card .ip-stat-title,
+    #suspicious-activity-card .ip-stat-title,
+    #ip-system-card .ip-stat-title {
+        margin: 0 0 2px !important;
+    }
+
+    #suspicious-activity-card p,
+    #suspicious-activity-card li,
+    #ip-system-card p,
+    #ip-system-card li {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        margin: 0 !important;
+    }
+}
+
+/* =========================================
+   BOTTOM STATS - COMPACT DESKTOP
+   ========================================= */
+@media (min-width: 769px) {
+
+    .ip-bottom-stats {
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+        gap: 10px !important;
+    }
+
+    .ip-bottom-stats > .ip-stat-card {
+        min-height: 175px !important;
+        padding: 8px 16px !important;
+        gap: 3px !important;
+    }
+
+    .ip-bottom-stats .ip-stat-title {
+        margin-bottom: 2px !important;
+    }
+
+    .ip-bottom-stats .ip-stat-list li,
+    .ip-bottom-stats .ip-system-list li {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        margin: 0 !important;
+        line-height: 1.25 !important;
+    }
+}
+
+/* =========================================
+   TOP STATS - EXTRA COMPACT DESKTOP
+   ========================================= */
+@media (min-width: 769px) {
+
+    .ip-top-stats {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        gap: 10px !important;
+    }
+
+    .ip-top-stats > .ip-stat-card {
+        min-height: 115px !important;
+        padding: 4px 14px !important;
+        gap: 0 !important;
+    }
+
+    .ip-top-stats .ip-stat-title {
+        margin-bottom: 0 !important;
+    }
+
+    .ip-top-stats .ip-stat-list li {
+        padding-top: 1px !important;
+        padding-bottom: 1px !important;
+        margin: 0 !important;
+        line-height: 1.2 !important;
+    }
+}
+
+/* =========================================
+   BOTTOM STATS - UNIFORM WHITE TEXT
+   ========================================= */
+.ip-bottom-stats .ip-text-muted,
+.ip-bottom-stats .ip-stat-list li,
+.ip-bottom-stats .ip-system-list li {
+    color: #ffffff;
+}
+
+/* =========================================
+   TRANSACTION REASONS - COMPACT INLINE
+   ========================================= */
+.transaction-reasons {
+    white-space: nowrap;
+}
+
+.transaction-reasons .ip-reason-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 14px;
+}
+
+.transaction-reasons .ip-reason-icon {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.transaction-reasons .ip-reason-text {
+    white-space: nowrap;
+}
+
+/* =========================================
+   LIVE TRANSACTIONS - STABLE HEIGHT
+   ========================================= */
+.ip-transactions-section {
+    min-height: 311px;
+}
+
+/* =========================================
+   BEHAVIORAL SENSOR - MATCH STATUS CARD SHADOW
+   ========================================= */
+@media (min-width: 769px) {
+    .ip-sensor-card {
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.04),
+            inset 0 -1px 0 rgba(255,255,255,0.02),
+            0 14px 28px rgba(0,0,0,0.20) !important;
+    }
+}
+
+/* =========================================
+   DASHBOARD WRAPPER - WORDPRESS WIDTH BOUNDARY
+   ========================================= */
+.ironphantom-dashboard {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   HEADER - COMPACT VERTICAL SPACING
+   ========================================= */
+@media (min-width: 769px) {
+    .ip-header {
+        padding-top: 14px !important;
+        padding-bottom: 14px !important;
+    }
+}
+
+/* =========================================
+   BOTTOM STATS - COMPACT VERTICAL SPACING
+   ========================================= */
+@media (min-width: 769px) {
+    .ip-bottom-stats {
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+}
+
+/* =========================================
+   LIVE TRANSACTIONS - COMPACT HEIGHT
+   ========================================= */
+@media (min-width: 769px) {
+    .ip-transactions-section {
+        min-height: 280px !important;
+    }
+}
+
+/* =========================================================
+   LIVE MONITORING — PRIMARY TRANSACTION VALUES
+   ========================================================= */
+
+.ip-transactions-table td.transaction-date,
+.ip-transactions-table td.transaction-ip,
+.ip-transactions-table td.transaction-amount {
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   LIVE MONITORING — REASONS BRIGHT TEXT
+   Keep inline layout
+   ========================================================= */
+
+.ip-transactions-table .transaction-reasons {
+    color: #ffffff !important;
+}
+
+.ip-transactions-table .transaction-reasons .ip-reason-text {
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.ip-transactions-table .transaction-reasons .ip-reason-icon {
+    vertical-align: middle;
+}
+
+.ip-transactions-table .transaction-reasons .ip-reason-icon img {
+    vertical-align: middle;
+}
+
+
+/* =========================================
+   FOOTER - COMPACT VERTICAL SPACING
+   ========================================= */
+@media (min-width: 769px) {
+    .ip-footer {
+        margin-top: 0 !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+}
+
+/* =========================================================
+   LIVE TRANSACTIONS — MOBILE ENTERPRISE CARDS
+   ========================================================= */
+
+.ip-transactions-mobile-list {
+    display: none;
+}
+
+.ip-transactions-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.ip-pagination-summary {
+    color: rgba(255,255,255,0.66);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.ip-pagination-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ip-pagination-page,
+.ip-pagination-nav {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.035);
+    color: rgba(255,255,255,0.78);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        border-color 0.18s ease,
+        background 0.18s ease,
+        color 0.18s ease;
+}
+
+.ip-pagination-page:hover,
+.ip-pagination-nav:hover:not(:disabled) {
+    border-color: rgba(180,47,67,0.55);
+    background: rgba(180,47,67,0.10);
+    color: #ffffff;
+}
+
+.ip-pagination-page.is-active {
+    border-color: rgba(180,47,67,0.78);
+    background: linear-gradient(
+        180deg,
+        rgba(180,47,67,0.38),
+        rgba(128,28,45,0.28)
+    );
+    color: #ffffff;
+}
+
+.ip-pagination-nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+
+@media (max-width: 768px) {
+
+    /* Hide desktop table completely on mobile */
+    .ip-table-wrapper {
+        display: none !important;
+    }
+
+    /* Show dedicated mobile transaction cards */
+    .ip-transactions-mobile-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    /* Toolbar */
+    .ip-transactions-toolbar {
+        width: 100%;
+        margin: 8px 0 10px;
+    }
+
+    .ip-toolbar-filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .ip-toolbar-search {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ip-toolbar-select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ip-toolbar-search,
+    .ip-toolbar-select {
+        min-height: 42px;
+        margin: 0;
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 9px;
+        background: #ffffff;
+        color: #202126;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    /* Card */
+    .ip-mobile-transaction-card {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+        padding: 14px;
+        border: 1px solid rgba(255,255,255,0.075);
+        border-radius: 14px;
+        background:
+            linear-gradient(
+                180deg,
+                rgba(23,23,27,0.98),
+                rgba(13,13,16,0.98)
+            );
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.025),
+            0 8px 20px rgba(0,0,0,0.16);
+    }
+
+    .ip-mobile-transaction-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 3px;
+        background: rgba(180,47,67,0.68);
+    }
+
+    .ip-mobile-tx-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .ip-mobile-tx-identity {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .ip-mobile-transaction-id {
+        color: #ffffff;
+        font-size: 0.92rem;
+        font-weight: 900;
+        line-height: 1.25;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .ip-mobile-tx-date {
+        color: rgba(255,255,255,0.52);
+        font-size: 0.70rem;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .ip-mobile-tx-amount {
+        flex: 0 0 auto;
+        color: #ffffff;
+        font-size: 1.08rem;
+        font-weight: 900;
+        line-height: 1.2;
+        text-align: right;
+    }
+
+    .ip-mobile-tx-status-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .ip-mobile-risk-badge,
+    .ip-mobile-status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 0.66rem;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        line-height: 1;
+    }
+
+    .ip-mobile-risk-low {
+        border: 1px solid rgba(75,185,130,0.35);
+        background: rgba(75,185,130,0.10);
+        color: #8be4b7;
+    }
+
+    .ip-mobile-risk-medium {
+        border: 1px solid rgba(222,169,71,0.40);
+        background: rgba(222,169,71,0.10);
+        color: #f1ca79;
+    }
+
+    .ip-mobile-risk-high {
+        border: 1px solid rgba(220,73,93,0.48);
+        background: rgba(180,47,67,0.16);
+        color: #ff8a9b;
+    }
+
+    .ip-mobile-risk-unknown {
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.04);
+        color: rgba(255,255,255,0.68);
+    }
+
+    .ip-mobile-status {
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.035);
+        color: rgba(255,255,255,0.76);
+    }
+
+    .ip-mobile-tx-field {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        margin-top: 11px;
+        min-width: 0;
+    }
+
+    .ip-mobile-tx-label {
+        color: rgba(255,255,255,0.43);
+        font-size: 0.65rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .ip-mobile-tx-value {
+        min-width: 0;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 650;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .ip-mobile-tx-reasons {
+        margin-top: 12px;
+        padding-top: 11px;
+        border-top: 1px solid rgba(255,255,255,0.055);
+    }
+
+    .ip-mobile-reasons-content {
+        margin-top: 7px;
+        min-width: 0;
+        color: rgba(255,255,255,0.90);
+        font-size: 0.75rem;
+        line-height: 1.45;
+    }
+
+    .ip-mobile-reasons-content .ip-reason-line {
+        margin-top: 4px;
+    }
+
+    .ip-mobile-tx-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: stretch;
+        margin-top: 13px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,0.055);
+    }
+
+    .ip-mobile-tx-actions .ip-verify-btn,
+    .ip-mobile-tx-actions .ip-row-delete {
+        min-height: 40px;
+        margin: 0;
+        border-radius: 9px;
+        font-size: 0.72rem;
+        font-weight: 850;
+    }
+
+    .ip-mobile-tx-actions .ip-verify-btn {
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+    }
+
+    .ip-mobile-tx-actions .ip-row-delete {
+        min-width: 74px;
+        padding: 8px 12px;
+    }
+
+    /* Pagination */
+    .ip-transactions-pagination {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        margin-top: 12px;
+    }
+
+    .ip-pagination-summary {
+        text-align: center;
+        font-size: 0.70rem;
+    }
+
+    .ip-pagination-controls {
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .ip-pagination-page,
+    .ip-pagination-nav {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 7px;
+        font-size: 0.70rem;
+    }
+}
+
+/* =========================================================
+   LIVE TRANSACTIONS — STABLE DASHBOARD HEIGHT
+   ========================================================= */
+
+@media (min-width: 769px) {
+    .ip-table-wrapper {
+        min-height: 180px;
+    }
+}
+
+@media (max-width: 768px) {
+    .ip-transactions-mobile-list {
+        min-height: 300px;
+        align-content: start;
+    }
+}
+
+/* =========================================================
+   LIVE TRANSACTIONS — MOBILE EMPTY STATE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .ip-mobile-empty-state {
+        min-height: 420px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 28px 20px;
+        text-align: center;
+    }
+
+    .ip-mobile-empty-icon {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 6px;
+    }
+
+    .ip-mobile-empty-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+        .ip-mobile-empty-title {
+        color: #ffffff;
+        font-size: 0.92rem;
+        font-weight: 900;
+    }
+
+    .ip-mobile-empty-subtitle {
+        max-width: 280px;
+        color: rgba(255,255,255,0.52);
+        font-size: 0.72rem;
+        line-height: 1.45;
+    }
+}
+
+/* =========================================================
+   MOBILE EMPTY STATE — FULL IRONPHANTOM SHIELD
+   Matches desktop shield identity
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .ip-mobile-empty-state .ip-mobile-empty-icon {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 14px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 22px;
+
+        background:
+            radial-gradient(
+                circle at 50% 24%,
+                rgba(220, 38, 38, 0.20),
+                transparent 50%
+            ),
+            linear-gradient(
+                180deg,
+                rgba(255,255,255,0.04),
+                rgba(255,255,255,0.01)
+            );
+
+        border: 1px solid rgba(255,255,255,0.08);
+
+        box-shadow:
+            0 18px 42px rgba(0,0,0,0.32),
+            0 0 24px rgba(185,28,28,0.14),
+            inset 0 0 0 1px rgba(255,255,255,0.025);
+
+        animation: ipEmptyIconFloat 3.4s ease-in-out infinite;
+    }
+
+    .ip-mobile-empty-state .ip-empty-shield-svg {
+        width: 58px;
+        height: 58px;
+        display: block;
+    }
+
+    .ip-mobile-empty-state .ip-shield-main,
+    .ip-mobile-empty-state .ip-shield-soft,
+    .ip-mobile-empty-state .ip-shield-accent,
+    .ip-mobile-empty-state .ip-shield-signal {
+        fill: none !important;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ip-mobile-empty-state .ip-shield-main {
+        stroke: rgba(255,255,255,0.78) !important;
+        stroke-width: 2.6;
+    }
+
+    .ip-mobile-empty-state .ip-shield-soft {
+        stroke: rgba(255,255,255,0.18) !important;
+        stroke-width: 2.1;
+    }
+
+    .ip-mobile-empty-state .ip-shield-accent {
+        stroke: #ef4444 !important;
+        stroke-width: 3.2;
+        filter: drop-shadow(
+            0 0 7px rgba(239,68,68,0.80)
+        );
+    }
+
+    .ip-mobile-empty-state .ip-shield-signal {
+        stroke: #ef4444 !important;
+        stroke-width: 2.6;
+        filter: drop-shadow(
+            0 0 6px rgba(239,68,68,0.70)
+        );
+    }
+}
+
+/* =========================================================
+   BEHAVIORAL SENSOR — HIDE DUPLICATE TITLE ON MOBILE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .ip-sensor-card .ip-stat-header {
+        display: none !important;
+    }
+}
+
+/* =========================================================
+   DESKTOP HEADER — EXTRA TOP SPACE
+   ========================================================= */
+
+@media (min-width: 769px) {
+    .ip-header {
+        padding-top: 54px;
+    }
+}
+
+/* =========================================================
+   LIVE TRANSACTIONS — BOT ACTIVITY MINI CHART
+   ========================================================= */
+
+.ip-transactions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.ip-bot-activity-chart {
+    width: 190px;
+    min-width: 190px;
+    padding: 10px 14px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.ip-mini-chart-heading {
+    margin-bottom: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ip-mini-chart-value {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.ip-mini-chart-up {
+    color: #ef4444;
+    font-size: 14px;
+}
+
+.ip-mini-chart-bars {
+    height: 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.ip-mini-chart-bar {
+    flex: 1 1 0;
+    min-width: 3px;
+    max-width: 10px;
+    height: 12%;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(
+        180deg,
+        rgba(34, 197, 94, 0.95),
+        rgba(21, 128, 61, 0.72)
+    );
+    transition:
+        height 0.35s ease,
+        opacity 0.35s ease;
+}
+
+.ip-mini-chart-bar.is-empty {
+    height: 3px !important;
+    opacity: 0.35;
+}
+
+.ip-bot-activity-chart.is-updated {
+    animation: ipBotActivityPulse 0.55s ease;
+}
+
+@keyframes ipBotActivityPulse {
+    0% {
+        box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+    }
+
+    40% {
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.30);
+    }
+
+    100% {
+        box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .ip-transactions-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ip-bot-activity-chart {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ip-mini-chart-bars {
+        height: 28px;
+    }
+}
+
+
+/* =========================================================
+   LIVE TRANSACTIONS — TOOLBAR MINI CHART POSITION
+   ========================================================= */
+
+.ip-transactions-header {
+    display: block;
+}
+
+.ip-transactions-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.ip-transactions-toolbar .ip-toolbar-filters {
+    flex: 1 1 auto;
+}
+
+.ip-transactions-toolbar .ip-bot-activity-chart {
+    flex: 0 0 190px;
+    width: 190px;
+    min-width: 190px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .ip-transactions-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ip-transactions-toolbar .ip-bot-activity-chart {
+        width: 100%;
+        min-width: 0;
+        flex-basis: auto;
+    }
+}
+
+
+/* =========================================================
+   LIVE TRANSACTIONS — MINI CHARTS GROUP
+   ========================================================= */
+
+.ip-toolbar-mini-charts {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart {
+    width: 180px;
+    min-width: 180px;
+}
+
+.ip-transaction-risk-chart .ip-risk-chart-bar {
+    background: linear-gradient(
+        180deg,
+        rgba(245, 158, 11, 0.95),
+        rgba(180, 83, 9, 0.72)
+    );
+}
+
+@media (max-width: 768px) {
+    .ip-toolbar-mini-charts {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .ip-toolbar-mini-charts .ip-mini-chart {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}
+
+
+/* BOT ACTIVITY — no outer border */
+.ip-bot-activity-chart {
+    border: none !important;
+}
+
+
+/* BOT ACTIVITY — fully borderless */
+.ip-toolbar-mini-charts .ip-bot-activity-chart {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+.ip-toolbar-mini-charts .ip-bot-activity-chart::before,
+.ip-toolbar-mini-charts .ip-bot-activity-chart::after {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+
+/* BOT ACTIVITY — stronger SOC green */
+.ip-bot-activity-chart .ip-mini-chart-bar {
+    background: linear-gradient(
+        180deg,
+        rgba(34, 255, 120, 1),
+        rgba(22, 190, 90, 0.95)
+    ) !important;
+
+    box-shadow:
+        0 0 6px rgba(34, 255, 120, 0.55);
+}
+
+
+/* BOT ACTIVITY — subtle live monitoring motion */
+.ip-bot-activity-chart .ip-mini-chart-bar {
+    animation: ipBotMonitoring 2.8s ease-in-out infinite;
+    transform-origin: bottom;
+}
+
+.ip-bot-activity-chart .ip-mini-chart-bar:nth-child(2n) {
+    animation-delay: 0.35s;
+}
+
+.ip-bot-activity-chart .ip-mini-chart-bar:nth-child(3n) {
+    animation-delay: 0.7s;
+}
+
+@keyframes ipBotMonitoring {
+    0%, 100% {
+        transform: scaleY(0.94);
+        opacity: 0.82;
+    }
+
+    50% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+
+/* =========================================================
+   MINI CHARTS — ALIGNMENT FIX
+   ========================================================= */
+
+.ip-toolbar-mini-charts {
+    align-items: stretch !important;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart {
+    min-height: 72px;
+    padding: 10px 14px 11px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-heading {
+    min-height: 14px;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-value {
+    min-height: 18px;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-bars {
+    margin-top: auto;
+}
+
+
+/* =========================================================
+   MINI CHARTS — LIVE MONITORING MOTION
+   ========================================================= */
+
+.ip-toolbar-mini-charts .ip-mini-chart-bar {
+    transform-origin: center bottom;
+    animation: ipMiniChartLiveMotion 2.2s ease-in-out infinite;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-bar:nth-child(2n) {
+    animation-delay: -0.45s;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-bar:nth-child(3n) {
+    animation-delay: -0.9s;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-bar:nth-child(4n) {
+    animation-delay: -1.35s;
+}
+
+@keyframes ipMiniChartLiveMotion {
+    0%,
+    100% {
+        transform: scaleY(0.82);
+        opacity: 0.72;
+    }
+
+    50% {
+        transform: scaleY(1.08);
+        opacity: 1;
+    }
+}
+
+
+/* =========================================================
+   MINI CHARTS — HORIZONTAL LIVE SCROLL
+   ========================================================= */
+
+.ip-toolbar-mini-charts .ip-mini-chart-bars {
+    position: relative;
+    overflow: hidden;
+}
+
+.ip-toolbar-mini-charts .ip-mini-chart-bars::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    left: -34%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.12),
+        transparent
+    );
+
+    pointer-events: none;
+    animation: ipMiniChartHorizontalScan 3.2s linear infinite;
+}
+
+@keyframes ipMiniChartHorizontalScan {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(400%);
+    }
+}
+
+
+/* =========================================================
+   MOBILE EMPTY STATE — COMPACT HEIGHT
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .ip-mobile-empty-state {
+        min-height: 250px !important;
+        padding: 18px 16px !important;
+        gap: 6px !important;
+    }
+
+    .ip-mobile-empty-state .ip-mobile-empty-icon {
+        width: 64px !important;
+        height: 64px !important;
+        margin-bottom: 8px !important;
+        border-radius: 18px !important;
+    }
+
+    .ip-mobile-empty-state .ip-empty-shield-svg {
+        width: 48px !important;
+        height: 48px !important;
+    }
+
+    .ip-mobile-empty-title {
+        margin-top: 2px !important;
+    }
+
+    .ip-mobile-empty-subtitle {
+        margin-top: 0 !important;
+    }
+}
+
+
+/* =========================================================
+   TRANSACTIONS PAGINATION — COMPACT ELLIPSIS
+   ========================================================= */
+
+.ip-pagination-ellipsis {
+    min-width: 24px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+}
+
+@media (max-width: 768px) {
+    .ip-pagination-ellipsis {
+        min-width: 18px;
+        height: 28px;
+        font-size: 13px;
+    }
+}
+
+
+/* === IRONPHANTOM COMPACT STATUS BAR === */
+
+.ip-header .ip-status {
+    width: fit-content;
+    max-width: 100%;
+    margin: 18px auto 0;
+    padding: 7px 10px;
+
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+
+.ip-header .ip-status::before {
+    display: none;
+    content: none;
+}
+
+.ip-header .ip-status-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin: 0;
+    padding: 0;
+
+    font-size: 0.70rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.09em;
+    white-space: nowrap;
+}
+
+.ip-header .ip-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+
+    border-radius: 50%;
+    background: #7df0a8;
+    box-shadow: 0 0 8px rgba(125, 240, 168, 0.38);
+}
+
+.ip-header .ip-status-sub {
+    margin: 0;
+    padding: 0 9px 0 0;
+
+    border-right: 1px solid rgba(255,255,255,0.12);
+
+    font-size: 0.60rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.58);
+    white-space: nowrap;
+}
+
+.ip-header .ip-free-upgrade-wrap {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.ip-header .ip-upgrade-pro-btn {
+    min-width: 0;
+    width: auto;
+    padding: 5px 9px;
+
+    border-radius: 6px;
+
+    box-shadow: none;
+}
+
+.ip-header .ip-upgrade-pro-btn-label {
+    font-size: 0.60rem;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+}
+
+/* Mobile: consente il ritorno a capo senza rompere l'header */
+@media (max-width: 600px) {
+    .ip-header .ip-status {
+        flex-wrap: wrap;
+        white-space: normal;
+    }
+}
+
+/* === END COMPACT STATUS BAR === */
+
+
+/* ==========================================================
+   IRONPHANTOM ENTERPRISE STATUS BAR
+   ========================================================== */
+
+.ip-header .ip-status {
+    position: relative;
+
+    width: fit-content;
+    max-width: 100%;
+    margin: 18px auto 0;
+    padding: 6px;
+
+    display: inline-flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(24, 24, 28, 0.96) 0%,
+            rgba(14, 14, 17, 0.98) 100%
+        );
+
+    border: 1px solid rgba(180, 47, 67, 0.34);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.025),
+        0 10px 24px rgba(0,0,0,0.22);
+
+    white-space: nowrap;
+}
+
+
+/* IRONPHANTOM MAIN */
+
+.ip-header .ip-status-main {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    margin: 0;
+    padding: 0 16px;
+
+    color: #f5f5f7;
+
+    font-size: 0.69rem;
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: 0.10em;
+
+    white-space: nowrap;
+}
+
+
+/* GREEN STATUS DOT */
+
+.ip-header .ip-status-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+
+    border-radius: 50%;
+    background: #67d99a;
+
+    box-shadow:
+        0 0 0 3px rgba(103,217,154,0.07),
+        0 0 8px rgba(103,217,154,0.28);
+}
+
+
+/* ESSENTIAL PROTECTION */
+
+.ip-header .ip-status-sub {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0;
+    padding: 0 16px;
+
+    border-left: 1px solid rgba(255,255,255,0.07);
+    border-right: 1px solid rgba(255,255,255,0.07);
+
+    color: rgba(183, 210, 192, 0.68);
+
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.10em;
+
+    white-space: nowrap;
+}
+
+
+/* PRO AREA */
+
+.ip-header .ip-free-upgrade-wrap {
+    width: auto;
+    margin: 0;
+    padding: 0 0 0 6px;
+
+    display: flex;
+    align-items: center;
+}
+
+
+/* UPGRADE BUTTON */
+
+.ip-header .ip-upgrade-pro-btn {
+    min-width: 0;
+    width: auto;
+
+    min-height: 42px;
+
+    padding: 7px 14px;
+
+    border-radius: 7px;
+
+    border: 1px solid rgba(180, 47, 67, 0.48);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(123, 30, 45, 0.30),
+            rgba(76, 20, 31, 0.24)
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.025);
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+
+/* UPGRADE LABEL */
+
+.ip-header .ip-upgrade-pro-btn-label {
+    font-size: 0.60rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.085em;
+
+    color: rgba(255,255,255,0.94);
+
+    white-space: nowrap;
+}
+
+
+/* UPGRADE SECONDARY TEXT */
+
+.ip-header .ip-upgrade-pro-btn-sub {
+    margin-top: 3px;
+
+    font-size: 0.54rem;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: 0.045em;
+
+    color: rgba(220, 104, 120, 0.72);
+
+    white-space: nowrap;
+}
+
+
+/* HOVER - CONTROLLED ENTERPRISE STYLE */
+
+.ip-header .ip-upgrade-pro-btn:hover {
+    transform: translateY(-1px);
+
+    border-color: rgba(196, 59, 78, 0.66);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(142, 35, 52, 0.36),
+            rgba(86, 22, 34, 0.30)
+        );
+
+    box-shadow:
+        0 7px 16px rgba(0,0,0,0.16),
+        inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ip-header .ip-status {
+        width: 100%;
+        flex-wrap: wrap;
+        white-space: normal;
+    }
+
+    .ip-header .ip-status-main,
+    .ip-header .ip-status-sub {
+        min-height: 36px;
+        padding-left: 11px;
+        padding-right: 11px;
+    }
+
+    .ip-header .ip-free-upgrade-wrap {
+        padding-left: 4px;
+    }
+
+    .ip-header .ip-upgrade-pro-btn {
+        min-height: 36px;
+        padding: 6px 10px;
+    }
+}
+
+
+/* === END ENTERPRISE STATUS BAR === */
+
+/* =========================================================
+   IRONPHANTOM — ENTERPRISE SECURITY STATUS CONSOLE V2
+   ========================================================= */
+
+.ip-header .ip-status {
+    position: relative;
+    width: fit-content;
+    max-width: calc(100% - 30px);
+    margin: 20px auto 0;
+    padding: 7px;
+
+    display: inline-flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+
+    border: 1px solid rgba(255,255,255,0.075);
+    border-radius: 11px;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(180,47,67,0.055),
+            transparent 42%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(25,25,29,0.98) 0%,
+            rgba(14,14,17,0.99) 100%
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.035),
+        inset 0 -1px 0 rgba(0,0,0,0.50),
+        0 12px 28px rgba(0,0,0,0.22);
+}
+
+.ip-header .ip-status::before {
+    display: none;
+    content: none;
+}
+
+.ip-header .ip-status::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 13%;
+    right: 13%;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(180,47,67,0.16),
+        rgba(213,58,80,0.52),
+        rgba(180,47,67,0.16),
+        transparent
+    );
+
+    pointer-events: none;
+}
+
+
+/* ================= SEGMENTS ================= */
+
+.ip-header .ip-status-segment {
+    position: relative;
+    min-height: 52px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 22px;
+}
+
+.ip-header .ip-status-segment + .ip-status-segment::before,
+.ip-header .ip-free-upgrade-wrap::before {
+    content: "";
+    position: absolute;
+
+    left: 0;
+    top: 15%;
+    bottom: 15%;
+
+    width: 1px;
+
+    background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(255,255,255,0.12),
+        rgba(255,255,255,0.12),
+        transparent
+    );
+}
+
+
+/* ================= ESSENTIAL ================= */
+
+.ip-header .ip-status-essential {
+    gap: 11px;
+}
+
+.ip-header .ip-status-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+}
+
+.ip-header .ip-status-main {
+    margin: 0;
+    padding: 0;
+
+    color: rgba(255,255,255,0.97);
+
+    font-size: 0.72rem;
+    font-weight: 850;
+    line-height: 1;
+
+    letter-spacing: 0.085em;
+}
+
+.ip-header .ip-status-sub {
+    min-height: 0;
+
+    display: block;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    color: rgba(151,202,126,0.90);
+
+    font-size: 0.57rem;
+    font-weight: 750;
+    line-height: 1;
+
+    letter-spacing: 0.095em;
+}
+
+.ip-header .ip-status-dot {
+    display: block;
+
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+
+    border-radius: 50%;
+
+    background: #72dc67;
+
+    box-shadow:
+        0 0 0 3px rgba(114,220,103,0.06),
+        0 0 9px rgba(114,220,103,0.28);
+}
+
+
+/* ================= CORE PROTECTION ================= */
+
+.ip-header .ip-status-core {
+    gap: 12px;
+}
+
+.ip-header .ip-status-heading {
+    color: rgba(255,255,255,0.96);
+
+    font-size: 0.70rem;
+    font-weight: 850;
+    line-height: 1;
+
+    letter-spacing: 0.07em;
+}
+
+.ip-header .ip-core-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #78d765;
+
+    font-size: 0.58rem;
+    font-weight: 800;
+    line-height: 1;
+
+    letter-spacing: 0.095em;
+}
+
+.ip-header .ip-core-active-dot {
+    display: inline-block;
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #73da67;
+
+    box-shadow: 0 0 7px rgba(115,218,103,0.34);
+}
+
+
+/* ================= SHIELDS ================= */
+
+.ip-header .ip-enterprise-shield {
+    width: 31px;
+    height: 36px;
+    flex: 0 0 31px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ip-header .ip-enterprise-shield svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.ip-header .ip-enterprise-shield svg > path:first-child {
+    fill: rgba(180,47,67,0.035);
+    stroke: #d43a50;
+    stroke-width: 1.35;
+    vector-effect: non-scaling-stroke;
+}
+
+.ip-header .ip-shield-check {
+    fill: none;
+    stroke: #e04459;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.ip-header .ip-shield-star {
+    fill: none;
+    stroke: #e04459;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+
+/* ================= PRO AREA ================= */
+
+.ip-header .ip-free-upgrade-wrap {
+    position: relative;
+
+    width: auto;
+    margin: 0;
+    padding: 0 0 0 7px;
+
+    display: flex;
+    align-items: center;
+}
+
+.ip-header .ip-upgrade-pro-btn {
+    position: relative;
+
+    min-width: 0;
+    width: auto;
+    min-height: 52px;
+
+    padding: 7px 17px 7px 13px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    gap: 11px;
+
+    border: 1px solid rgba(196,55,75,0.66);
+    border-radius: 8px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(114,27,42,0.13),
+            rgba(69,18,28,0.10)
+        );
+
+    color: #fff;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.025),
+        0 0 14px rgba(138,31,49,0.055);
+
+    text-align: left;
+}
+
+.ip-header .ip-upgrade-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.ip-header .ip-upgrade-pro-btn-label {
+    display: block;
+
+    color: rgba(255,255,255,0.97);
+
+    font-size: 0.70rem;
+    font-weight: 850;
+    line-height: 1;
+
+    letter-spacing: 0.07em;
+
+    white-space: nowrap;
+}
+
+.ip-header .ip-upgrade-pro-btn-sub {
+    display: block;
+
+    margin: 0;
+
+    color: rgba(218,67,87,0.88);
+
+    font-size: 0.54rem;
+    font-weight: 700;
+    line-height: 1;
+
+    letter-spacing: 0.065em;
+
+    white-space: nowrap;
+}
+
+.ip-header .ip-upgrade-pro-btn:hover {
+    transform: translateY(-1px);
+
+    border-color: rgba(218,64,84,0.82);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(137,32,49,0.18),
+            rgba(79,20,31,0.15)
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.035),
+        0 7px 17px rgba(0,0,0,0.16),
+        0 0 15px rgba(180,47,67,0.08);
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 780px) {
+
+    .ip-header .ip-status {
+        width: calc(100% - 20px);
+        flex-wrap: wrap;
+        padding: 6px;
+        white-space: normal;
+    }
+
+    .ip-header .ip-status-segment {
+        min-height: 46px;
+        padding: 0 13px;
+    }
+
+    .ip-header .ip-free-upgrade-wrap {
+        padding-left: 6px;
+    }
+
+    .ip-header .ip-upgrade-pro-btn {
+        min-height: 46px;
+        padding: 7px 11px;
+    }
+
+    .ip-header .ip-enterprise-shield {
+        width: 27px;
+        height: 31px;
+        flex-basis: 27px;
+    }
+}
+
+/* === END ENTERPRISE SECURITY STATUS CONSOLE V2 === */
+
+/* Fix doppio pallino verde su Essential Protection */
+.ip-header .ip-status-essential::before,
+.ip-header .ip-status-main-free::before,
+.ip-header .ip-status-copy::before {
+    display: none !important;
+    content: none !important;
+}
+
+
+/* Riduce spazio verticale tra IRONPHANTOM e ESSENTIAL PROTECTION */
+.ip-header .ip-status-copy {
+    gap: 2px;
+}
+
+
+/* Compatta IRONPHANTOM + ESSENTIAL PROTECTION */
+.ip-header .ip-status-essential .ip-status-copy {
+    gap: 0 !important;
+}
+
+.ip-header .ip-status-essential .ip-status-main,
+.ip-header .ip-status-essential .ip-status-sub {
+    line-height: 1 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ip-header .ip-status-essential .ip-status-sub {
+    margin-top: 1px !important;
+}
+
+
+/* =========================================================
+   IRONPHANTOM PRO KEY MODAL
+   ========================================================= */
+
+#ip-pro-key-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(5, 5, 8, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+#ip-pro-key-modal.is-active {
+    display: flex;
+}
+
+#ip-pro-key-modal .ip-pro-key-modal-content {
+    width: min(460px, 100%);
+    padding: 28px;
+
+    border-radius: 18px;
+    border: 1px solid rgba(180, 47, 67, 0.38);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(27, 27, 31, 0.99),
+            rgba(15, 15, 18, 0.99)
+        );
+
+    box-shadow:
+        0 28px 70px rgba(0,0,0,0.48),
+        0 0 24px rgba(138,31,49,0.08);
+}
+
+#ip-pro-key-modal .ip-pro-key-modal-content h3 {
+    margin: 0 0 10px;
+
+    color: #ffffff;
+
+    font-size: 1.15rem;
+    font-weight: 850;
+    letter-spacing: 0.02em;
+}
+
+#ip-pro-key-modal .ip-pro-key-modal-intro {
+    margin: 0 0 22px;
+
+    color: rgba(255,255,255,0.68);
+
+    font-size: 0.84rem;
+    line-height: 1.55;
+}
+
+#ip-pro-key-modal .ip-pro-key-field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 14px;
+}
+
+#ip-pro-key-modal .ip-pro-key-field-wrap label {
+    color: rgba(255,255,255,0.88);
+
+    font-size: 0.70rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+#ip-pro-key-modal #ip-pro-license-key {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 10px 13px;
+
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 9px;
+
+    background: rgba(0,0,0,0.30);
+
+    color: #ffffff;
+
+    font-family: monospace;
+    font-size: 0.82rem;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0,0,0,0.28);
+}
+
+#ip-pro-key-modal #ip-pro-license-key:focus {
+    outline: none;
+
+    border-color: rgba(196,55,75,0.78);
+
+    box-shadow:
+        0 0 0 3px rgba(180,47,67,0.10),
+        inset 0 1px 3px rgba(0,0,0,0.28);
+}
+
+#ip-pro-key-modal .ip-pro-key-message {
+    min-height: 18px;
+    margin: 4px 0 14px;
+
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+#ip-pro-key-modal .ip-pro-key-message.is-error {
+    color: #ff7688;
+}
+
+#ip-pro-key-modal .ip-pro-key-message.is-success {
+    color: #72dc8d;
+}
+
+#ip-pro-key-modal .ip-pro-key-message.is-info {
+    color: rgba(255,255,255,0.68);
+}
+
+#ip-pro-key-modal .ip-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 8px;
+}
+
+#ip-pro-key-modal #ip-activate-pro-key {
+    min-height: 38px;
+
+    padding: 8px 16px;
+
+    border: 1px solid rgba(196,55,75,0.72);
+    border-radius: 8px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #9a293c,
+            #681a29
+        );
+
+    color: #ffffff;
+
+    font-weight: 800;
+}
+
+#ip-pro-key-modal #ip-pro-key-modal-close {
+    min-height: 38px;
+
+    padding: 8px 16px;
+
+    border-radius: 8px;
+}
+
+#ip-pro-key-modal #ip-pro-key-modal-x {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+
+    color: rgba(255,255,255,0.52);
+
+    font-size: 24px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+#ip-pro-key-modal #ip-pro-key-modal-x:hover {
+    color: #ffffff;
+}
+
+/* === END PRO KEY MODAL === */
+
+/* ==========================================================
+   IRONPHANTOM PRO — HEADER STATUS STACK FIX
+   ========================================================== */
+
+.ip-header .ip-status-pro .ip-status-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+}
+
+.ip-header .ip-status-pro .ip-status-main {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.ip-header .ip-status-pro .ip-status-sub {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-right: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+
+/* ==========================================================
+   IRONPHANTOM PRO — ENTERPRISE STATUS
+   ========================================================== */
+
+.ip-header .ip-status-pro {
+    position: relative;
+    gap: 0;
+}
+
+.ip-header .ip-status-pro .ip-status-copy {
+    gap: 4px;
+}
+
+.ip-header .ip-status-pro .ip-status-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 0.73rem;
+    font-weight: 850;
+    letter-spacing: 0.085em;
+}
+
+.ip-header .ip-status-pro .ip-pro-name {
+    color: rgba(255,255,255,0.98);
+}
+
+.ip-header .ip-status-pro .ip-pro-badge {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    color: rgba(255,255,255,0.98);
+
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
+.ip-header .ip-status-pro .ip-status-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    color: rgba(133,220,111,0.94);
+
+    font-size: 0.56rem;
+    font-weight: 800;
+    line-height: 1;
+
+    letter-spacing: 0.085em;
+    text-transform: uppercase;
+}
+
+.ip-header .ip-status-pro .ip-status-sub::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+
+    border-radius: 50%;
+
+    background: #73da67;
+
+    box-shadow:
+        0 0 0 3px rgba(115,218,103,0.055),
+        0 0 8px rgba(115,218,103,0.30);
+}
+
+
+/* ==========================================================
+   IRONPHANTOM PRO — SAME STYLE AS FREE STATUS
+   ========================================================== */
+
+.ip-header .ip-status-pro .ip-status-copy {
+    gap: 0 !important;
+}
+
+.ip-header .ip-status-pro .ip-status-main,
+.ip-header .ip-status-pro .ip-status-sub {
+    line-height: 1 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ip-header .ip-status-pro .ip-status-sub {
+    margin-top: 1px !important;
+}
+
+
+
+/* ==========================================================
+   IRONPHANTOM PRO — SOC HUD STATUS PANEL
+   ========================================================== */
+
+.ip-header .ip-status-pro {
+    position: relative !important;
+    min-height: 72px !important;
+    padding: 10px 26px 10px 82px !important;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+
+    background:
+        radial-gradient(
+            circle at 18% 50%,
+            rgba(153, 0, 30, 0.12),
+            transparent 34%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(17, 18, 23, 0.98),
+            rgba(7, 8, 11, 0.98)
+        );
+
+    border: 1px solid rgba(184, 25, 55, 0.55);
+    border-radius: 5px;
+
+    box-shadow:
+        inset 0 0 22px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.025),
+        0 0 12px rgba(153, 0, 30, 0.08);
+}
+
+
+/* SOC shield */
+.ip-header .ip-status-pro::before {
+    content: "◆";
+    position: absolute;
+
+    left: 25px;
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+
+    width: 34px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(220, 35, 65, 0.82);
+    border-radius: 5px 5px 11px 11px;
+
+    color: rgba(235, 45, 75, 0.95);
+
+    font-size: 11px;
+    line-height: 1;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(150, 10, 35, 0.17),
+            rgba(20, 5, 10, 0.08)
+        );
+
+    box-shadow:
+        inset 0 0 10px rgba(190, 20, 50, 0.12),
+        0 0 10px rgba(190, 20, 50, 0.13);
+}
+
+
+/* HUD red technical line */
+.ip-header .ip-status-pro::after {
+    content: "";
+    position: absolute;
+
+    left: 72px;
+    right: 14px;
+    bottom: 7px;
+
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        rgba(205, 30, 58, 0.85) 0%,
+        rgba(205, 30, 58, 0.35) 40%,
+        rgba(205, 30, 58, 0.08) 78%,
+        transparent 100%
+    );
+
+    box-shadow: 0 0 5px rgba(190, 20, 50, 0.15);
+}
+
+
+/* Text stack */
+.ip-header .ip-status-pro .ip-status-copy {
+    position: relative;
+    z-index: 2;
+
+    gap: 5px !important;
+}
+
+
+/* IRONPHANTOM PRO */
+.ip-header .ip-status-pro .ip-status-main {
+    font-size: 0.82rem !important;
+    font-weight: 850 !important;
+    letter-spacing: 0.105em !important;
+    line-height: 1.1 !important;
+}
+
+
+/* FULL PROTECTION ACTIVE */
+.ip-header .ip-status-pro .ip-status-sub {
+    margin-top: 0 !important;
+
+    font-size: 0.57rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.095em !important;
+    line-height: 1.1 !important;
+
+    color: rgba(132, 224, 111, 0.96) !important;
+}
+
+
+/* Active SOC indicator */
+.ip-header .ip-status-pro .ip-status-sub::before {
+    width: 6px !important;
+    height: 6px !important;
+    flex: 0 0 6px !important;
+
+    background: #79df6d !important;
+
+    box-shadow:
+        0 0 0 3px rgba(121, 223, 109, 0.055),
+        0 0 9px rgba(121, 223, 109, 0.40) !important;
+}
+
+
+/* ==========================================================
+   MOBILE
+   ========================================================== */
+
+@media (max-width: 782px) {
+
+    .ip-header .ip-status-pro {
+        width: 100%;
+        min-height: 64px !important;
+
+        padding:
+            9px
+            14px
+            9px
+            64px !important;
+    }
+
+    .ip-header .ip-status-pro::before {
+        left: 19px;
+
+        width: 28px;
+        height: 34px;
+
+        font-size: 9px;
+    }
+
+    .ip-header .ip-status-pro::after {
+        left: 57px;
+        right: 10px;
+        bottom: 6px;
+    }
+
+    .ip-header .ip-status-pro .ip-status-main {
+        font-size: 0.72rem !important;
+        letter-spacing: 0.085em !important;
+    }
+
+    .ip-header .ip-status-pro .ip-status-sub {
+        font-size: 0.52rem !important;
+        letter-spacing: 0.07em !important;
+        white-space: nowrap;
+    }
+}
+
+
+/* === END IRONPHANTOM PRO SOC HUD STATUS PANEL === */
+
+
+/* ==========================================================
+   IRONPHANTOM PRO — SOC SHIELD ICON
+   ========================================================== */
+
+.ip-header .ip-status-pro::before {
+    content: "" !important;
+
+    position: absolute !important;
+    left: 24px !important;
+    top: 50% !important;
+
+    width: 42px !important;
+    height: 48px !important;
+
+    transform: translateY(-50%) !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    background-color: transparent !important;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M32 4L56 13V31C56 48 46 60 32 67C18 60 8 48 8 31V13L32 4Z' fill='none' stroke='%23e12d4f' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 12L48 18V31C48 42 42 51 32 57C22 51 16 42 16 31V18L32 12Z' fill='none' stroke='%239b1833' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e12d4f'/%3E%3Cpath d='M32 18V28M32 36V48M18 32H28M36 32H46M22 22L29 29M35 35L42 42M42 22L35 29M29 35L22 42' stroke='%23e12d4f' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='1.8' fill='%23e12d4f'/%3E%3Ccircle cx='32' cy='48' r='1.8' fill='%23e12d4f'/%3E%3Ccircle cx='18' cy='32' r='1.8' fill='%23e12d4f'/%3E%3Ccircle cx='46' cy='32' r='1.8' fill='%23e12d4f'/%3E%3C/svg%3E") !important;
+
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+
+    box-shadow: none !important;
+
+    filter:
+        drop-shadow(0 0 4px rgba(225,45,79,0.30))
+        drop-shadow(0 0 9px rgba(150,15,45,0.15));
+}
+
+
+/* Mobile shield */
+@media (max-width: 782px) {
+
+    .ip-header .ip-status-pro::before {
+        left: 17px !important;
+
+        width: 34px !important;
+        height: 40px !important;
+
+        transform: translateY(-50%) !important;
+    }
+
+}
+
+
+/* === END IRONPHANTOM PRO SOC SHIELD ICON === */
+
+/* IRONPHANTOM PRO — MOVE COMPLETE SOC BOX RIGHT */
+
+@media (min-width: 783px) {
+    .ip-header .ip-status {
+        position: relative !important;
+        left: 160px;
+    }
+}
+
+/* END MOVE COMPLETE SOC BOX RIGHT */
+
+/* BEHAVIORAL SENSOR — GREEN ACTIVE DOT */
+
+#ip-sensor-toggle:checked::before {
+    background: #79df6d !important;
+    box-shadow:
+        0 0 0 3px rgba(121, 223, 109, 0.08),
+        0 0 10px rgba(121, 223, 109, 0.55) !important;
+}
+
+/* END BEHAVIORAL SENSOR — GREEN ACTIVE DOT */
+
+/* BEHAVIORAL SENSOR — ACTIVE STATUS DOT */
+
+#ip-sensor-badge.ip-sensor-active::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: #79df6d;
+    box-shadow:
+        0 0 0 3px rgba(121, 223, 109, 0.07),
+        0 0 8px rgba(121, 223, 109, 0.55);
+}
+
+/* END BEHAVIORAL SENSOR — ACTIVE STATUS DOT */
+
+/* BEHAVIORAL SENSOR — ENABLED / DISABLED STATUS DOT */
+
+/* Default = DISABLED */
+#ip-sensor-badge::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+
+    background: #ff3b4f;
+
+    box-shadow:
+        0 0 0 3px rgba(255, 59, 79, 0.08),
+        0 0 9px rgba(255, 59, 79, 0.65);
+}
+
+/* ACTIVE = ENABLED */
+#ip-sensor-badge.ip-sensor-active::before {
+    background: #79df6d;
+
+    box-shadow:
+        0 0 0 3px rgba(121, 223, 109, 0.07),
+        0 0 8px rgba(121, 223, 109, 0.55);
+}
+
+/* END BEHAVIORAL SENSOR — ENABLED / DISABLED STATUS DOT */
+
+/* BEHAVIORAL SENSOR — MOBILE COMPACT STATUS */
+@media (max-width: 768px) {
+
+    .ip-sensor-card {
+        height: auto !important;
+        min-height: 0 !important;
+        justify-content: flex-start !important;
+    }
+
+    .ip-sensor-card .ip-sensor-toggle-wrap {
+        margin-bottom: 10px !important;
+    }
+
+    .ip-sensor-card > #ip-sensor-badge {
+        margin-top: 0 !important;
+        margin-bottom: 12px !important;
+    }
+}
+/* END BEHAVIORAL SENSOR — MOBILE COMPACT STATUS */
+
+
+/* =========================================================
+   FREE MODE — MOBILE: SHOW ONLY UPGRADE TO PRO
+   Desktop remains unchanged
+   ========================================================= */
+@media (max-width: 768px) {
+
+    /* Hide Essential/Core information on mobile Free mode */
+    .ip-header .ip-status-essential,
+    .ip-header .ip-status-core {
+        display: none !important;
+    }
+
+    /* Keep only Upgrade to Pro */
+    .ip-header .ip-free-upgrade-wrap {
+        display: flex !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .ip-header .ip-free-upgrade-wrap .ip-upgrade-pro-btn {
+        margin: 0 !important;
+    }
+}
+
+/* END FREE MODE — MOBILE UPGRADE ONLY */
+
+
+/* BEHAVIORAL SENSOR — HIDE DESCRIPTION ON MOBILE */
+@media (max-width: 768px) {
+    .ip-sensor-card .ip-sensor-description {
+        display: none !important;
+    }
+}
+/* END BEHAVIORAL SENSOR — HIDE DESCRIPTION ON MOBILE */
+
+
+/* =========================================================
+   SECURITY INTELLIGENCE REPORT - DOWNLOAD ACTION
+   ========================================================= */
+@media (min-width: 769px) {
+
+    .ip-download-security-report {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 14px;
+        margin: 0;
+        flex: 0 0 auto;
+
+        border: 1px solid rgba(180, 47, 67, 0.42);
+        border-radius: 9px;
+        background: rgba(180, 47, 67, 0.08);
+
+        color: #8f2638;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1;
+        text-decoration: none;
+
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
+
+        transition:
+            background 0.20s ease,
+            border-color 0.20s ease,
+            box-shadow 0.20s ease,
+            transform 0.20s ease;
+    }
+
+    .ip-download-security-report .dashicons {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+        line-height: 16px;
+    }
+
+    .ip-download-security-report:hover,
+    .ip-download-security-report:focus {
+        color: #7c1f30;
+        background: rgba(180, 47, 67, 0.14);
+        border-color: rgba(180, 47, 67, 0.68);
+        text-decoration: none;
+
+        box-shadow:
+            0 6px 16px rgba(0, 0, 0, 0.10),
+            0 0 0 1px rgba(180, 47, 67, 0.05);
+
+        transform: translateY(-1px);
+        outline: none;
+    }
+}
+
+
+/* Security Report button - desktop positioning */
+@media (min-width: 769px) {
+
+    .ip-download-security-report {
+        min-width: 190px;
+        padding-left: 22px;
+        padding-right: 22px;
+        margin-left: 18px;
+        white-space: nowrap;
+    }
+
+}
+
+/* IronPhantom Monthly Report - primary security action */
+@media (min-width: 769px) {
+
+    .ip-download-security-report {
+        min-width: 235px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 22px;
+        margin-left: 18px;
+
+        background: #a82c40;
+        border: 1px solid #b93a4f;
+        border-radius: 9px;
+
+        color: #ffffff;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.045em;
+        white-space: nowrap;
+        text-decoration: none;
+
+        box-shadow:
+            0 5px 14px rgba(0, 0, 0, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    .ip-download-security-report:hover,
+    .ip-download-security-report:focus {
+        background: #922438;
+        border-color: #c44a5d;
+        color: #ffffff;
+        text-decoration: none;
+
+        box-shadow:
+            0 7px 18px rgba(0, 0, 0, 0.18),
+            0 0 0 1px rgba(168, 44, 64, 0.10);
+
+        transform: translateY(-1px);
+        outline: none;
+    }
+
+    .ip-download-security-report .dashicons {
+        color: #ffffff;
+    }
+}
+
+/* IronPhantom Monthly Report - refined rounded corners */
+@media (min-width: 769px) {
+    .ip-download-security-report {
+        border-radius: 14px;
+    }
+}
+
+/* Monthly Report - modern SOC action */
+@media (min-width: 769px) {
+    .ip-download-security-report {
+        min-width: 235px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 22px;
+        margin-left: 18px;
+
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+
+        color: #ffffff;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.045em;
+        white-space: nowrap;
+        text-decoration: none;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.06),
+            0 4px 14px rgba(0, 0, 0, 0.16);
+
+        transition:
+            background 0.18s ease,
+            border-color 0.18s ease,
+            box-shadow 0.18s ease,
+            transform 0.18s ease;
+    }
+
+    .ip-download-security-report .dashicons {
+        color: #ffffff;
+    }
+
+    .ip-download-security-report:hover,
+    .ip-download-security-report:focus {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(185, 58, 79, 0.65);
+        color: #ffffff;
+        text-decoration: none;
+        transform: translateY(-1px);
+
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 6px 18px rgba(0, 0, 0, 0.20),
+            0 0 0 1px rgba(185, 58, 79, 0.10);
+    }
+
+    .ip-download-security-report .dashicons {
+        color: #ffffff;
+    }
+}
+
+/* Monthly Report - generation state */
+.ip-download-security-report.ip-report-generating {
+    pointer-events: none;
+    cursor: wait;
+    opacity: 0.82;
+}
+
+.ip-report-spinner {
+    display: inline-block;
+    margin-right: 7px;
+    animation: ip-report-spin 0.9s linear infinite;
+}
+
+@keyframes ip-report-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Monthly Report - visual separation from transaction filters */
+@media (min-width: 769px) {
+    .ip-download-security-report {
+        position: relative;
+        margin-left: 30px;
+    }
+
+    .ip-download-security-report::before {
+        content: "";
+        position: absolute;
+        left: -16px;
+        top: 7px;
+        bottom: 7px;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.14);
+        pointer-events: none;
+    }
+}
+
+/* Monthly Report - stronger filter separator */
+@media (min-width: 769px) {
+    .ip-download-security-report::before {
+        left: -16px;
+        top: 4px;
+        bottom: 4px;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.38);
+    }
+}
+
+/* Monthly Report - white separator */
+@media (min-width: 769px) {
+    .ip-download-security-report::before {
+        background: #ffffff;
+        opacity: 0.75;
+    }
+}
+
+/* PDF Report - filter/action divider */
+@media (min-width: 769px) {
+    .ip-download-security-report {
+        margin-left: 34px;
+    }
+
+    .ip-download-security-report::before {
+        content: "";
+        position: absolute;
+        left: -18px;
+        top: 5px;
+        bottom: 5px;
+        width: 1px;
+        background: #ffffff;
+        opacity: 1;
+        pointer-events: none;
+    }
+}
+
+/* PDF Report - mobile */
+@media (max-width: 768px) {
+    .ip-download-security-report {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: none;
+        min-height: 46px;
+        margin: 4px 0 0;
+        padding: 0 18px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+
+        border-radius: 12px;
+        white-space: nowrap;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.045em;
+    }
+
+    .ip-download-security-report .dashicons {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    .ip-download-security-report::before {
+        display: none;
+    }
+}
+
+/* =========================================================
+   FREE → PRO CTA - PREMIUM CONVERSION DESIGN
+========================================================= */
+
+.ip-free-upgrade-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ip-upgrade-pro-btn {
+    position: relative;
+    min-width: 245px;
+    min-height: 58px;
+    padding: 9px 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+
+    overflow: hidden;
+    cursor: pointer;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(153, 18, 43, 0.98) 0%,
+            rgba(116, 12, 33, 0.98) 100%
+        );
+
+    border: 1px solid rgba(255, 87, 117, 0.62);
+    border-radius: 14px;
+
+    color: #ffffff;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 8px 24px rgba(110, 0, 28, 0.32),
+        0 0 0 1px rgba(255, 52, 91, 0.05);
+
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        filter 0.18s ease;
+}
+
+.ip-upgrade-pro-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            110deg,
+            transparent 20%,
+            rgba(255, 255, 255, 0.09) 48%,
+            transparent 72%
+        );
+
+    transform: translateX(-120%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+
+.ip-upgrade-pro-btn:hover,
+.ip-upgrade-pro-btn:focus {
+    transform: translateY(-2px);
+    border-color: rgba(255, 110, 137, 0.92);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 11px 30px rgba(120, 0, 31, 0.42),
+        0 0 18px rgba(194, 28, 65, 0.18);
+
+    filter: brightness(1.07);
+}
+
+.ip-upgrade-pro-btn:hover::before {
+    transform: translateX(120%);
+}
+
+.ip-enterprise-shield-pro {
+    flex: 0 0 auto;
+    width: 31px;
+    height: 35px;
+
+    filter:
+        drop-shadow(0 0 6px rgba(255, 255, 255, 0.20));
+}
+
+.ip-enterprise-shield-pro svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ip-enterprise-shield-pro svg path {
+    fill: rgba(255, 255, 255, 0.12);
+    stroke: rgba(255, 255, 255, 0.92);
+    stroke-width: 1.25;
+}
+
+.ip-enterprise-shield-pro svg .ip-shield-star {
+    fill: #ffffff;
+    stroke: none;
+}
+
+.ip-upgrade-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    line-height: 1.15;
+}
+
+.ip-upgrade-pro-btn-label {
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.075em;
+}
+
+.ip-upgrade-pro-btn-sub {
+    margin-top: 5px;
+
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.61rem;
+    font-weight: 650;
+    letter-spacing: 0.065em;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .ip-free-upgrade-wrap {
+        width: 100%;
+    }
+
+    .ip-upgrade-pro-btn {
+        width: 100%;
+        min-width: 0;
+        min-height: 60px;
+    }
+}
+
+/* UPGRADE CTA - STRONG BUTTON AFFORDANCE */
+
+.ip-upgrade-pro-btn {
+    min-width: 270px;
+
+    border: 1px solid rgba(255, 125, 145, 0.9);
+    border-bottom: 3px solid rgba(65, 0, 16, 0.95);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.20),
+        0 5px 0 rgba(52, 0, 14, 0.72),
+        0 10px 22px rgba(0,0,0,0.30);
+
+    cursor: pointer;
+}
+
+.ip-upgrade-pro-btn::after {
+    content: "→";
+    position: relative;
+
+    margin-left: 8px;
+
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+
+    transition: transform 0.18s ease;
+}
+
+.ip-upgrade-pro-btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 6px 0 rgba(52, 0, 14, 0.78),
+        0 13px 28px rgba(0,0,0,0.36);
+}
+
+.ip-upgrade-pro-btn:hover::after {
+    transform: translateX(4px);
+}
+
+.ip-upgrade-pro-btn:active {
+    transform: translateY(3px);
+
+    border-bottom-width: 1px;
+
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.20),
+        0 2px 0 rgba(52, 0, 14, 0.75),
+        0 5px 12px rgba(0,0,0,0.25);
+}
+
+.ip-upgrade-pro-btn:focus-visible {
+    outline: 2px solid rgba(255,255,255,0.95);
+    outline-offset: 3px;
+}
+
+/* UPGRADE TO PRO - FINAL BUTTON LOOK */
+
+.ip-upgrade-pro-btn {
+    background: linear-gradient(135deg, #d51f42 0%, #a90f2e 100%) !important;
+
+    color: #ffffff !important;
+
+    border: 1px solid rgba(255, 120, 140, 0.9) !important;
+    border-bottom: 3px solid #72051d !important;
+
+    border-radius: 16px !important;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 4px 0 #650519,
+        0 9px 20px rgba(0,0,0,0.30) !important;
+
+    cursor: pointer;
+}
+
+.ip-upgrade-pro-btn-label {
+    color: #ffffff !important;
+}
+
+.ip-upgrade-pro-btn-sub {
+    color: rgba(255,255,255,0.82) !important;
+}
+
+.ip-upgrade-pro-btn .ip-enterprise-shield-pro svg path {
+    fill: rgba(255,255,255,0.10) !important;
+    stroke: #ffffff !important;
+}
+
+.ip-upgrade-pro-btn .ip-enterprise-shield-pro svg .ip-shield-star {
+    fill: #ffffff !important;
+    stroke: none !important;
+}
+
+.ip-upgrade-pro-btn::after {
+    color: #ffffff !important;
+}
+
+.ip-upgrade-pro-btn:hover {
+    background: linear-gradient(135deg, #e3284c 0%, #bd1236 100%) !important;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.25),
+        0 5px 0 #650519,
+        0 12px 25px rgba(0,0,0,0.36) !important;
+}
+
+.ip-upgrade-pro-btn:active {
+    transform: translateY(3px);
+
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.20),
+        0 1px 0 #650519,
+        0 4px 10px rgba(0,0,0,0.25) !important;
+}
+
+/* =========================================================
+   IRONPHANTOM PRO - LICENSE ACTIVATION MODAL
+========================================================= */
+
+#ip-pro-key-modal .ip-pro-key-modal-content {
+    position: relative;
+    width: min(540px, calc(100vw - 32px));
+    padding: 38px 42px 30px;
+    overflow: hidden;
+
+    border: 1px solid rgba(205, 45, 75, 0.42);
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            circle at 50% -10%,
+            rgba(166, 22, 51, 0.20),
+            transparent 42%
+        ),
+        linear-gradient(
+            160deg,
+            rgba(25, 20, 23, 0.99) 0%,
+            rgba(12, 12, 15, 0.995) 58%,
+            rgba(8, 8, 11, 0.995) 100%
+        );
+
+    box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.62),
+        0 0 45px rgba(151, 20, 48, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* Top subtle accent */
+#ip-pro-key-modal .ip-pro-key-modal-content::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    width: 76%;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 75, 108, 0.70),
+        transparent
+    );
+}
+
+/* Close X */
+#ip-pro-key-modal #ip-pro-key-modal-x {
+    position: absolute;
+    z-index: 5;
+    top: 17px;
+    right: 20px;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+
+    color: rgba(255,255,255,0.58);
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+#ip-pro-key-modal #ip-pro-key-modal-x:hover {
+    color: #ffffff;
+    border-color: rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.05);
+}
+
+/* Hero */
+#ip-pro-key-modal .ip-pro-key-hero {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+#ip-pro-key-modal .ip-pro-key-shield {
+    width: 62px;
+    height: 70px;
+    margin: 0 auto 15px;
+
+    filter:
+        drop-shadow(0 0 10px rgba(218, 36, 72, 0.34))
+        drop-shadow(0 5px 12px rgba(0,0,0,0.38));
+}
+
+#ip-pro-key-modal .ip-pro-key-shield svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#ip-pro-key-modal .ip-pro-key-shield svg path:first-child {
+    fill: rgba(155, 21, 49, 0.24);
+    stroke: #d52a4e;
+    stroke-width: 1.35;
+}
+
+#ip-pro-key-modal .ip-pro-key-shield .ip-pro-key-star {
+    fill: #ffffff;
+    stroke: none;
+}
+
+#ip-pro-key-modal .ip-pro-key-eyebrow {
+    margin-bottom: 7px;
+
+    color: #dc3859;
+    font-size: 0.64rem;
+    font-weight: 850;
+    letter-spacing: 0.18em;
+}
+
+#ip-pro-key-modal .ip-pro-key-modal-content h3 {
+    margin: 0 0 10px;
+
+    color: #ffffff;
+    font-size: 1.42rem;
+    font-weight: 850;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+#ip-pro-key-modal .ip-pro-key-modal-intro {
+    max-width: 420px;
+    margin: 0 auto;
+
+    color: rgba(255,255,255,0.62);
+    font-size: 0.80rem;
+    line-height: 1.6;
+}
+
+/* License field */
+#ip-pro-key-modal .ip-pro-key-field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 8px;
+}
+
+#ip-pro-key-modal .ip-pro-key-field-wrap label {
+    color: rgba(255,255,255,0.82);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+}
+
+#ip-pro-key-modal .ip-pro-key-input-wrap {
+    position: relative;
+}
+
+#ip-pro-key-modal .ip-pro-key-icon {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 16px;
+
+    transform: translateY(-50%);
+
+    color: #d83355;
+    font-size: 10px;
+    pointer-events: none;
+}
+
+#ip-pro-key-modal #ip-pro-license-key {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 52px;
+
+    padding: 12px 16px 12px 39px;
+
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(7,7,10,0.88),
+            rgba(14,14,18,0.88)
+        );
+
+    color: #ffffff;
+
+    font-family: monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.025em;
+
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.32),
+        0 1px 0 rgba(255,255,255,0.025);
+
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+#ip-pro-key-modal #ip-pro-license-key::placeholder {
+    color: rgba(255,255,255,0.28);
+}
+
+#ip-pro-key-modal #ip-pro-license-key:focus {
+    outline: none;
+
+    border-color: rgba(220, 48, 83, 0.78);
+
+    box-shadow:
+        0 0 0 3px rgba(190, 31, 63, 0.12),
+        0 0 18px rgba(167, 23, 52, 0.10),
+        inset 0 2px 5px rgba(0,0,0,0.30);
+}
+
+/* Backend response */
+#ip-pro-key-modal .ip-pro-key-message {
+    min-height: 20px;
+    margin: 5px 0 9px;
+
+    font-size: 0.75rem;
+    line-height: 1.45;
+}
+
+/* Main activation CTA */
+#ip-pro-key-modal .ip-pro-key-primary-action {
+    width: 100%;
+}
+
+#ip-pro-key-modal #ip-activate-pro-key {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-height: 52px;
+    padding: 11px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border: 1px solid rgba(255, 108, 132, 0.82);
+    border-bottom: 3px solid #690419;
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #d51f42 0%,
+            #a90f2e 100%
+        );
+
+    color: #ffffff;
+
+    font-size: 0.76rem;
+    font-weight: 850;
+    letter-spacing: 0.075em;
+
+    cursor: pointer;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.20),
+        0 4px 0 rgba(83, 2, 20, 0.82),
+        0 9px 22px rgba(0,0,0,0.28);
+
+    transition:
+        transform 0.18s ease,
+        filter 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+#ip-pro-key-modal #ip-activate-pro-key:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        0 5px 0 rgba(83, 2, 20, 0.82),
+        0 13px 28px rgba(0,0,0,0.34);
+}
+
+#ip-pro-key-modal #ip-activate-pro-key:active {
+    transform: translateY(2px);
+
+    box-shadow:
+        inset 0 2px 4px rgba(0,0,0,0.18),
+        0 1px 0 rgba(83, 2, 20, 0.82),
+        0 5px 12px rgba(0,0,0,0.25);
+}
+
+#ip-pro-key-modal .ip-pro-key-arrow {
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Divider */
+#ip-pro-key-modal .ip-pro-key-divider {
+    margin: 27px 0 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: rgba(255,255,255,0.30);
+}
+
+#ip-pro-key-modal .ip-pro-key-divider span {
+    height: 1px;
+    flex: 1;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.10)
+    );
+}
+
+#ip-pro-key-modal .ip-pro-key-divider span:last-child {
+    transform: scaleX(-1);
+}
+
+#ip-pro-key-modal .ip-pro-key-divider strong {
+    white-space: nowrap;
+
+    color: rgba(255,255,255,0.35);
+    font-size: 0.54rem;
+    font-weight: 750;
+    letter-spacing: 0.11em;
+}
+
+/* Footer */
+#ip-pro-key-modal .ip-pro-key-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+#ip-pro-key-modal .ip-pro-key-footer > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+#ip-pro-key-modal .ip-pro-key-footer strong {
+    color: rgba(255,255,255,0.84);
+    font-size: 0.72rem;
+    font-weight: 750;
+}
+
+#ip-pro-key-modal .ip-pro-key-footer span {
+    color: rgba(255,255,255,0.42);
+    font-size: 0.65rem;
+}
+
+#ip-pro-key-modal #ip-pro-key-modal-close {
+    min-height: 36px;
+    padding: 5px 14px;
+
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 9px;
+
+    background: rgba(255,255,255,0.035);
+
+    color: rgba(255,255,255,0.66);
+
+    font-size: 0.63rem;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+
+    cursor: pointer;
+}
+
+#ip-pro-key-modal #ip-pro-key-modal-close:hover {
+    color: #ffffff;
+    border-color: rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.065);
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    #ip-pro-key-modal .ip-pro-key-modal-content {
+        width: calc(100vw - 24px);
+        padding: 32px 22px 24px;
+        border-radius: 18px;
+    }
+
+    #ip-pro-key-modal .ip-pro-key-shield {
+        width: 52px;
+        height: 60px;
+    }
+
+    #ip-pro-key-modal .ip-pro-key-modal-content h3 {
+        font-size: 1.22rem;
+    }
+
+    #ip-pro-key-modal .ip-pro-key-footer {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    #ip-pro-key-modal #ip-pro-key-modal-close {
+        width: 100%;
+    }
+
+    #ip-pro-key-modal .ip-pro-key-divider strong {
+        font-size: 0.48rem;
+    }
+}
+
+/* IronPhantom footer signature */
+.ip-footer-phantom {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.025em;
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.10);
+}
+
+
+/* =========================================================
+   IRONPHANTOM — SOC MINI CHARTS
+   ========================================================= */
+
+.ip-toolbar-mini-charts .ip-mini-chart-bars {
+    background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 100% 8px, 18px 100%;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+}
+
+/* BOT ACTIVITY — telemetry bars */
+.ip-bot-activity-chart .ip-mini-chart-bar {
+    border-radius: 1px 1px 0 0;
+    box-shadow:
+        0 0 5px rgba(34,255,120,.55),
+        0 0 10px rgba(34,255,120,.16);
+}
+
+/* TRANSACTION RISK — summary */
+.ip-risk-summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 18px;
+    margin-bottom: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.ip-risk-summary-high {
+    color: #ff5a67;
+}
+
+.ip-risk-summary-medium {
+    color: #f6b84a;
+}
+
+.ip-risk-summary-separator {
+    color: rgba(255,255,255,.28);
+}
+
+/* Three SOC risk meters */
+.ip-risk-bars {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px !important;
+    height: 31px !important;
+    overflow: visible !important;
+}
+
+.ip-risk-bars::after {
+    display: none !important;
+}
+
+.ip-risk-meter {
+    min-width: 0;
+    height: 31px;
+    display: grid;
+    grid-template-columns: 11px 1fr;
+    grid-template-rows: 20px 10px;
+    column-gap: 3px;
+    align-items: end;
+}
+
+.ip-risk-count {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,.70);
+}
+
+.ip-risk-track {
+    grid-column: 2;
+    grid-row: 1;
+    height: 20px;
+    display: flex;
+    align-items: flex-end;
+    border-left: 1px solid rgba(255,255,255,.06);
+}
+
+.ip-risk-label {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    text-align: center;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: rgba(255,255,255,.38);
+}
+
+.ip-risk-track .ip-risk-chart-bar {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    border-radius: 1px 1px 0 0;
+}
+
+.ip-risk-track .ip-risk-chart-bar.is-low {
+    background: linear-gradient(
+        180deg,
+        rgba(61,220,132,.95),
+        rgba(25,130,77,.65)
+    ) !important;
+    box-shadow: 0 0 6px rgba(61,220,132,.25);
+}
+
+.ip-risk-track .ip-risk-chart-bar.is-medium {
+    background: linear-gradient(
+        180deg,
+        rgba(246,184,74,.98),
+        rgba(180,105,20,.68)
+    ) !important;
+    box-shadow: 0 0 7px rgba(246,184,74,.28);
+}
+
+.ip-risk-track .ip-risk-chart-bar.is-high {
+    background: linear-gradient(
+        180deg,
+        rgba(255,75,88,1),
+        rgba(160,28,45,.72)
+    ) !important;
+    box-shadow: 0 0 8px rgba(255,75,88,.35);
+}
+
+/* END IRONPHANTOM — SOC MINI CHARTS */
+
+/* =========================================================
+   BOT ACTIVITY — SOC LIVE TELEMETRY
+   ========================================================= */
+
+
+.ip-toolbar-mini-charts .ip-bot-activity-chart .ip-mini-chart-bar {
+    animation: none !important;
+    transform: none !important;
+
+    background: linear-gradient(
+        180deg,
+        rgba(45, 255, 130, 1) 0%,
+        rgba(26, 205, 101, .95) 55%,
+        rgba(12, 116, 61, .82) 100%
+    ) !important;
+
+    box-shadow:
+        0 0 4px rgba(45, 255, 130, .65),
+        0 0 9px rgba(45, 255, 130, .20);
+
+    transition:
+        height .45s cubic-bezier(.2,.8,.2,1),
+        opacity .3s ease,
+        box-shadow .3s ease;
+}
+
+/* Area telemetria */
+.ip-bot-activity-chart .ip-mini-chart-bars {
+    position: relative;
+    overflow: hidden;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,.045) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        100% 8px,
+        18px 100%;
+
+    border-bottom:
+        1px solid rgba(45,255,130,.18);
+}
+
+/* Scanner SOC */
+.ip-bot-activity-chart .ip-mini-chart-bars::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    left: -28%;
+    width: 28%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(45,255,130,.05),
+        rgba(45,255,130,.16),
+        rgba(45,255,130,.05),
+        transparent
+    );
+
+    pointer-events: none;
+    animation: ipBotSocScanner 3.4s linear infinite;
+}
+
+@keyframes ipBotSocScanner {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(470%);
+    }
+}
+
+/* Nuovo evento reale */
+.ip-bot-activity-chart.is-updated .ip-mini-chart-bar:last-child {
+    animation: ipBotRealEventPulse .65s ease-out !important;
+}
+
+@keyframes ipBotRealEventPulse {
+    0% {
+        filter: brightness(1);
+        box-shadow:
+            0 0 4px rgba(45,255,130,.55);
+    }
+
+    35% {
+        filter: brightness(1.8);
+        box-shadow:
+            0 0 7px rgba(45,255,130,1),
+            0 0 16px rgba(45,255,130,.70);
+    }
+
+    100% {
+        filter: brightness(1);
+        box-shadow:
+            0 0 4px rgba(45,255,130,.65),
+            0 0 9px rgba(45,255,130,.20);
+    }
+}
+
+/* END BOT ACTIVITY — SOC LIVE TELEMETRY */
+
+/* =========================================================
+   BOT ACTIVITY — SOC SPARKLINE TELEMETRY
+   ========================================================= */
+
+.ip-bot-soc-chart {
+    position: relative;
+    width: 100%;
+    height: 28px;
+    margin-top: auto;
+    overflow: hidden;
+
+    border-bottom: 1px solid rgba(45, 255, 130, .16);
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,.045) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        100% 7px,
+        18px 100%;
+}
+
+.ip-bot-sparkline {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.ip-bot-sparkline-area {
+    fill: url(#ipBotAreaGradient);
+}
+
+.ip-bot-sparkline-line {
+    fill: none;
+    stroke: #2dff82;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    filter: url(#ipBotLineGlow);
+}
+
+.ip-bot-sparkline-point {
+    fill: #9affbd;
+    stroke: #2dff82;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* LIVE indicator */
+
+.ip-bot-live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+
+    font-family: Consolas, Monaco, monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .08em;
+
+    color: rgba(111, 255, 162, .72);
+}
+
+.ip-bot-live-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+
+    background: #2dff82;
+    box-shadow: 0 0 6px rgba(45,255,130,.70);
+}
+
+/* Scanner */
+
+.ip-bot-soc-scan {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    left: -25%;
+    width: 25%;
+
+    pointer-events: none;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(45,255,130,.04),
+        rgba(45,255,130,.15),
+        rgba(45,255,130,.04),
+        transparent
+    );
+
+    animation: ipBotSparklineScan 3.5s linear infinite;
+}
+
+@keyframes ipBotSparklineScan {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(500%);
+    }
+}
+
+
+
+.ip-bot-sparkline-point.is-live-event {
+    animation: ipBotSparklinePulse .75s ease-out;
+}
+
+.ip-bot-live-indicator.is-live-event .ip-bot-live-dot {
+    animation: ipBotLiveDotPulse .75s ease-out;
+}
+
+@keyframes ipBotSparklinePulse {
+    0% {
+        r: 1.8px;
+        opacity: 1;
+    }
+
+    45% {
+        r: 4px;
+        opacity: .65;
+    }
+
+    100% {
+        r: 1.8px;
+        opacity: 1;
+    }
+}
+
+@keyframes ipBotLiveDotPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.8);
+        box-shadow:
+            0 0 6px rgba(45,255,130,1),
+            0 0 12px rgba(45,255,130,.65);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* END BOT ACTIVITY — SOC SPARKLINE TELEMETRY */
+
+/* =========================================================
+   SOC MINI CHARTS — WIDE DESKTOP
+   Height remains unchanged
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    .ip-toolbar-mini-charts .ip-mini-chart {
+        width: 280px !important;
+        min-width: 280px !important;
+    }
+
+}
+
+/* END SOC MINI CHARTS — WIDE DESKTOP */
+
+/* MOBILE — PRO STATUS + PDF REPORT */
+@media (max-width: 768px) {
+
+    /* PRO: remove outer container frame */
+    .ip-header .ip-status {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .ip-header .ip-status::before,
+    .ip-header .ip-status::after {
+        display: none !important;
+    }
+
+    
+    .ip-header .ip-status-pro {
+        width: 100% !important;
+        box-sizing: border-box !important;
+
+        border: 1px solid rgba(184, 25, 55, 0.55) !important;
+        border-radius: 5px !important;
+
+        background:
+            radial-gradient(
+                circle at 18% 50%,
+                rgba(153, 0, 30, 0.12),
+                transparent 34%
+            ),
+            linear-gradient(
+                135deg,
+                rgba(17, 18, 23, 0.98),
+                rgba(7, 8, 11, 0.98)
+            ) !important;
+
+        box-shadow:
+            inset 0 0 22px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.025),
+            0 0 12px rgba(153, 0, 30, 0.08) !important;
+    }
+
+    /* PDF report: same SOC treatment used on desktop */
+    .ip-download-security-report {
+        grid-column: 1 / -1;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 46px !important;
+        margin: 4px 0 0 !important;
+        padding: 0 18px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 9px !important;
+
+        background: rgba(255, 255, 255, 0.07) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 14px !important;
+
+        color: #ffffff !important;
+        font-size: 0.76rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.045em !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        text-decoration: none !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.06),
+            0 4px 14px rgba(0, 0, 0, 0.16) !important;
+    }
+
+    .ip-download-security-report .dashicons {
+        color: #ffffff !important;
+    }
+
+    .ip-download-security-report::before {
+        display: none !important;
+    }
+}
+
+/* END MOBILE — PRO STATUS + PDF REPORT */
+
+/* MOBILE — PRO PANEL CLEAN FRAME */
+@media (max-width: 768px) {
+
+    .ip-header .ip-status-pro {
+        border: 1px solid rgba(184, 25, 55, 0.62) !important;
+        border-radius: 6px !important;
+
+        box-shadow:
+            inset 0 0 22px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.025) !important;
+
+        overflow: hidden !important;
+    }
+}
+
+/* END MOBILE — PRO PANEL CLEAN FRAME */
+
+/* MOBILE — CENTER PRO CONTENT HORIZONTALLY */
+@media (max-width: 768px) {
+
+    .ip-header .ip-status-pro .ip-status-copy {
+        transform: translate(24px, 2px) !important;
+    }
+
+    .ip-header .ip-status-pro::before {
+        left: 41px !important;
+    }
+
+    .ip-header .ip-status-pro::after {
+        left: 81px !important;
+    }
+}
+
+/* END MOBILE — CENTER PRO CONTENT HORIZONTALLY */
+
+@media (max-width: 768px) {
+
+    .ip-header .ip-status-pro .ip-status-copy {
+        transform: translate(32px, 2px) !important;
+    }
+
+    .ip-header .ip-status-pro::before {
+        left: 49px !important;
+    }
+
+    .ip-header .ip-status-pro::after {
+        left: 89px !important;
+    }
+}
+
+/* MOBILE — TRANSACTION ACTIONS */
+@media (max-width: 768px) {
+
+    .ip-mobile-tx-actions {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 9px !important;
+    }
+
+    .ip-mobile-tx-actions .ip-verify-btn,
+    .ip-mobile-tx-actions .ip-row-delete {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 46px !important;
+        margin: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        border-radius: 12px !important;
+
+        font-size: 0.76rem !important;
+        font-weight: 850 !important;
+        letter-spacing: 0.02em !important;
+    }
+
+    /* Primary security action */
+    .ip-mobile-tx-actions .ip-verify-btn {
+        border: 1px solid rgba(72, 150, 255, 0.72) !important;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2454d7 0%,
+                #149ee7 100%
+            ) !important;
+
+        color: #ffffff !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.15),
+            0 5px 15px rgba(20,126,220,0.20) !important;
+    }
+
+    /* Secondary action */
+    .ip-mobile-tx-actions .ip-row-delete {
+        padding: 0 16px !important;
+
+        border: 1px solid rgba(255,255,255,0.18) !important;
+
+        background:
+            linear-gradient(
+                180deg,
+                rgba(42,42,48,0.96),
+                rgba(27,27,32,0.98)
+            ) !important;
+
+        color: rgba(255,255,255,0.88) !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.04),
+            0 4px 12px rgba(0,0,0,0.16) !important;
+    }
+}
+
+/* END MOBILE — TRANSACTION ACTIONS */
+
+/* STORE LOCAL TIME — SOC TELEMETRY */
+.ip-local-time {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+
+    color: rgba(255,255,255,.58);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.ip-local-time-dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+
+    background: #32d583;
+    box-shadow: 0 0 7px rgba(50,213,131,.55);
+}
+
+.ip-local-time-label {
+    color: rgba(255,255,255,.48);
+}
+
+.ip-local-time-clock {
+    color: rgba(255,255,255,.94);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    font-variant-numeric: tabular-nums;
+}
+
+.ip-local-time-zone {
+    color: rgba(255,255,255,.45);
+    font-size: .58rem;
+}
+
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+    .ip-local-time {
+        justify-content: center;
+        margin-top: 9px;
+        gap: 6px;
+        font-size: .58rem;
+    }
+
+    .ip-local-time-clock {
+        font-size: .64rem;
+    }
+
+    .ip-local-time-zone {
+        font-size: .54rem;
+    }
+}
+
+/* END STORE LOCAL TIME */
+
+/* STORE LOCAL TIME — HIGH VISIBILITY */
+.ip-local-time {
+    margin-top: 10px !important;
+    gap: 8px !important;
+    font-size: .72rem !important;
+    font-weight: 750 !important;
+    color: rgba(255,255,255,.82) !important;
+}
+
+.ip-local-time-dot {
+    width: 7px !important;
+    height: 7px !important;
+    flex-basis: 7px !important;
+    background: #32d583 !important;
+    box-shadow:
+        0 0 5px rgba(50,213,131,.85),
+        0 0 10px rgba(50,213,131,.35) !important;
+}
+
+.ip-local-time-label {
+    color: rgba(255,255,255,.72) !important;
+}
+
+.ip-local-time-clock {
+    color: #ffffff !important;
+    font-size: .82rem !important;
+    font-weight: 850 !important;
+    letter-spacing: .07em !important;
+}
+
+.ip-local-time-zone {
+    color: rgba(255,255,255,.68) !important;
+    font-size: .66rem !important;
+    font-weight: 700 !important;
+}
+
+@media (max-width: 768px) {
+
+    .ip-local-time {
+        font-size: .68rem !important;
+        gap: 7px !important;
+    }
+
+    .ip-local-time-clock {
+        font-size: .78rem !important;
+    }
+
+    .ip-local-time-zone {
+        font-size: .62rem !important;
+    }
+}
+
+/* END STORE LOCAL TIME — HIGH VISIBILITY */
+
+/* LOCAL TIME — COMPACT ALIGNMENT */
+.ip-local-time {
+    width: fit-content !important;
+    justify-content: flex-start !important;
+    column-gap: 8px !important;
+}
+
+.ip-local-time-label,
+.ip-local-time-clock,
+.ip-local-time-zone {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+@media (max-width: 768px) {
+    .ip-local-time {
+        width: fit-content !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        justify-content: center !important;
+        column-gap: 7px !important;
+    }
+}
+
+/* END LOCAL TIME — COMPACT ALIGNMENT */
+
+/* LOCAL TIME — SPACING FROM SUBTITLE */
+.ip-local-time {
+    margin-top: 16px !important;
+}
+
+@media (max-width: 768px) {
+    .ip-local-time {
+        margin-top: 14px !important;
+    }
+}
+
+/* END LOCAL TIME — SPACING FROM SUBTITLE */
+
+@media (max-width: 782px) {
+    .ip-mobile-risk-score {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 4px 8px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 999px;
+        background: rgba(255,255,255,0.04);
+        color: #aeb7c5;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        white-space: nowrap;
+    }
+}
+
+.ip-risk-score-low {
+    color: #8be4b7;
+}
+
+.ip-risk-score-medium {
+    color: #f1ca79;
+}
+
+.ip-risk-score-high {
+    color: #ff8a9b;
+}
+
+/* Risk Score keeps its own risk color inside Amount cell */
+.ip-transactions-table .ip-cell-amount-high .ip-risk-score-low,
+.ip-transactions-table .ip-cell-amount-critical .ip-risk-score-low {
+    color: #59e39a !important;
+}
+
+.ip-transactions-table .ip-cell-amount-high .ip-risk-score-medium,
+.ip-transactions-table .ip-cell-amount-critical .ip-risk-score-medium {
+    color: #f1ca79 !important;
+}
+
+.ip-transactions-table .ip-cell-amount-high .ip-risk-score-high,
+.ip-transactions-table .ip-cell-amount-critical .ip-risk-score-high {
+    color: #ff5c7a !important;
+}
+
+/* Separation between Amount and Risk Score */
+.ip-transaction-amount-wrap .ip-transaction-risk-score {
+    margin-top: 7px !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+}
+
+/* Transaction Amount + Risk Score final layout */
+.ip-transactions-table .ip-transaction-amount-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+}
+
+.ip-transactions-table .ip-transaction-amount-wrap .ip-transaction-risk-score {
+    display: block !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+/* Transaction Amount always white */
+.ip-transactions-table td.transaction-amount .ip-transaction-amount-wrap > span:first-child {
+    color: #ffffff !important;
+    text-shadow: none !important;
+}
+
+/* Risk Score – improved readability */
+.ip-transactions-table .ip-transaction-amount-wrap .ip-transaction-risk-score {
+    color: #ffffff !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+}
+
+.ip-transactions-table .ip-transaction-amount-wrap .ip-risk-score-value {
+    font-size: 0.92rem !important;
+    font-weight: 900 !important;
+    margin-left: 4px !important;
+}
+
+/* Risk Score HIGH – stronger red */
+.ip-transactions-table .ip-transaction-amount-wrap .ip-risk-score-value.ip-risk-score-high {
+    color: #ff3b3b !important;
+}
+
+/* Risk Score numeric value always white */
+.ip-transactions-table .ip-transaction-amount-wrap .ip-risk-score-value {
+    color: #ffffff !important;
+}
+
+/* Risk Score: text stays neutral; risk level is indicated by the emoji */
+.ip-transactions-table .ip-transaction-risk-score,
+.ip-transactions-table .ip-transaction-risk-score .ip-risk-score-value,
+.ip-transactions-table .ip-transaction-risk-score .ip-risk-score-label {
+    color: #ffffff !important;
+    text-shadow: none !important;
+}
+
+.ip-mobile-risk-score,
+.ip-mobile-risk-score strong {
+    color: #ffffff !important;
+    text-shadow: none !important;
+}
+
+
+/* =========================================================
+   IRONPHANTOM COMPACT SOC WIDGETS
+   Visual refinement only - preserves dashboard dimensions
+   ========================================================= */
+@media (min-width: 769px) {
+
+    /* Technical card surface - dimensions untouched */
+    .ip-top-stats > .ip-stat-card,
+    .ip-bottom-stats > .ip-stat-card {
+        border-color: rgba(255,255,255,0.11) !important;
+        border-radius: 10px !important;
+
+        background:
+            radial-gradient(
+                circle at 100% 0%,
+                rgba(180,47,67,0.07),
+                transparent 34%
+            ),
+            linear-gradient(
+                180deg,
+                rgba(27,27,31,0.98),
+                rgba(17,17,20,0.98)
+            ) !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.035),
+            0 6px 16px rgba(0,0,0,0.18) !important;
+    }
+
+    /* Thin operational line - uses existing ::after */
+    .ip-top-stats > .ip-stat-card::after,
+    .ip-bottom-stats > .ip-stat-card::after {
+        left: 12px !important;
+        right: 12px !important;
+        height: 2px !important;
+        border-radius: 0 !important;
+
+        background: linear-gradient(
+            90deg,
+            rgba(255,72,89,0.95),
+            rgba(180,47,67,0.40) 55%,
+            transparent 100%
+        ) !important;
+
+        opacity: 0.85 !important;
+    }
+
+    /* More technical headings */
+    .ip-top-stats .ip-stat-title,
+    .ip-bottom-stats .ip-stat-title,
+    #ip-system-card .ip-stat-title {
+        color: rgba(255,255,255,0.94) !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.09em !important;
+        text-transform: uppercase !important;
+    }
+
+    /* Compact SOC badges */
+    .ip-top-stats .ip-stat-badge,
+    .ip-bottom-stats .ip-stat-badge {
+        padding: 3px 8px !important;
+        gap: 5px !important;
+
+        border-radius: 4px !important;
+        border: 1px solid rgba(180,47,67,0.38) !important;
+
+        background: rgba(138,31,49,0.12) !important;
+
+        font-size: 0.62rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.07em !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.03),
+            0 0 8px rgba(180,47,67,0.08) !important;
+    }
+
+    .ip-top-stats .ip-stat-badge::before,
+    .ip-bottom-stats .ip-stat-badge::before {
+        width: 5px !important;
+        height: 5px !important;
+        flex-basis: 5px !important;
+    }
+
+    /* Subtle separators turn lists into SOC telemetry rows */
+    .ip-top-stats .ip-stat-list li,
+    .ip-bottom-stats .ip-stat-list li,
+    #ip-system-card .ip-system-list li {
+        border-bottom: 1px solid rgba(255,255,255,0.045) !important;
+    }
+
+    .ip-top-stats .ip-stat-list li:last-child,
+    .ip-bottom-stats .ip-stat-list li:last-child,
+    #ip-system-card .ip-system-list li:last-child {
+        border-bottom-color: transparent !important;
+    }
+
+    /* Labels */
+    .ip-top-stats .ip-stat-list li,
+    .ip-bottom-stats .ip-stat-list li,
+    #ip-system-card .ip-system-list .label {
+        color: rgba(255,255,255,0.69) !important;
+        font-weight: 700 !important;
+    }
+
+    /* Telemetry values */
+    .ip-top-stats .ip-stat-list strong,
+    .ip-bottom-stats .ip-stat-list strong,
+    #ip-system-card .ip-system-list .state {
+        color: rgba(255,255,255,0.96) !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.015em !important;
+    }
+
+    /* System Check status becomes a compact console state */
+    #ip-system-status {
+        font-size: 0.72rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.08em !important;
+        text-transform: uppercase !important;
+    }
+
+    /* Command-style button without increasing its size */
+    #ip-run-system-check {
+        border-radius: 5px !important;
+        letter-spacing: 0.08em !important;
+        text-transform: uppercase !important;
+        font-weight: 900 !important;
+    }
+
+    /* Less "floating card", more fixed security console */
+    .ip-top-stats > .ip-stat-card:hover,
+    .ip-bottom-stats > .ip-stat-card:hover {
+        transform: translateY(-1px) !important;
+
+        border-color: rgba(180,47,67,0.34) !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.04),
+            0 8px 18px rgba(0,0,0,0.22),
+            0 0 12px rgba(138,31,49,0.06) !important;
+    }
+}
+
+
+/* =========================================================
+   COMPACT SOC - LIVE STATE INDICATORS
+   No dimensional changes
+   ========================================================= */
+@media (min-width: 769px) {
+
+    /* System Check live states */
+    #ip-system-card .ip-system-list li.ok .state,
+    #ip-system-card .ip-system-list li.warn .state,
+    #ip-system-card .ip-system-list li.fail .state {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 5px !important;
+    }
+
+    #ip-system-card .ip-system-list li.ok .state::before,
+    #ip-system-card .ip-system-list li.warn .state::before,
+    #ip-system-card .ip-system-list li.fail .state::before {
+        content: "" !important;
+        width: 5px !important;
+        height: 5px !important;
+        flex: 0 0 5px !important;
+        border-radius: 50% !important;
+    }
+
+    #ip-system-card .ip-system-list li.ok .state::before {
+        background: #59e39a !important;
+        box-shadow: 0 0 6px rgba(89,227,154,.55) !important;
+    }
+
+    #ip-system-card .ip-system-list li.warn .state::before {
+        background: #f1ca79 !important;
+        box-shadow: 0 0 6px rgba(241,202,121,.50) !important;
+    }
+
+    #ip-system-card .ip-system-list li.fail .state::before {
+        background: #ff5c7a !important;
+        box-shadow: 0 0 6px rgba(255,92,122,.55) !important;
+    }
+
+
+    /* Suspicious Activity already receives real risk classes */
+    #suspicious-activity-card .ip-risk-low,
+    #suspicious-activity-card .ip-risk-med,
+    #suspicious-activity-card .ip-risk-high {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 5px !important;
+    }
+
+    #suspicious-activity-card .ip-risk-low::before,
+    #suspicious-activity-card .ip-risk-med::before,
+    #suspicious-activity-card .ip-risk-high::before {
+        content: "" !important;
+        width: 5px !important;
+        height: 5px !important;
+        flex: 0 0 5px !important;
+        border-radius: 50% !important;
+    }
+
+    #suspicious-activity-card .ip-risk-low::before {
+        background: #59e39a !important;
+        box-shadow: 0 0 6px rgba(89,227,154,.50) !important;
+    }
+
+    #suspicious-activity-card .ip-risk-med::before {
+        background: #f1ca79 !important;
+        box-shadow: 0 0 6px rgba(241,202,121,.50) !important;
+    }
+
+    #suspicious-activity-card .ip-risk-high::before {
+        background: #ff5c7a !important;
+        box-shadow: 0 0 6px rgba(255,92,122,.55) !important;
+    }
+
+
+    /* Slightly stronger telemetry alignment */
+    .ip-top-stats .ip-stat-list strong,
+    .ip-bottom-stats .ip-stat-list strong,
+    #ip-system-card .state {
+        text-align: right !important;
+    }
+
+}
+
+
+/* =========================================================
+   CEREBRUS-X ALERT - COMPACT SOC TELEMETRY
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #cerebrusx-card #cerebrusx-demo {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #cerebrusx-card #cerebrusx-demo > li {
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 2px 0 !important;
+
+        line-height: 1.15 !important;
+
+        border-bottom:
+            1px solid rgba(255,255,255,0.035) !important;
+    }
+
+    #cerebrusx-card #cerebrusx-demo > li:not(.cx-demo-label) {
+        display: grid !important;
+        grid-template-columns:
+            minmax(115px, 42%)
+            minmax(0, 1fr) !important;
+
+        align-items: center !important;
+        column-gap: 8px !important;
+
+        font-size: 0.68rem !important;
+    }
+
+    #cerebrusx-card #cerebrusx-demo > li > strong {
+        justify-self: end !important;
+        text-align: right !important;
+
+        color: rgba(255,255,255,0.96) !important;
+
+        font-size: 0.69rem !important;
+        font-weight: 900 !important;
+        line-height: 1.15 !important;
+
+        overflow-wrap: anywhere !important;
+    }
+
+    /* Progress bar row */
+    #cerebrusx-card #cerebrusx-demo > li:has(.cerebrus-progress) {
+        display: block !important;
+        padding: 3px 0 !important;
+        border-bottom: none !important;
+    }
+
+    #cerebrusx-card .cerebrus-progress {
+        margin: 0 !important;
+        height: 3px !important;
+    }
+
+    /* Small console footer */
+    #cerebrusx-card .cx-demo-label {
+        min-height: 0 !important;
+        padding: 2px 0 0 !important;
+        border-bottom: none !important;
+
+        color: rgba(255,255,255,0.42) !important;
+
+        font-size: 0.57rem !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+    }
+}
+
+/* =========================================================
+   CEREBRUS-X ALERT - LIVE SOC RISK STATE
+   ========================================================= */
+@media (min-width: 769px) {
+
+    /* Risk Level becomes a live SOC state */
+    #cerebrusx-card #cx-level {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 5px !important;
+    }
+
+    #cerebrusx-card #cx-level::before {
+        content: "" !important;
+        width: 5px !important;
+        height: 5px !important;
+        flex: 0 0 5px !important;
+        border-radius: 50% !important;
+    }
+
+    /* Normal / monitoring state */
+    #cerebrusx-card.cx-status-safe #cx-level::before {
+        background: #59e39a !important;
+        box-shadow: 0 0 6px rgba(89,227,154,.55) !important;
+    }
+
+    /* Behavioral risk detected */
+    #cerebrusx-card.cx-status-critical #cx-level::before {
+        background: #ff5c7a !important;
+        box-shadow: 0 0 7px rgba(255,92,122,.65) !important;
+    }
+
+    #cerebrusx-card.cx-status-critical #cx-level {
+        color: #ff7b91 !important;
+    }
+
+    /* Trend remains compact but gets semantic emphasis */
+    #cerebrusx-card.cx-status-safe #cx-trend {
+        color: rgba(255,255,255,.86) !important;
+    }
+
+    #cerebrusx-card.cx-status-critical #cx-trend {
+        color: #ff7b91 !important;
+    }
+}
+
+/* =========================================================
+   SYSTEM CHECK - INITIAL NOT CHECKED STATE
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-system-list li:not(.ok):not(.warn):not(.fail):not(.running) .state {
+        color: #f1ca79 !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.04em !important;
+    }
+
+}
+
+/* =========================================================
+   SUSPICIOUS ACTIVITY MONITOR - COMPACT SOC TELEMETRY
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #suspicious-activity-card .ip-stat-list {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #suspicious-activity-card .ip-stat-list li {
+        display: grid !important;
+        grid-template-columns:
+            minmax(150px, 52%)
+            minmax(0, 1fr) !important;
+
+        align-items: center !important;
+        column-gap: 8px !important;
+
+        margin: 0 !important;
+        padding: 3px 0 !important;
+
+        line-height: 1.15 !important;
+        font-size: 0.69rem !important;
+
+        border-bottom:
+            1px solid rgba(255,255,255,0.04) !important;
+    }
+
+    #suspicious-activity-card .ip-stat-list li:last-child {
+        border-bottom-color: transparent !important;
+    }
+
+    #suspicious-activity-card .ip-stat-list strong {
+        justify-self: end !important;
+        text-align: right !important;
+
+        font-size: 0.70rem !important;
+        font-weight: 900 !important;
+        line-height: 1.15 !important;
+
+        color: rgba(255,255,255,0.96) !important;
+    }
+
+    /* Operational context: informative, not a risk state */
+    #suspicious-activity-card #sa-focus {
+        color: rgba(255,255,255,0.72) !important;
+        font-weight: 800 !important;
+    }
+
+}
+
+/* =========================================================
+   SYSTEM CHECK - STATUS COLUMN HEADER
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-system-column-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        margin: 0 0 3px 0;
+        padding: 0;
+    }
+
+    #ip-system-card .ip-system-column-header span:last-child {
+        color: rgba(255,255,255,0.48);
+        font-size: 0.58rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+}
+
+/* SYSTEM CHECK - TITLE + CHECKED STATUS */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-system-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    #ip-system-card .ip-system-title-row .ip-stat-title {
+        margin-bottom: 0 !important;
+    }
+
+    #ip-system-card .ip-system-checked-title {
+        color: rgba(255,255,255,0.94);
+        font-size: 0.68rem;
+        font-weight: 900;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+}
+
+/* =========================================================
+   SYSTEM CHECK - SOC HEADER
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-system-title-row {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+    }
+
+    #ip-system-card .ip-system-header-actions {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        gap: 5px !important;
+        margin-left: auto !important;
+    }
+
+    #ip-system-card #ip-system-status {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+
+        font-size: 0.68rem !important;
+        font-weight: 900 !important;
+        line-height: 1.1 !important;
+        letter-spacing: 0.07em !important;
+        text-transform: uppercase !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+
+    #ip-system-card #ip-run-system-check {
+        margin: 0 !important;
+        min-height: 0 !important;
+        padding: 4px 9px !important;
+
+        font-size: 0.62rem !important;
+        font-weight: 900 !important;
+        line-height: 1.1 !important;
+        letter-spacing: 0.07em !important;
+        text-transform: uppercase !important;
+    }
+
+    #ip-system-card .ip-system-list {
+        margin-top: 7px !important;
+    }
+
+    #ip-system-card .ip-system-list li {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+
+        padding: 3px 0 !important;
+        margin: 0 !important;
+
+        font-size: 0.69rem !important;
+        line-height: 1.15 !important;
+
+        border-bottom: 1px solid rgba(255,255,255,0.045) !important;
+    }
+
+    #ip-system-card .ip-system-list li:last-child {
+        border-bottom-color: transparent !important;
+    }
+
+    #ip-system-card .ip-system-list .state {
+        margin-left: auto !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+}
+
+/* =========================================================
+   BEHAVIORAL SENSOR — SOC TOOLBAR CONTROL
+   ========================================================= */
+
+.ip-toolbar-sensor {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.ip-toolbar-sensor-control {
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 0 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    cursor: pointer;
+    user-select: none;
+
+    background: rgba(10, 11, 15, 0.96);
+    border: 1px solid rgba(220, 45, 65, 0.72);
+    border-radius: 8px;
+
+    color: #f2f2f2;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.025),
+        0 0 8px rgba(220,45,65,.08);
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        background .18s ease;
+}
+
+.ip-toolbar-sensor-control:hover {
+    border-color: rgba(235, 55, 75, 0.95);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.035),
+        0 0 10px rgba(220,45,65,.15);
+}
+
+.ip-toolbar-sensor-control input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ip-toolbar-sensor-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+    color: #e33b50;
+}
+
+.ip-toolbar-sensor-text {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .045em;
+    line-height: 1;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+.ip-toolbar-sensor-badge {
+    min-width: 30px;
+    padding: 4px 6px;
+
+    border: 1px solid rgba(225, 55, 75, .42);
+    border-radius: 4px;
+
+    background: rgba(190, 25, 45, .10);
+    color: #ef5267;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: .06em;
+}
+
+/* SENSOR ON */
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked) {
+    border-color: rgba(45, 210, 115, .78);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.025),
+        0 0 8px rgba(45,210,115,.10);
+}
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked):hover {
+    border-color: rgba(55, 230, 130, .96);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.035),
+        0 0 10px rgba(45,210,115,.16);
+}
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+.ip-toolbar-sensor-icon {
+    color: #39dc7e;
+}
+
+#ip-sensor-badge.ip-sensor-active {
+    border-color: rgba(45, 210, 115, .46);
+    background: rgba(45, 210, 115, .10);
+    color: #45e28a;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor {
+        width: 100%;
+    }
+
+    .ip-toolbar-sensor-control {
+        width: 100%;
+        min-height: 46px;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — SOC TOOLBAR CONTROL */
+
+/* BEHAVIORAL SENSOR — MATCH PDF REPORT SIZE */
+.ip-toolbar-sensor-control {
+    min-height: 46px !important;
+    height: 46px !important;
+    padding: 0 18px !important;
+}
+
+
+/* BEHAVIORAL SENSOR — EXACT PDF REPORT DESKTOP SIZE */
+@media (min-width: 769px) {
+    .ip-toolbar-sensor-control {
+        width: 235px !important;
+        min-width: 235px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 22px !important;
+        border-radius: 14px !important;
+
+        font-size: 0.73rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.045em !important;
+    }
+
+    .ip-toolbar-sensor-text {
+        font-size: 0.73rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.045em !important;
+    }
+
+    .ip-toolbar-sensor-icon {
+        width: 16px !important;
+        height: 16px !important;
+        font-size: 16px !important;
+        line-height: 16px !important;
+    }
+}
+
+/* BEHAVIORAL SENSOR — MATCH PDF REPORT COLOR */
+.ip-toolbar-sensor-control {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.16) !important;
+}
+
+.ip-toolbar-sensor-icon {
+    color: #ffffff !important;
+}
+
+/* OFF badge */
+.ip-toolbar-sensor-badge {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* ON — green status */
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked) {
+    border-color: rgba(45, 210, 115, 0.78) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.16),
+        0 0 8px rgba(45, 210, 115, 0.10) !important;
+}
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+.ip-toolbar-sensor-icon {
+    color: #39dc7e !important;
+}
+
+#ip-sensor-badge.ip-sensor-active {
+    border-color: rgba(45, 210, 115, 0.46) !important;
+    background: rgba(45, 210, 115, 0.10) !important;
+    color: #45e28a !important;
+}
+
+
+/* BEHAVIORAL SENSOR — MOBILE FULL WIDTH ALIGNMENT */
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 4px 0 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .ip-toolbar-sensor-control {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        min-height: 46px !important;
+        height: 46px !important;
+        margin: 0 !important;
+        padding: 0 18px !important;
+        box-sizing: border-box !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 9px !important;
+
+        border-radius: 14px !important;
+    }
+
+    .ip-toolbar-sensor-text {
+        white-space: nowrap !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — MOBILE FULL WIDTH ALIGNMENT */
+
+/* =========================================================
+   BEHAVIORAL SENSOR — PREMIUM TOGGLE SWITCH
+   ========================================================= */
+
+.ip-toolbar-sensor-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    text-align: left;
+}
+
+.ip-toolbar-sensor-title {
+    color: #ffffff;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+    margin-top: 3px;
+    color: rgba(255,255,255,.52);
+    font-size: 10px !important;
+    font-weight: 500 !important;
+    letter-spacing: .035em !important;
+    line-height: 1.1;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+/* Switch track */
+
+.ip-toolbar-switch {
+    position: relative;
+    flex: 0 0 44px;
+
+    width: 44px;
+    height: 24px;
+
+    margin-left: auto;
+
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 999px;
+
+    background: rgba(255,255,255,.10);
+
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,.35),
+        0 1px 0 rgba(255,255,255,.04);
+
+    transition:
+        background .20s ease,
+        border-color .20s ease,
+        box-shadow .20s ease;
+}
+
+/* Switch knob */
+
+.ip-toolbar-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background: #f4f5f6;
+
+    box-shadow:
+        0 2px 5px rgba(0,0,0,.42),
+        inset 0 1px 0 rgba(255,255,255,.85);
+
+    transition:
+        transform .20s ease,
+        background .20s ease;
+}
+
+/* ON */
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+.ip-toolbar-switch {
+    background: rgba(45,210,115,.42);
+    border-color: rgba(57,220,126,.95);
+
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,.20),
+        0 0 8px rgba(45,210,115,.18);
+}
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+.ip-toolbar-switch-knob {
+    transform: translateX(20px);
+    background: #ffffff;
+}
+
+/* Badge cleaner beside switch */
+
+.ip-toolbar-sensor-badge {
+    min-width: auto !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    background: transparent !important;
+
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: .08em !important;
+
+    color: rgba(255,255,255,.48) !important;
+}
+
+#ip-sensor-badge.ip-sensor-active {
+    border: 0 !important;
+    background: transparent !important;
+    color: #45e28a !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-control {
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        padding: 0 18px !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        flex: 1 1 auto;
+    }
+
+    .ip-toolbar-switch {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 26px;
+        margin-left: auto;
+    }
+
+    .ip-toolbar-switch-knob {
+        width: 20px;
+        height: 20px;
+        top: 2px;
+        left: 3px;
+    }
+
+    .ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+    .ip-toolbar-switch-knob {
+        transform: translateX(21px);
+    }
+}
+
+/* END BEHAVIORAL SENSOR — PREMIUM TOGGLE SWITCH */
+
+/* =========================================================
+   BEHAVIORAL SENSOR — MOBILE SWITCH LAYOUT FIX
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-control {
+        position: relative !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+
+        width: 100% !important;
+        height: 46px !important;
+        min-height: 46px !important;
+
+        padding: 0 18px !important;
+        gap: 8px !important;
+    }
+
+    .ip-toolbar-sensor-power {
+        position: static !important;
+
+        flex: 0 0 20px !important;
+        width: 20px !important;
+        height: 20px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        position: static !important;
+
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        display: block !important;
+
+        font-size: 0.68rem !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+    }
+
+    .ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+        display: none !important;
+    }
+
+    .ip-toolbar-switch {
+        position: relative !important;
+
+        flex: 0 0 38px !important;
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 22px !important;
+
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-switch-knob {
+        width: 16px !important;
+        height: 16px !important;
+
+        top: 2px !important;
+        left: 3px !important;
+    }
+
+    .ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+    .ip-toolbar-switch-knob {
+        transform: translateX(15px) !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        position: static !important;
+
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 20px !important;
+
+        margin: 0 !important;
+
+        font-size: 9px !important;
+        text-align: left !important;
+        white-space: nowrap !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — MOBILE SWITCH LAYOUT FIX */
+
+/* =========================================================
+   BEHAVIORAL SENSOR — DESKTOP SWITCH LAYOUT FIX
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    .ip-toolbar-sensor-control {
+        width: 320px !important;
+        min-width: 320px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 44px 24px !important;
+        align-items: center !important;
+        column-gap: 9px !important;
+
+        padding: 0 14px !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        grid-column: 1 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        font-size: 0.68rem !important;
+        line-height: 1.05 !important;
+    }
+
+    .ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+        margin-top: 2px !important;
+        font-size: 8px !important;
+        line-height: 1.05 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .ip-toolbar-switch {
+        grid-column: 2 !important;
+        width: 44px !important;
+        min-width: 44px !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        grid-column: 3 !important;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — DESKTOP SWITCH LAYOUT FIX */
+
+/* BEHAVIORAL SENSOR — COMPACT DESKTOP FINAL */
+@media (min-width: 769px) {
+
+    .ip-toolbar-sensor-control {
+        width: 235px !important;
+        min-width: 235px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 7px !important;
+
+        padding: 0 12px !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        font-size: 0.64rem !important;
+        white-space: nowrap !important;
+    }
+
+    /* Desktop: keep the control clean and compact */
+    .ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+        display: none !important;
+    }
+
+    .ip-toolbar-switch {
+        flex: 0 0 38px !important;
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 22px !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-switch-knob {
+        width: 16px !important;
+        height: 16px !important;
+        top: 2px !important;
+        left: 3px !important;
+    }
+
+    .ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+    .ip-toolbar-switch-knob {
+        transform: translateX(15px) !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        flex: 0 0 auto !important;
+        min-width: 18px !important;
+        margin: 0 !important;
+        font-size: 9px !important;
+    }
+}
+
+/* BEHAVIORAL SENSOR — LEFT POWER ICON */
+.ip-toolbar-sensor-power {
+    flex: 0 0 auto;
+
+    width: 18px;
+    height: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: rgba(255,255,255,.55);
+
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1;
+
+    transition:
+        color .18s ease,
+        text-shadow .18s ease;
+}
+
+/* Power icon ON */
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+.ip-toolbar-sensor-power {
+    color: #45e28a;
+
+    text-shadow:
+        0 0 5px rgba(69,226,138,.40);
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-power {
+        width: 22px;
+        height: 22px;
+        font-size: 21px;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — LEFT POWER ICON */
+
+/* BEHAVIORAL SENSOR — DESKTOP NO OVERLAP */
+@media (min-width: 769px) {
+
+    .ip-toolbar-sensor-control {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+
+        width: 235px !important;
+        min-width: 235px !important;
+        padding: 0 10px !important;
+    }
+
+    .ip-toolbar-sensor-power {
+        flex: 0 0 16px !important;
+        width: 16px !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        font-size: 0.60rem !important;
+        white-space: nowrap !important;
+    }
+
+    .ip-toolbar-switch {
+        flex: 0 0 34px !important;
+        width: 34px !important;
+        min-width: 34px !important;
+        height: 20px !important;
+        margin: 0 0 0 2px !important;
+    }
+
+    .ip-toolbar-switch-knob {
+        width: 14px !important;
+        height: 14px !important;
+        top: 2px !important;
+        left: 3px !important;
+    }
+
+    .ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+    .ip-toolbar-switch-knob {
+        transform: translateX(13px) !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        flex: 0 0 17px !important;
+        width: 17px !important;
+        min-width: 17px !important;
+        margin: 0 !important;
+        text-align: left !important;
+        font-size: 8px !important;
+    }
+}
+
+/* BEHAVIORAL SENSOR — DESKTOP POWER ICON FIX */
+@media (min-width: 769px) {
+
+    .ip-toolbar-sensor-power {
+        position: static !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        flex: 0 0 16px !important;
+        width: 16px !important;
+        min-width: 16px !important;
+        height: 18px !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        visibility: visible !important;
+        opacity: 1 !important;
+
+        font-size: 17px !important;
+        line-height: 1 !important;
+    }
+
+    .ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+    .ip-toolbar-sensor-power {
+        color: #45e28a !important;
+        text-shadow: 0 0 5px rgba(69,226,138,.40) !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — DESKTOP POWER ICON FIX */
+
+/* BEHAVIORAL SENSOR — DESKTOP SWITCH VISIBILITY FINAL */
+@media (min-width: 769px) {
+
+    .ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked)
+    .ip-toolbar-switch {
+        background: #2dd273 !important;
+        border: 1px solid #45e28a !important;
+        box-shadow: 0 0 8px rgba(45,210,115,.45) !important;
+    }
+
+}
+
+/* END BEHAVIORAL SENSOR — DESKTOP SWITCH VISIBILITY FINAL */
+
+/* =========================================================
+   BEHAVIORAL SENSOR — CLEAN ON/OFF FINAL
+   ========================================================= */
+
+/* Remove graphical toggle switch */
+.ip-toolbar-switch {
+    display: none !important;
+}
+
+/* Keep label clean and aligned */
+.ip-toolbar-sensor-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+.ip-toolbar-sensor-title {
+    white-space: nowrap !important;
+}
+
+/* ON / OFF status */
+.ip-toolbar-sensor-badge {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 24px !important;
+
+    margin-left: auto !important;
+
+    text-align: right !important;
+    white-space: nowrap !important;
+
+    font-weight: 800 !important;
+    letter-spacing: .08em !important;
+}
+
+/* ON */
+#ip-sensor-badge.ip-sensor-active {
+    color: #45e28a !important;
+    text-shadow: 0 0 5px rgba(69,226,138,.28) !important;
+}
+
+/* OFF */
+#ip-sensor-badge:not(.ip-sensor-active) {
+    color: rgba(255,255,255,.52) !important;
+    text-shadow: none !important;
+}
+
+/* Mobile: keep same compact layout as PDF button */
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-control {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+
+        height: 46px !important;
+        min-height: 46px !important;
+
+        padding: 0 18px !important;
+        gap: 8px !important;
+    }
+
+    .ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+        display: none !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — CLEAN ON/OFF FINAL */
+
+/* BEHAVIORAL SENSOR — REMOVE POWER ICON */
+.ip-toolbar-sensor-power {
+    display: none !important;
+}
+
+/* Keep title/status clean after icon removal */
+.ip-toolbar-sensor-control {
+    align-items: center !important;
+}
+
+.ip-toolbar-sensor-title {
+    margin: 0 !important;
+}
+
+.ip-toolbar-sensor-badge {
+    margin-left: auto !important;
+}
+
+/* END BEHAVIORAL SENSOR — REMOVE POWER ICON */
+
+/* =========================================================
+   BEHAVIORAL SENSOR — TYPOGRAPHY FINAL
+   ========================================================= */
+
+.ip-toolbar-sensor-control {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.ip-toolbar-sensor-copy {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+}
+
+.ip-toolbar-sensor-title {
+    display: block !important;
+    margin: 0 !important;
+
+    font-size: 0.70rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.055em !important;
+
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+}
+
+.ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+    display: none !important;
+}
+
+.ip-toolbar-sensor-badge {
+    display: block !important;
+    flex: 0 0 auto !important;
+
+    width: auto !important;
+    min-width: 24px !important;
+
+    margin: 0 0 0 14px !important;
+    padding: 0 !important;
+
+    font-size: 0.62rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.08em !important;
+
+    text-align: right !important;
+}
+
+/* ON */
+#ip-sensor-badge.ip-sensor-active {
+    color: #45e28a !important;
+}
+
+/* OFF */
+#ip-sensor-badge:not(.ip-sensor-active) {
+    color: rgba(255,255,255,.52) !important;
+}
+
+/* END BEHAVIORAL SENSOR — TYPOGRAPHY FINAL */
+
+/* BEHAVIORAL SENSOR — MOBILE TYPOGRAPHY FINAL */
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-control {
+        height: 46px !important;
+        min-height: 46px !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        padding: 0 18px !important;
+        gap: 0 !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        display: block !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 0.70rem !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        letter-spacing: 0.055em !important;
+
+        text-transform: uppercase !important;
+        white-space: nowrap !important;
+    }
+
+    .ip-toolbar-sensor-copy .ip-toolbar-sensor-text {
+        display: none !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        display: block !important;
+        flex: 0 0 auto !important;
+
+        width: auto !important;
+        min-width: 24px !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 0.62rem !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        letter-spacing: 0.08em !important;
+
+        text-align: right !important;
+        white-space: nowrap !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — MOBILE TYPOGRAPHY FINAL */
+
+/* BEHAVIORAL SENSOR — MOBILE ALIGNMENT AFTER ICON REMOVAL */
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-power {
+        display: none !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        flex: 0 0 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .ip-toolbar-sensor-control {
+        gap: 0 !important;
+    }
+
+    .ip-toolbar-sensor-copy {
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: 1 1 auto !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        margin-left: auto !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — MOBILE ALIGNMENT AFTER ICON REMOVAL */
+
+/* =========================================================
+   BEHAVIORAL SENSOR — LABEL + STATUS ALIGNMENT FINAL
+   ========================================================= */
+
+.ip-toolbar-sensor-control {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    gap: 0 !important;
+}
+
+/* No power icon / no graphical switch */
+.ip-toolbar-sensor-power,
+.ip-toolbar-switch {
+    display: none !important;
+}
+
+/* Left side: Behavioral Sensor */
+.ip-toolbar-sensor-copy {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+
+    width: auto !important;
+    min-width: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ip-toolbar-sensor-title {
+    display: block !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    font-size: 0.70rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.055em !important;
+
+    white-space: nowrap !important;
+}
+
+/* Remove old subtitle */
+.ip-toolbar-sensor-text {
+    display: none !important;
+}
+
+/* Right side: ON / OFF */
+.ip-toolbar-sensor-badge {
+    display: block !important;
+    flex: 0 0 auto !important;
+
+    width: auto !important;
+    min-width: 24px !important;
+
+    margin: 0 0 0 20px !important;
+    padding: 0 !important;
+
+    font-size: 0.62rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.08em !important;
+
+    text-align: right !important;
+    white-space: nowrap !important;
+}
+
+/* ON */
+#ip-sensor-badge.ip-sensor-active {
+    color: #45e28a !important;
+}
+
+/* OFF */
+#ip-sensor-badge:not(.ip-sensor-active) {
+    color: rgba(255,255,255,.52) !important;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+    .ip-toolbar-sensor-control {
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        font-size: 0.70rem !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        margin-left: 20px !important;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — LABEL + STATUS ALIGNMENT FINAL */
+
+/* BEHAVIORAL SENSOR — INFO TOOLTIP + SWITCH */
+
+.ip-toolbar-sensor-copy {
+    overflow: visible !important;
+}
+
+.ip-toolbar-switch {
+    display: block !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 22px !important;
+    margin-left: auto !important;
+}
+
+.ip-toolbar-switch-knob {
+    width: 16px !important;
+    height: 16px !important;
+    top: 2px !important;
+    left: 3px !important;
+}
+
+.ip-toolbar-sensor-control:has(#ip-sensor-toggle:checked) .ip-toolbar-switch-knob {
+    transform: translateX(15px) !important;
+}
+
+.ip-toolbar-sensor-badge {
+    display: none !important;
+}
+
+.ip-sensor-info {
+    position: relative;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    margin-left: 7px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255,255,255,.30);
+    border-radius: 50%;
+
+    color: rgba(255,255,255,.62);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+
+    cursor: help;
+    z-index: 20;
+}
+
+.ip-sensor-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(4px);
+
+    width: 260px;
+    padding: 12px 14px;
+
+    background: rgba(8, 9, 12, .98);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 8px;
+
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+
+    color: rgba(255,255,255,.72);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity .15s ease,
+        transform .15s ease,
+        visibility .15s ease;
+
+    z-index: 9999;
+}
+
+.ip-sensor-tooltip strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ip-sensor-tooltip span {
+    display: block;
+}
+
+.ip-sensor-info:hover .ip-sensor-tooltip,
+.ip-sensor-info:focus .ip-sensor-tooltip,
+.ip-sensor-info:focus-within .ip-sensor-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 768px) {
+
+    .ip-toolbar-switch {
+        display: block !important;
+        flex: 0 0 38px !important;
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 22px !important;
+        margin-left: auto !important;
+    }
+
+    .ip-toolbar-sensor-badge {
+        display: none !important;
+    }
+
+    .ip-sensor-tooltip {
+        width: 220px;
+    }
+}
+
+/* END BEHAVIORAL SENSOR — INFO TOOLTIP + SWITCH */
+
+/* BEHAVIORAL SENSOR — INFO INLINE DESKTOP ONLY */
+@media (min-width: 769px) {
+
+    .ip-toolbar-sensor-copy {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+    }
+
+    .ip-toolbar-sensor-title {
+        flex: 0 0 auto !important;
+    }
+
+    .ip-sensor-info {
+        margin-left: 0 !important;
+        flex: 0 0 17px !important;
+    }
+
+    .ip-toolbar-sensor-text {
+        display: none !important;
+    }
+}
+/* END BEHAVIORAL SENSOR — INFO INLINE DESKTOP ONLY */

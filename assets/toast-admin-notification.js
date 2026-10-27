@@ -1,4 +1,3 @@
-// assets/toast-admin-notification.js
 (function ($) {
   'use strict';
 

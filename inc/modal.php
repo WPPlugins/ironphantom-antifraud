@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
     <div class="ironphantom_wp_wizard active"
          id="ironphantom_on_activation_modal">
 
-        <!-- HEADER -->
         <div class="ironphantom_wp_wizard_header">
 
             <div class="ironphantom_wp_brand">
@@ -23,7 +22,6 @@ if (!defined('ABSPATH')) {
 
         </div>
 
-        <!-- BODY -->
         <div class="ironphantom_wp_wizard_body">
 
             <h1 class="ironphantom_wp_title">
@@ -42,7 +40,6 @@ if (!defined('ABSPATH')) {
                 checked
                 style="display:none;" />
 
-            <!-- CHOICE CARDS -->
             <div class="ironphantom_wp_choice_wrapper">
 
                 <h2 class="ironphantom_wp_subtitle">
@@ -91,7 +88,6 @@ if (!defined('ABSPATH')) {
 
             </div>
 
-            <!-- MANUAL API KEY SECTION -->
             <div class="ironphantom_wp_api_section"
                  id="ironphantom_manual_key_section"
                  style="display:none;">
@@ -116,7 +112,6 @@ if (!defined('ABSPATH')) {
 
             </div>
 
-            <!-- INFO BOX -->
             <div class="ironphantom_wp_notice">
 
                 <div class="ironphantom_wp_notice_icon" aria-hidden="true">
@@ -135,7 +130,6 @@ if (!defined('ABSPATH')) {
 
             </div>
 
-            <!-- PRIVACY -->
             <div class="ironphantom_wp_privacy">
                 By activating IronPhantom you agree to our
 
@@ -146,7 +140,6 @@ if (!defined('ABSPATH')) {
                 </a>.
             </div>
 
-            <!-- FOOTER ACTION -->
             <div class="ironphantom_wp_footer_actions">
 
                 <button
@@ -177,7 +170,6 @@ if (!defined('ABSPATH')) {
 
             </div>
 
-            <!-- STATUS MESSAGE -->
             <div id="ironphantom_activation_message"
                  class="ironphantom_activation_message"
                  style="display:none;">
@@ -198,7 +190,6 @@ if (!defined('ABSPATH')) {
 
             </div>
 
-            <!-- LOADER -->
             <div class="ironphantom_on_activation_loader_overlay"
                  id="ironphantom_loader_overlay">
 

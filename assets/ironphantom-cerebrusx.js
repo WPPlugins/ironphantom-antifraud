@@ -98,9 +98,7 @@
                 });
             }
 
-            /* =========================
-               🔥 PRO TOAST
-               ========================= */
+            // Pro toast
             if (d.mode === 'pro' && d.confidence !== undefined) {
 
                 let variantClass = 'pro';
@@ -150,9 +148,7 @@
                 `;
             }
 
-            /* =========================
-               🆓 FREE TOAST
-               ========================= */
+            // Free toast
             else {
 
                 toast.className = 'ironphantom-cx-toast free';
@@ -219,7 +215,7 @@
 
             if (!resp || !resp.data) return;
 
-            // 🔥 FIX STRUTTURA WP ANNIDATA
+            // Normalize the nested WordPress AJAX response.
             const payload = resp.data.data ? resp.data.data : resp.data;
 
             if (!payload.fire) return;

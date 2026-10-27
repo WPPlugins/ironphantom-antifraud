@@ -1,27 +1,9 @@
 <?php
-/**
- * IronPhantom Manual API Key AJAX Handler.
- *
- * Handles the setup wizard flow for merchants who already have an API key.
- */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/**
- * Verify a manually provided IronPhantom API key and activate the plugin locally.
- *
- * This AJAX action is triggered by the setup wizard when the user clicks:
- * "I already have an API key" -> "Activate protection".
- *
- * Expected POST fields:
- * - nonce
- * - api_key
- *
- * Remote backend endpoint:
- * - POST https://redflagai.tech/api/verify-key
- */
 function ironphantom_verify_manual_api_key_ajax() {
     if ( ! current_user_can( 'manage_options' ) ) {
         wp_send_json_error(
@@ -159,8 +141,7 @@ function ironphantom_verify_manual_api_key_ajax() {
         : '';
 
     /*
-     * Resolve IronPhantom option names.
-     * Use plugin constants when available, fallback to raw option names.
+     * Preserve compatibility when option constants are not available.
      */
     $api_key_option = defined( 'IRONPHANTOM_OPT_APIKEY' )
         ? IRONPHANTOM_OPT_APIKEY
@@ -175,9 +156,7 @@ function ironphantom_verify_manual_api_key_ajax() {
         : 'ironphantom_sensor_enabled';
 
     /*
-     * Local mode cache.
-     * Current backend roles are admin / merchant / trial.
-     * If in future role merchant+ is returned, map it to pro.
+     * Map backend licensing state to the local dashboard mode.
      */
     $mode = 'free';
 
@@ -185,9 +164,6 @@ function ironphantom_verify_manual_api_key_ajax() {
         $mode = 'pro';
     }
 
-    /*
-     * Save verified API key and activate IronPhantom locally.
-     */
     update_option( $api_key_option, $api_key, false );
     update_option( $enabled_option, 'yes', false );
     update_option( 'ironphantom_resume_installation', 'no', false );
@@ -200,7 +176,7 @@ function ironphantom_verify_manual_api_key_ajax() {
     update_option( 'ironphantom_cached_mode', $mode, false );
 
     /*
-     * Keep behavioral sensor disabled by default unless the merchant enables it later.
+     * Keep the behavioral sensor opt-in on first activation.
      */
     if ( null === get_option( $sensor_option, null ) ) {
         update_option( $sensor_option, '0', false );
