@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: IronPhantom Antifraud
+ * Plugin Name: IronPhantom Fraud Defense
  * Plugin URI: https://redflagai.tech/
  * Description: Integrazione antifrode con MGFirewallAI per WooCommerce.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Author: IronPhantom Team
  * Author URI: https://redflagai.tech
  * License: GPL-2.0-or-later
@@ -21,6 +21,7 @@ if ( ! defined('ABSPATH') ) {
 
 require_once plugin_dir_path(__FILE__) . 'inc/ajax-identity.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-sensor-toggle.php';
+require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-dashboard-preferences.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-upgrade.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/ajax-pro-trial.php';
 require_once plugin_dir_path( __FILE__ ) . 'inc/trial-status.php';
@@ -851,12 +852,12 @@ add_action('admin_enqueue_scripts', function () {
         'ironphantom-cerebrusx-js',
         'CerebrusXI18n',
         [
-            'monitoring_alert' => __( 'Monitoring Alert', 'ironphantom-antifraud' ),
+            'monitoring_alert' => __( 'Automated Activity Detected', 'ironphantom-antifraud' ),
             'new_user'         => __( 'New user', 'ironphantom-antifraud' ),
             'orders'           => __( 'orders', 'ironphantom-antifraud' ),
-            'no_behavior'      => __( 'No behavioral analysis available', 'ironphantom-antifraud' ),
+            'no_behavior'      => __( 'Suspicious automated activity has been detected.', 'ironphantom-antifraud' ),
             'manual_verify'    => __( 'Manual verification recommended', 'ironphantom-antifraud' ),
-            'upgrade_pro'      => __( 'Upgrade to PRO for advanced analysis', 'ironphantom-antifraud' ),
+            'upgrade_pro'      => __( 'Active mitigation capabilities are available with IronPhantom PRO.', 'ironphantom-antifraud' ),
         ]
     );
 
@@ -1094,11 +1095,18 @@ function ironphantom_get_transactions() {
         $action = $tx['action'] ?? 'allow';
         $action = sanitize_text_field($action);
 
-        $level = $action === 'alert'
-            ? 'high'
-            : ($action === 'monitor'
-                ? 'medium'
-                : 'low');
+        // Use the transaction risk level calculated by the backend.
+        $level = strtolower(trim((string) ($tx['level'] ?? '')));
+
+        if (!in_array($level, ['low', 'medium', 'high'], true)) {
+            $risk_percent = isset($tx['risk'])
+                ? (float) $tx['risk']
+                : ((float) ($tx['fraud_probability'] ?? 0) * 100);
+
+            $level = $risk_percent >= 80
+                ? 'high'
+                : ($risk_percent >= 50 ? 'medium' : 'low');
+        }
 
         $mapped[] = [
             'tx_id'     => isset($tx['tx_id']) ? sanitize_text_field($tx['tx_id']) : '—',
@@ -1350,6 +1358,83 @@ function ironphantom_get_system_status() {
 // =================================================
 // AJAX: IronPhantom Dashboard - CEREBRUS-X STATUS
 // =================================================
+
+/**
+ * IronPhantom — native WordPress update notice.
+ * Only users permitted to update plugins may receive the notice.
+ */
+add_action('wp_ajax_ironphantom_check_update_notice', function () {
+
+    if (!current_user_can('update_plugins')) {
+        wp_send_json_success(['available' => false]);
+    }
+
+    check_ajax_referer('ironphantom_dashboard_nonce', 'nonce');
+
+    $updates = get_site_transient('update_plugins');
+    $plugin  = plugin_basename(__FILE__);
+
+    if (
+        !is_object($updates) ||
+        empty($updates->response) ||
+        !isset($updates->response[$plugin])
+    ) {
+        wp_send_json_success(['available' => false]);
+    }
+
+    $item = $updates->response[$plugin];
+
+    $new_version = isset($item->new_version)
+        ? sanitize_text_field($item->new_version)
+        : '';
+
+    $header = get_file_data(
+        __FILE__,
+        ['Version' => 'Version'],
+        'plugin'
+    );
+
+    $installed_version = $header['Version'] ?? '';
+
+    if (
+        $new_version === '' ||
+        $installed_version === '' ||
+        !version_compare($new_version, $installed_version, '>')
+    ) {
+        wp_send_json_success(['available' => false]);
+    }
+
+    $user_id = get_current_user_id();
+    $last = get_user_meta(
+        $user_id,
+        '_ironphantom_update_notice',
+        true
+    );
+
+    if (
+        is_array($last) &&
+        ($last['version'] ?? '') === $new_version &&
+        (time() - (int)($last['time'] ?? 0)) < DAY_IN_SECONDS
+    ) {
+        wp_send_json_success(['available' => false]);
+    }
+
+    update_user_meta(
+        $user_id,
+        '_ironphantom_update_notice',
+        [
+            'version' => $new_version,
+            'time'    => time()
+        ]
+    );
+
+    wp_send_json_success([
+        'available' => true,
+        'version'   => $new_version,
+        'url'       => admin_url('update-core.php')
+    ]);
+});
+
 add_action('wp_ajax_ironphantom_get_cerebrusx_status', 'ironphantom_get_cerebrusx_status');
 
 function ironphantom_get_cerebrusx_status() {
@@ -1784,6 +1869,144 @@ function ironphantom_risk_decision($order_id, $posted_data, $order) {
         $risk_score
     );
 
+}
+
+
+
+// ============================================================
+// IRONPHANTOM – CHECKOUT ATTEMPT TELEMETRY
+// Universal WooCommerce checkout telemetry.
+// Separate from the behavioral sensor / Cerebrus-X.
+// ============================================================
+
+add_action('wp_enqueue_scripts', 'ironphantom_enqueue_checkout_attempt_telemetry');
+
+function ironphantom_enqueue_checkout_attempt_telemetry() {
+
+    if ( is_admin() ) {
+        return;
+    }
+
+    if ( ! function_exists('is_checkout') || ! is_checkout() ) {
+        return;
+    }
+
+    // Do not track the thank-you / order received page.
+    if ( function_exists('is_order_received_page') && is_order_received_page() ) {
+        return;
+    }
+
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+
+    if ( empty($api_key) ) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'ironphantom-checkout-attempt',
+        plugin_dir_url(__FILE__) . 'assets/ironphantom-checkout-attempt.js',
+        array(),
+        '1.0',
+        true
+    );
+
+    $checkout_amount = null;
+
+    if ( function_exists('WC') && WC()->cart ) {
+        $checkout_amount = (float) WC()->cart->get_total('edit');
+    }
+
+    wp_localize_script(
+        'ironphantom-checkout-attempt',
+        'ip_checkout_attempt_params',
+        array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce'    => wp_create_nonce('ironphantom_checkout_attempt_nonce'),
+            'amount'   => $checkout_amount,
+        )
+    );
+}
+
+
+add_action(
+    'wp_ajax_nopriv_ironphantom_checkout_attempt',
+    'ironphantom_checkout_attempt_ajax'
+);
+
+add_action(
+    'wp_ajax_ironphantom_checkout_attempt',
+    'ironphantom_checkout_attempt_ajax'
+);
+
+
+function ironphantom_checkout_attempt_ajax() {
+
+    check_ajax_referer(
+        'ironphantom_checkout_attempt_nonce',
+        'nonce'
+    );
+
+    $api_key = get_option(IRONPHANTOM_OPT_APIKEY, '');
+
+    if ( empty($api_key) ) {
+        wp_send_json_error(
+            array('error' => 'api_key_missing'),
+            403
+        );
+    }
+
+    $amount = null;
+
+    if ( isset( $_POST['amount'] ) && is_scalar( $_POST['amount'] ) ) {
+        $raw_amount = sanitize_text_field( wp_unslash( $_POST['amount'] ) );
+
+        if ( $raw_amount !== '' && is_numeric( $raw_amount ) ) {
+            $amount = (float) $raw_amount;
+        }
+    }
+
+    $fingerprint = isset($_POST['fingerprint'])
+        ? sanitize_text_field(wp_unslash($_POST['fingerprint']))
+        : '';
+
+    $payload = array(
+        'amount'      => $amount,
+        'fingerprint' => substr($fingerprint, 0, 255),
+        'event_type'  => 'payment_attempt',
+    );
+
+    $response = ironphantom_send(
+        'https://redflagai.tech/api/checkout-attempt',
+        $payload
+    );
+
+    $code = isset($response['code'])
+        ? (int) $response['code']
+        : 0;
+
+    $body = isset($response['body'])
+        ? $response['body']
+        : null;
+
+    if ( $code >= 200 && $code < 300 ) {
+        wp_send_json_success(
+            array(
+                'recorded' => true,
+            )
+        );
+    }
+
+    ironphantom_log_debug(
+        '⚠️ Checkout attempt telemetry failed. HTTP ' . $code
+    );
+
+    wp_send_json_error(
+        array(
+            'error' => 'backend_request_failed',
+            'code'  => $code,
+        ),
+        502
+    );
 }
 
 

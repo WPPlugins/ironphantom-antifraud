@@ -205,3 +205,1020 @@
     max-width: calc(100vw - 24px);
   }
 }
+
+
+/* ==========================================================
+   IRONPHANTOM CEREBRUS-X
+   Bot Analysis theme — compact notification
+   ========================================================== */
+
+#ironphantom-toast-container {
+    width: min(420px, calc(100vw - 24px));
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+#ironphantom-toast-container .ironphantom-cx-toast {
+    --cx-risk: #e84064;
+
+    position: relative;
+    bottom: auto;
+    right: auto;
+    left: auto;
+
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+    max-height: calc(100vh - 48px);
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    background:
+        radial-gradient(
+            circle at 14% 0%,
+            rgba(36, 53, 70, .30),
+            transparent 34%
+        ),
+        linear-gradient(
+            145deg,
+            #0b141d,
+            #060d14
+        );
+
+    border: 1px solid rgba(188, 20, 61, .82);
+    border-left: 3px solid var(--cx-risk);
+    border-radius: 12px;
+
+    color: #f4f7fa;
+
+    box-shadow:
+        0 18px 45px rgba(0,0,0,.42),
+        inset 0 1px rgba(255,255,255,.035);
+
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .25s ease, transform .25s ease;
+}
+
+#ironphantom-toast-container .ironphantom-cx-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Risk levels */
+
+#ironphantom-toast-container .variant-critical {
+    --cx-risk: #ff3f69;
+}
+
+#ironphantom-toast-container .variant-challenge,
+#ironphantom-toast-container .variant-mild {
+    --cx-risk: #ffc947;
+}
+
+#ironphantom-toast-container .variant-trusted {
+    --cx-risk: #37e796;
+}
+
+#ironphantom-toast-container .variant-locked {
+    --cx-risk: #e84064;
+}
+
+/* Header */
+
+#ironphantom-toast-container .cx-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 10px 13px;
+    border-bottom: 1px solid rgba(123,151,175,.15);
+}
+
+#ironphantom-toast-container .cx-header-text {
+    min-width: 0;
+    gap: 3px;
+}
+
+#ironphantom-toast-container .cx-title {
+    color: #e84064;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    opacity: 1;
+}
+
+#ironphantom-toast-container .cx-subtitle {
+    color: #f4f7fa;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+#ironphantom-toast-container .cx-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Risk badge */
+
+#ironphantom-toast-container .cx-severity {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 9px;
+    border-radius: 7px;
+
+    color: var(--cx-risk);
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--cx-risk);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+}
+
+/* Close */
+
+#ironphantom-toast-container .cx-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+    color: #a7bed3;
+
+    font-size: 20px;
+    cursor: pointer;
+}
+
+#ironphantom-toast-container .cx-close-btn:hover {
+    color: #fff;
+}
+
+/* Body */
+
+#ironphantom-toast-container .cx-body {
+    padding: 11px 13px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cedbe8;
+    overflow-wrap: anywhere;
+}
+
+#ironphantom-toast-container .cx-body::before {
+    content: none;
+}
+
+#ironphantom-toast-container .cx-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+#ironphantom-toast-container .cx-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+#ironphantom-toast-container .cx-field-label {
+    color: rgba(191,207,223,.65);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .05em;
+}
+
+#ironphantom-toast-container .cx-summary strong {
+    color: #f4f7fb;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#ironphantom-toast-container .cx-confidence {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+#ironphantom-toast-container .cx-confidence strong {
+    color: var(--cx-risk);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* Detection details */
+
+#ironphantom-toast-container .cx-details {
+    padding: 8px 10px;
+    margin: 0;
+
+    background: linear-gradient(
+        180deg,
+        rgba(15,28,39,.83),
+        rgba(10,21,31,.75)
+    );
+
+    border: 1px solid rgba(101,133,158,.32);
+    border-radius: 8px;
+}
+
+#ironphantom-toast-container .cx-detail-line {
+    margin: 3px 0;
+    font-size: 11px;
+}
+
+#ironphantom-toast-container .cx-detail-label {
+    color: #e84064;
+    font-weight: 600;
+}
+
+/* Status footer */
+
+#ironphantom-toast-container .cx-status-line {
+    margin-top: 9px;
+    padding-top: 8px;
+
+    border-top: 1px solid rgba(123,151,175,.15);
+    color: rgba(206,219,232,.72);
+    font-size: 11px;
+}
+
+/* Responsive */
+
+@media (max-width: 782px) {
+    #ironphantom-toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+    }
+
+    #ironphantom-toast-container .ironphantom-cx-toast {
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ironphantom-toast-container .ironphantom-cx-toast {
+        transition: none;
+    }
+}
+
+/* IRONPHANTOM — COMPACT BORDEAUX TOAST */
+
+#ironphantom-toast-container {
+    width: min(320px, calc(100vw - 24px));
+}
+
+#ironphantom-toast-container .ironphantom-cx-toast,
+#ironphantom-toast-container .ironphantom-cx-toast.pro,
+#ironphantom-toast-container .ironphantom-cx-toast.free {
+    width: 100%;
+    max-width: 320px;
+    min-width: 0;
+
+    border: 1px solid rgba(188, 20, 61, .75);
+    border-left: 1px solid rgba(188, 20, 61, .75);
+    border-radius: 10px;
+
+    background: linear-gradient(145deg, #0b141d, #060d14);
+
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .38);
+}
+
+#ironphantom-toast-container .cx-header {
+    padding: 8px 10px 7px;
+    gap: 6px;
+}
+
+#ironphantom-toast-container .cx-title {
+    font-size: 9px;
+    color: #e84064;
+    letter-spacing: .10em;
+}
+
+#ironphantom-toast-container .cx-subtitle {
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+#ironphantom-toast-container .cx-header-actions {
+    gap: 5px;
+}
+
+#ironphantom-toast-container .cx-severity {
+    font-size: 9px;
+    padding: 3px 6px;
+    border-radius: 5px;
+}
+
+#ironphantom-toast-container .cx-close-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 17px;
+}
+
+#ironphantom-toast-container .cx-body {
+    padding: 8px 10px 9px;
+    font-size: 11px;
+}
+
+#ironphantom-toast-container .cx-summary {
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+#ironphantom-toast-container .cx-field-label {
+    font-size: 9px;
+}
+
+#ironphantom-toast-container .cx-summary strong {
+    font-size: 11px;
+}
+
+#ironphantom-toast-container .cx-confidence strong {
+    font-size: 16px;
+}
+
+#ironphantom-toast-container .cx-details {
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+#ironphantom-toast-container .cx-detail-line {
+    font-size: 10px;
+    line-height: 1.35;
+    margin: 2px 0;
+}
+
+#ironphantom-toast-container .cx-status-line {
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 10px;
+}
+
+@media (max-width: 782px) {
+    #ironphantom-toast-container {
+        width: auto;
+        left: 12px;
+        right: 12px;
+    }
+
+    #ironphantom-toast-container .ironphantom-cx-toast {
+        max-width: none;
+    }
+}
+
+/* IRONPHANTOM — ULTRA COMPACT HEIGHT */
+
+#ironphantom-toast-container .cx-header {
+    padding: 6px 10px 5px;
+}
+
+#ironphantom-toast-container .cx-header-text {
+    gap: 1px;
+}
+
+#ironphantom-toast-container .cx-title {
+    font-size: 9px;
+    line-height: 1.1;
+}
+
+#ironphantom-toast-container .cx-subtitle {
+    font-size: 11px;
+    line-height: 1.15;
+}
+
+#ironphantom-toast-container .cx-body {
+    padding: 6px 10px 7px;
+    line-height: 1.25;
+}
+
+#ironphantom-toast-container .cx-summary {
+    margin-bottom: 4px;
+}
+
+#ironphantom-toast-container .cx-summary > div {
+    gap: 1px;
+}
+
+#ironphantom-toast-container .cx-details {
+    padding: 4px 7px;
+}
+
+#ironphantom-toast-container .cx-detail-line {
+    margin: 1px 0;
+    line-height: 1.25;
+}
+
+#ironphantom-toast-container .cx-status-line {
+    margin-top: 4px;
+    padding-top: 4px;
+    line-height: 1.2;
+}
+
+
+/* IRONPHANTOM — TOAST TEXT READABILITY */
+
+#ironphantom-toast-container .cx-subtitle {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ironphantom-toast-container .cx-body {
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#ironphantom-toast-container .cx-summary strong,
+#ironphantom-toast-container .cx-details,
+#ironphantom-toast-container .cx-detail-line,
+#ironphantom-toast-container .cx-detail-line span,
+#ironphantom-toast-container .cx-status-line {
+    color: #ffffff;
+}
+
+#ironphantom-toast-container .cx-field-label,
+#ironphantom-toast-container .cx-detail-label {
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* IRONPHANTOM — REMOVE RED TOAST BORDER */
+
+#ironphantom-toast-container .ironphantom-cx-toast,
+#ironphantom-toast-container .ironphantom-cx-toast.pro,
+#ironphantom-toast-container .ironphantom-cx-toast.free {
+    border: 1px solid rgba(120, 145, 165, 0.20);
+    border-left: 1px solid rgba(120, 145, 165, 0.20);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.40);
+}
+
+
+/* IRONPHANTOM — RISK COLOR ONLY ON TOP BORDER */
+
+#ironphantom-toast-container .ironphantom-cx-toast,
+#ironphantom-toast-container .ironphantom-cx-toast.pro,
+#ironphantom-toast-container .ironphantom-cx-toast.free {
+    border: 1px solid rgba(120, 145, 165, 0.20);
+    border-top: 3px solid var(--cx-risk, #e84064);
+    border-radius: 10px;
+}
+
+/* Keep severity colors consistent with Bot Analysis */
+
+#ironphantom-toast-container .variant-critical {
+    --cx-risk: #ff3f69;
+}
+
+#ironphantom-toast-container .variant-challenge,
+#ironphantom-toast-container .variant-mild {
+    --cx-risk: #ffc947;
+}
+
+#ironphantom-toast-container .variant-trusted {
+    --cx-risk: #37e796;
+}
+
+
+/* IRONPHANTOM — TOAST WIDTH 370px */
+
+#ironphantom-toast-container {
+    width: min(370px, calc(100vw - 24px));
+}
+
+#ironphantom-toast-container .ironphantom-cx-toast,
+#ironphantom-toast-container .ironphantom-cx-toast.pro,
+#ironphantom-toast-container .ironphantom-cx-toast.free {
+    width: 100%;
+    max-width: 370px;
+}
+
+
+/* IRONPHANTOM — COMPACT RISK ICONS */
+
+#ironphantom-toast-container .cx-risk-icon {
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+}
+
+#ironphantom-toast-container .cx-risk-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+#ironphantom-toast-container .cx-icon-high {
+    color: #ff3f69;
+    background: rgba(255, 63, 105, 0.10);
+}
+
+#ironphantom-toast-container .cx-icon-medium {
+    color: #ffc947;
+    background: rgba(255, 201, 71, 0.10);
+}
+
+#ironphantom-toast-container .cx-icon-trusted {
+    color: #37e796;
+    background: rgba(55, 231, 150, 0.10);
+}
+
+#ironphantom-toast-container .cx-header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+
+
+/* IronPhantom update notification — green TRUSTED appearance */
+#ironphantom-toast-container .ironphantom-cx-toast.variant-trusted .cx-update-link {
+    color: #37e796;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#ironphantom-toast-container .ironphantom-cx-toast.variant-trusted .cx-update-link:hover,
+#ironphantom-toast-container .ironphantom-cx-toast.variant-trusted .cx-update-link:focus {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   IRONPHANTOM — FINAL FREE MONITORING ALERT
+   ========================================================= */
+
+#ironphantom-toast-container .ironphantom-cx-toast.cerebrus-monitoring {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 370px;
+    background:
+        radial-gradient(ellipse at 90% 0%,
+            rgba(188,20,61,.13), transparent 48%),
+        linear-gradient(145deg, #101923, #080f17) !important;
+    border: 1px solid rgba(150,165,185,.30) !important;
+    border-top: 3px solid #bc143d !important;
+    border-radius: 12px;
+    color: #fff !important;
+    overflow: hidden;
+    box-shadow: 0 14px 35px rgba(0,0,0,.46);
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 13px 10px;
+    border-bottom: 1px solid rgba(180,195,215,.15);
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f04470;
+    background: rgba(188,20,61,.14);
+    border: 1px solid rgba(240,68,112,.30);
+    border-radius: 9px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-subtitle {
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-close-btn {
+    color: #fff !important;
+    font-size: 20px;
+    opacity: .8;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-close-btn:hover {
+    opacity: 1;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-body {
+    padding: 12px 13px 14px;
+    color: #fff !important;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-message {
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-pattern {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg,
+        rgba(188,20,61,.19),
+        rgba(255,255,255,.035));
+    border: 1px solid rgba(188,20,61,.35);
+    border-radius: 8px;
+    color: #fff !important;
+    font-size: 12px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-pattern strong {
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-pattern-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #e84064;
+    box-shadow: 0 0 8px rgba(232,64,100,.35);
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-pro {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 10px;
+    background: rgba(188,20,61,.09);
+    border: 1px solid rgba(188,20,61,.24);
+    border-radius: 8px;
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-monitoring-pro svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: #e84064;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring .cx-pro-message {
+    color: #fff !important;
+}
+
+
+/* =====================================================
+   IRONPHANTOM — PREMIUM MONITORING ALERT REFINEMENT
+   FREE only — no changes to update notifications
+   ===================================================== */
+
+#ironphantom-toast-container .ironphantom-cx-toast.cerebrus-monitoring.cx-ip-final-design {
+    background:
+        radial-gradient(ellipse at 94% 8%,
+            rgba(188, 20, 61, .22),
+            transparent 55%),
+        linear-gradient(135deg,
+            #151d2a 0%,
+            #101723 52%,
+            #080d17 100%) !important;
+
+    border: 1px solid rgba(173, 61, 90, .48) !important;
+    border-top: 2px solid #d53460 !important;
+    border-radius: 13px !important;
+
+    box-shadow:
+        0 15px 38px rgba(0,0,0,.48),
+        0 0 16px rgba(188,20,61,.10),
+        inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+
+/* Header — proporzioni più eleganti */
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-header {
+    padding: 13px 14px 12px !important;
+    gap: 12px;
+    border-bottom: 1px solid rgba(205,216,230,.13);
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 9px;
+    color: #f04b76 !important;
+    background: rgba(188,20,61,.14);
+    border: 1px solid rgba(240,75,118,.36);
+    box-shadow: inset 0 0 12px rgba(188,20,61,.10);
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-header-text {
+    border-left: 1px solid rgba(240,75,118,.35);
+    padding-left: 11px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-subtitle {
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: .1px;
+    line-height: 1.35;
+}
+
+/* Body — bianco, leggibile */
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-body {
+    padding: 13px 14px 15px !important;
+    color: #fff !important;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-message {
+    color: #fff !important;
+    font-size: 12px !important;
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+
+/* Detected bot — highlighted premium field */
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pattern {
+    background:
+        linear-gradient(90deg,
+            rgba(188,20,61,.23),
+            rgba(188,20,61,.055)) !important;
+
+    border: 1px solid rgba(231,65,105,.40) !important;
+    border-radius: 8px;
+    padding: 10px 12px !important;
+    margin-bottom: 12px;
+
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pattern strong {
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 700;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-pattern-dot {
+    background: #f04b76;
+    box-shadow: 0 0 9px rgba(240,75,118,.55);
+}
+
+/* PRO information — integrated, not a second card */
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pro {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(205,216,230,.16) !important;
+    border-radius: 0 !important;
+    margin-top: 2px;
+    padding: 12px 2px 0 !important;
+    gap: 11px;
+    box-shadow: none !important;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pro svg {
+    color: #e84064 !important;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-pro-message {
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+
+/* ==================================================
+   IRONPHANTOM — WIDE & COMPACT MONITORING ALERT
+   Only FREE Monitoring Alert
+   ================================================== */
+
+#ironphantom-toast-container:has(.cerebrus-monitoring) {
+    width: min(420px, calc(100vw - 24px)) !important;
+    max-width: 420px !important;
+}
+
+#ironphantom-toast-container .ironphantom-cx-toast.cerebrus-monitoring.cx-ip-final-design {
+    width: 100% !important;
+    max-width: 420px !important;
+}
+
+/* Header compatto */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-header {
+    padding: 9px 13px 8px !important;
+    gap: 10px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* Corpo meno alto */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-body {
+    padding: 9px 13px 10px !important;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-message {
+    margin-bottom: 7px !important;
+    line-height: 1.35;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pattern {
+    padding: 7px 10px !important;
+    margin-bottom: 7px !important;
+}
+
+/* Sezione PRO compatta */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pro {
+    padding: 8px 2px 0 !important;
+    gap: 9px;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-pro-message {
+    line-height: 1.35;
+}
+
+
+/* =========================================================
+   IRONPHANTOM — FREE MONITORING ALERT / IDENTITY PALETTE
+   Colors only — preserve toast size and behavior
+   ========================================================= */
+
+/* Main surface */
+#ironphantom-toast-container .ironphantom-cx-toast.free.cerebrus-monitoring.cx-ip-final-design {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 31, 0.99),
+            rgba(10, 11, 14, 0.99)
+        ) !important;
+
+    border: 1px solid rgba(132, 22, 45, 0.85) !important;
+    border-top: 2px solid rgba(188, 20, 61, 0.82) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+}
+
+/* Header separators */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-header {
+    border-bottom-color: rgba(255, 255, 255, 0.065) !important;
+}
+
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-header-text {
+    border-left-color: rgba(160, 48, 67, 0.42) !important;
+}
+
+/* Monitoring icon */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-icon {
+    color: #e38a98 !important;
+    background: rgba(126, 35, 50, 0.18) !important;
+    border-color: rgba(174, 59, 78, 0.45) !important;
+    box-shadow: inset 0 0 12px rgba(125, 18, 40, 0.10) !important;
+}
+
+/* Detected bot field */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pattern {
+    background: rgba(255, 255, 255, 0.025) !important;
+    border-color: rgba(255, 255, 255, 0.065) !important;
+    box-shadow: none !important;
+}
+
+/* Bordeaux status indicator */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-pattern-dot {
+    background: #e38a98 !important;
+    box-shadow: 0 0 8px rgba(174, 59, 78, 0.35) !important;
+}
+
+/* PRO information separator */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pro {
+    border-top-color: rgba(255, 255, 255, 0.065) !important;
+}
+
+/* PRO icon */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pro svg {
+    color: #e38a98 !important;
+}
+
+/* Preserve white text */
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-message,
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-monitoring-pattern strong,
+#ironphantom-toast-container .cerebrus-monitoring.cx-ip-final-design .cx-pro-message {
+    color: #ffffff !important;
+}
+
+/* END FREE MONITORING ALERT / IDENTITY PALETTE */
+
+
+/* =====================================================
+   IRONPHANTOM_PLUGIN_UPDATE_IDENTITY_PALETTE
+   Update toast only — matching FREE Monitoring Alert
+   ===================================================== */
+
+#ironphantom-toast-container .ironphantom-cx-toast.plugin-update-notice {
+    background: linear-gradient(
+        145deg,
+        rgba(25, 27, 31, 0.99),
+        rgba(10, 11, 14, 0.99)
+    ) !important;
+
+    border: 1px solid rgba(132, 22, 45, 0.85) !important;
+    border-top: 2px solid rgba(188, 20, 61, 0.82) !important;
+    border-radius: 13px !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+
+    color: #ffffff !important;
+}
+
+/* Header */
+#ironphantom-toast-container .plugin-update-notice .cx-header {
+    border-bottom: 1px solid rgba(255,255,255,0.065) !important;
+}
+
+/* Green update indicator — preserved */
+#ironphantom-toast-container .plugin-update-notice .cx-icon-trusted {
+    color: #4ade80 !important;
+    background: rgba(34, 197, 94, 0.10) !important;
+    border-color: rgba(74, 222, 128, 0.30) !important;
+}
+
+/* White readable text */
+#ironphantom-toast-container .plugin-update-notice .cx-title,
+#ironphantom-toast-container .plugin-update-notice .cx-subtitle,
+#ironphantom-toast-container .plugin-update-notice .cx-body {
+    color: #ffffff !important;
+}
+
+/* Update action */
+#ironphantom-toast-container .plugin-update-notice .cx-update-link {
+    background: rgba(255,255,255,0.025) !important;
+    border: 1px solid rgba(255,255,255,0.10) !important;
+    border-radius: 8px !important;
+    color: #ffffff !important;
+}
+
+#ironphantom-toast-container .plugin-update-notice .cx-update-link:hover {
+    background: rgba(126,35,50,0.18) !important;
+    border-color: rgba(174,59,78,0.45) !important;
+}
+
+/* END PLUGIN UPDATE IDENTITY PALETTE */

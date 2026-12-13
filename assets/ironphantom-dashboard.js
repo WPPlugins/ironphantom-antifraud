@@ -117,8 +117,12 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        const orderId = transactionContainer.dataset.orderId || '';
+
         const confirmed = await ironphantomConfirmPopup(
-            'Dismiss Transaction',
+            orderId
+                ? `Dismiss Transaction · Order #${orderId}`
+                : 'Dismiss Transaction',
             'You are about to remove this transaction from the dashboard. This action cannot be undone.'
         );
 
@@ -212,9 +216,13 @@ function getIronPhantomTransactionsPerPage() {
 
 function getIronPhantomTransactionSearchText(tx) {
 
+    const orderId = String(tx.order_id ?? '').trim();
+
     return [
         tx.customer_email,
-        tx.order_id,
+        orderId,
+        orderId ? `order ${orderId}` : '',
+        orderId ? `#${orderId}` : '',
         tx.tx_id
     ]
         .filter(value => value !== null && value !== undefined)
@@ -637,6 +645,8 @@ function updateTransactionsEmptyState() {
 
     if (!tbody || !table || !placeholder) return;
 
+    updateIronPhantomTransactionEmptyMessage();
+
     const isLoaded = tbody.dataset.loaded === '1';
 
     // Durante il loading iniziale non mostrare nulla
@@ -849,6 +859,7 @@ class IronPhantomTransactionsRenderer {
 
         
         tr.dataset.txId = tx.tx_id || tx.order_id || '';
+        tr.dataset.orderId = tx.order_id || '';
 
         
         const passwordStatus = this.getPasswordStatus(tx);
@@ -909,7 +920,22 @@ class IronPhantomTransactionsRenderer {
             tx.fraud_probability !== undefined &&
             tx.fraud_probability !== '' &&
             Number.isFinite(riskScoreValue)
-                ? `<span class="ip-transaction-risk-score">Risk Score <strong class="ip-risk-score-value">${Math.round(riskScoreValue)}%</strong> <strong class="ip-risk-score-label">${riskScoreValue >= 75 ? '🔴 ALERT' : riskScoreValue >= 30 ? '🟡 REVIEW' : '🟢 CLEAN'}</strong></span>`
+                ? `<span class="ip-risk-compact">
+                       <span class="ip-risk-dot"
+                             aria-label="${riskScoreValue >= 75 ? 'High risk' : riskScoreValue >= 30 ? 'Review' : 'Clean'}">
+                           ${riskScoreValue >= 75 ? '🔴' : riskScoreValue >= 30 ? '🟡' : '🟢'}
+                       </span>
+                       <button type="button"
+                               class="ip-risk-info-btn"
+                               data-risk-order="${escapeHtml(String(tx.order_id || tx.tx_id || ''))}"
+                               data-risk-date="${escapeHtml(tx.timestamp ? formatDate(tx.timestamp) : '—')}"
+                               data-risk-amount="${tx.amount !== null && tx.amount !== undefined && tx.amount !== '' ? escapeHtml(`€${String(tx.amount)}`) : '—'}"
+                               data-risk-score="${Math.round(riskScoreValue)}"
+                               data-risk-level="${riskScoreValue >= 75 ? 'HIGH' : riskScoreValue >= 30 ? 'REVIEW' : 'CLEAN'}"
+                               data-risk-reasons="${escapeHtml(JSON.stringify(tx.motivi || tx.reasons || []))}"
+                               aria-label="View transaction risk details"
+                               title="View risk details">⌄</button>
+                   </span>`
                 : '';
 
         tr.innerHTML = `
@@ -1014,6 +1040,21 @@ class IronPhantomTransactionsRenderer {
         const orderId = escapeHtml(tx.order_id || tx.tx_id || '');
         const customerEmail = escapeHtml(tx.customer_email || '');
 
+        const rawAmount = Number(tx.amount);
+        const transactionAmount = Number.isFinite(rawAmount)
+            ? String(rawAmount)
+            : '';
+
+        const dashboardMode =
+            (window.IronPhantomDashboard && window.IronPhantomDashboard.mode)
+                ? String(window.IronPhantomDashboard.mode).toLowerCase()
+                : 'free';
+
+        const verifyButtonLabel =
+            dashboardMode === 'free'
+                ? '🔒 Verify User'
+                : '🛂 Verify User';
+
         
         if (
             identityStatus === 'REQUESTED' ||
@@ -1053,24 +1094,64 @@ class IronPhantomTransactionsRenderer {
         }
         else if (identityStatus === 'REQUIRED') {
             actionHtml = `
-               <button class="ip-verify-btn"
+               <div class="ip-verify-split">
+                  <button class="ip-verify-btn"
                        type="button"
                        data-order-id="${orderId}"
-                       data-email="${customerEmail}">
-                    🛂 Verify User
+                       data-email="${customerEmail}"
+                       data-amount="${transactionAmount}">
+                    ${verifyButtonLabel}
                </button>
+                  <button class="ip-verify-split-toggle"
+                          type="button"
+                          aria-label="Verify User options"
+                          aria-expanded="false">
+                    </button>
+
+                    <div class="ip-verify-dropdown-menu" hidden>
+                        <button type="button"
+                                class="ip-verify-dropdown-item ip-verify-now">
+                            Verify User now
+                        </button>
+
+                        <button type="button"
+                                class="ip-verify-dropdown-item ip-policy-menu-config">
+                            Identity Verification Policy
+                        </button>
+                    </div>
+               </div>
              `;
         }
 
         
-        else if (level === 'medium' || level === 'high') {
+        else {
             actionHtml = `
-                <button class="ip-verify-btn"
+                <div class="ip-verify-split">
+                  <button class="ip-verify-btn"
                         type="button"
                         data-order-id="${orderId}"
-                        data-email="${customerEmail}">
-                    🛂 Verify User
+                        data-email="${customerEmail}"
+                        data-amount="${transactionAmount}">
+                    ${verifyButtonLabel}
                 </button>
+                  <button class="ip-verify-split-toggle"
+                          type="button"
+                          aria-label="Verify User options"
+                          aria-expanded="false">
+                    </button>
+
+                    <div class="ip-verify-dropdown-menu" hidden>
+                        <button type="button"
+                                class="ip-verify-dropdown-item ip-verify-now">
+                            Verify User now
+                        </button>
+
+                        <button type="button"
+                                class="ip-verify-dropdown-item ip-policy-menu-config">
+                            Identity Verification Policy
+                        </button>
+                    </div>
+               </div>
             `;
         }
 
@@ -1172,6 +1253,7 @@ function renderIronPhantomMobileTransactions(transactions, renderer = null) {
         card.dataset.txId = String(
             tx.tx_id || tx.order_id || ''
         );
+        card.dataset.orderId = String(tx.order_id || '');
 
         const rawOrderId = String(tx.order_id || '');
         const safeOrderId = /^\d+$/.test(rawOrderId)
@@ -1193,7 +1275,22 @@ function renderIronPhantomMobileTransactions(transactions, renderer = null) {
             tx.fraud_probability !== undefined &&
             tx.fraud_probability !== '' &&
             Number.isFinite(riskScoreValue)
-                ? `<span class="ip-mobile-risk-score">Risk Score ${Math.round(riskScoreValue)}% <strong>${riskScoreValue >= 75 ? '🔴 ALERT' : riskScoreValue >= 30 ? '🟡 REVIEW' : '🟢 CLEAN'}</strong></span>`
+                ? `<span class="ip-mobile-risk-compact">
+                       <span class="ip-mobile-risk-dot"
+                             aria-label="${riskScoreValue >= 75 ? 'High risk' : riskScoreValue >= 30 ? 'Review' : 'Clean'}">
+                           ${riskScoreValue >= 75 ? '🔴' : riskScoreValue >= 30 ? '🟡' : '🟢'}
+                       </span>
+                       <button type="button"
+                               class="ip-risk-info-btn ip-mobile-risk-chevron"
+                               data-risk-order="${escapeHtml(String(tx.order_id || tx.tx_id || ''))}"
+                               data-risk-date="${escapeHtml(tx.timestamp ? formatDate(tx.timestamp) : '—')}"
+                               data-risk-amount="${tx.amount !== null && tx.amount !== undefined && tx.amount !== '' ? escapeHtml(`€${String(tx.amount)}`) : '—'}"
+                               data-risk-score="${Math.round(riskScoreValue)}"
+                               data-risk-level="${riskScoreValue >= 75 ? 'HIGH' : riskScoreValue >= 30 ? 'REVIEW' : 'CLEAN'}"
+                               data-risk-reasons="${escapeHtml(JSON.stringify(tx.motivi || tx.reasons || []))}"
+                               aria-label="View transaction risk details"
+                               title="View risk details">›</button>
+                   </span>`
                 : '';
 
         const transactionId =
@@ -1246,13 +1343,12 @@ function renderIronPhantomMobileTransactions(transactions, renderer = null) {
                     </span>
                 </div>
 
-                <div class="ip-mobile-tx-amount">
-                    ${amount}
+                <div class="ip-mobile-tx-amount-block">
+                    <span class="ip-mobile-tx-amount">
+                        ${amount}
+                    </span>
+                    ${riskScoreHtml}
                 </div>
-            </div>
-
-            <div class="ip-mobile-tx-status-row">
-                ${riskScoreHtml}
             </div>
 
             <div class="ip-mobile-tx-field">
@@ -1569,7 +1665,434 @@ function formatTimeAgo(seconds) {
     return `${days} days ago`;
 }
 
+let ironPhantomLatestBotAnalysisData = null;
+
+function getBotSignalDescription(signal) {
+    const value = String(signal || '').trim().toLowerCase();
+
+    if (value.includes('hit and run') || value.includes('hit&run')) {
+        return 'The session showed a short, abrupt interaction pattern commonly associated with automated checkout activity or scripts that enter and leave quickly.';
+    }
+
+    if (value.includes('webdriver')) {
+        return 'The browser exposed WebDriver-related automation indicators, suggesting that the session may have been controlled by an automated tool rather than a human user.';
+    }
+
+    if (value.includes('nomotion') || value.includes('no motion')) {
+        return 'No meaningful pointer or interaction activity was observed during the session, which can be consistent with automated browsing behavior.';
+    }
+
+    if (value.includes('highvelocity') || value.includes('high velocity')) {
+        return 'An unusually high number of actions occurred within a short time window, which may indicate scripted or automated activity.';
+    }
+
+    if (value.includes('suspua') || value.includes('suspicious user agent')) {
+        return 'The User-Agent showed characteristics associated with suspicious or automated traffic.';
+    }
+
+    return 'This behavioral signal was detected by IronPhantom telemetry and contributed to the automation assessment.';
+}
+
+function getBotAnalysisSummary(reasons, risk, mode, mitigationAction) {
+    const normalized = reasons.map(item => String(item || '').toLowerCase());
+
+    const hasWebDriver = normalized.some(item =>
+        item.includes('webdriver')
+    );
+
+    const hasHitAndRun = normalized.some(item =>
+        item.includes('hit and run') ||
+        item.includes('hit&run')
+    );
+
+    const hasNoMotion = normalized.some(item =>
+        item.includes('nomotion') ||
+        item.includes('no motion')
+    );
+
+    const hasHighVelocity = normalized.some(item =>
+        item.includes('highvelocity') ||
+        item.includes('high velocity')
+    );
+
+    const hasSuspUA = normalized.some(item =>
+        item.includes('suspua') ||
+        item.includes('suspicious user agent')
+    );
+
+    let assessment = '';
+    let action = '';
+
+    if (hasWebDriver && hasHitAndRun) {
+        assessment =
+            'Multiple automation indicators were detected during the same session. ' +
+            'The combination of WebDriver evidence and hit-and-run behavior increases ' +
+            'the likelihood that the activity was generated by an automated process.';
+
+        action =
+            'Review whether similar sessions are repeating from the same source or ' +
+            'against the same checkout flow. Continue monitoring for additional ' +
+            'automation signals or repeated transaction attempts.';
+    } else if (hasWebDriver && hasNoMotion) {
+        assessment =
+            'WebDriver automation indicators were detected together with limited human interaction. ' +
+            'This combination is consistent with browser-controlled automated activity.';
+
+        action =
+            'Monitor for repeated sessions showing the same automation pattern and review any ' +
+            'associated checkout or login activity.';
+    } else if (hasHighVelocity) {
+        assessment =
+            'The session showed an unusually high rate of activity within a short time window. ' +
+            'This behavior may indicate scripted requests, automated testing, or repeated automated attempts.';
+
+        action =
+            'Review repeated activity from the same source and watch for clusters of requests, ' +
+            'checkout attempts, or repeated transaction patterns.';
+    } else if (hasSuspUA) {
+        assessment =
+            'The session presented a suspicious User-Agent pattern associated with potentially automated traffic.';
+
+        action =
+            'Continue monitoring this source and correlate the User-Agent signal with additional behavioral evidence.';
+    } else if (risk === 'high') {
+        assessment =
+            'Strong automation indicators were detected during this session.';
+
+        action =
+            'Review repeated activity from the same source and continue monitoring for additional automation evidence.';
+    } else if (risk === 'medium') {
+        assessment =
+            'Multiple behavioral signals suggest potentially automated activity, although the available evidence is not conclusive.';
+
+        action =
+            'Continue monitoring this session pattern and review repeated activity if similar signals appear again.';
+    } else {
+        assessment =
+            'Limited automation evidence was detected during this session.';
+
+        action =
+            'Continue monitoring for additional behavioral signals or repeated activity.';
+    }
+
+    if (
+        mode === 'pro' &&
+        String(mitigationAction || '').toLowerCase() === 'kraken_tarpit_active'
+    ) {
+        action += ' Active mitigation was applied by IronPhantom.';
+    }
+
+    return { assessment, action };
+}
+
+function populateBotAnalysisModal(data) {
+    const event = data?.latest_bot_event;
+    const mode = String(
+        data?.mode ||
+        window.IronPhantomDashboard?.mode ||
+        'free'
+    ).toLowerCase();
+
+    if (!event) {
+        const riskEl = document.getElementById('ip-bot-analysis-risk');
+        const typeEl = document.getElementById('ip-bot-analysis-type');
+        const sessionEl = document.getElementById('ip-bot-analysis-session');
+        const signalsEl = document.getElementById('ip-bot-analysis-signals');
+        const observationEl = document.getElementById('ip-bot-analysis-observation');
+        const responseEl = document.getElementById('ip-bot-analysis-response');
+        const characteristicsEl = document.getElementById('ip-bot-analysis-characteristics');
+        const assessmentEl = document.getElementById('ip-bot-analysis-assessment');
+        const actionEl = document.getElementById('ip-bot-analysis-action');
+
+        if (riskEl) {
+            riskEl.classList.remove(
+                'ip-bot-risk-low',
+                'ip-bot-risk-medium',
+                'ip-bot-risk-high'
+            );
+
+            riskEl.innerHTML =
+                '<span class="ip-bot-risk-dot"></span>MONITORING';
+        }
+
+        if (typeEl) {
+            typeEl.textContent = 'Awaiting bot activity';
+        }
+
+        if (sessionEl) {
+            sessionEl.textContent = 'Monitoring active';
+        }
+
+        if (signalsEl) {
+            signalsEl.textContent = 'Awaiting signals';
+        }
+
+        if (observationEl) {
+            observationEl.textContent = 'Live monitoring';
+        }
+
+        if (responseEl) {
+            responseEl.textContent = 'Monitoring';
+        }
+
+        if (characteristicsEl) {
+            characteristicsEl.innerHTML = '';
+
+            const row = document.createElement('div');
+            row.className = 'ip-bot-evidence-row';
+
+            const icon = document.createElement('div');
+            icon.className = 'ip-bot-evidence-icon';
+            icon.textContent = '◉';
+
+            const copy = document.createElement('div');
+            copy.className = 'ip-bot-evidence-copy';
+
+            const title = document.createElement('strong');
+            title.textContent = 'Awaiting behavioral evidence';
+
+            const desc = document.createElement('span');
+            desc.textContent =
+                'No bot evidence detected yet. IronPhantom is monitoring behavioral telemetry in real time.';
+
+            copy.appendChild(title);
+            copy.appendChild(desc);
+
+            row.appendChild(icon);
+            row.appendChild(copy);
+
+            characteristicsEl.appendChild(row);
+        }
+
+        if (assessmentEl) {
+            assessmentEl.textContent =
+                'No bot event is currently available for analysis.';
+        }
+
+        if (actionEl) {
+            actionEl.textContent =
+                'No action required. Continue monitoring.';
+        }
+
+        return;
+    }
+
+    const riskRaw = String(event.risk_level || 'low').toLowerCase();
+
+    let risk = 'low';
+
+    if (riskRaw === 'medium') {
+        risk = 'medium';
+    }
+
+    if (riskRaw === 'high' || riskRaw === 'critical') {
+        risk = 'high';
+    }
+
+    const riskEl = document.getElementById('ip-bot-analysis-risk');
+    const typeEl = document.getElementById('ip-bot-analysis-type');
+    const ipEl = document.getElementById('ip-bot-analysis-ip');
+    const userAgentEl = document.getElementById('ip-bot-analysis-user-agent');
+    const sessionEl = document.getElementById('ip-bot-analysis-session');
+    const signalsEl = document.getElementById('ip-bot-analysis-signals');
+    const observationEl = document.getElementById('ip-bot-analysis-observation');
+    const responseEl = document.getElementById('ip-bot-analysis-response');
+    const characteristicsEl = document.getElementById('ip-bot-analysis-characteristics');
+    const assessmentEl = document.getElementById('ip-bot-analysis-assessment');
+    const actionEl = document.getElementById('ip-bot-analysis-action');
+
+    if (riskEl) {
+        riskEl.classList.remove(
+            'ip-bot-risk-low',
+            'ip-bot-risk-medium',
+            'ip-bot-risk-high'
+        );
+
+        riskEl.classList.add('ip-bot-risk-' + risk);
+        riskEl.innerHTML =
+            '<span class="ip-bot-risk-dot"></span>' +
+            risk.toUpperCase() +
+            ' RISK';
+    }
+
+    const displayType =
+        event.display_pattern ||
+        event.bot_type ||
+        event.bot_signature ||
+        'Automated activity';
+
+    if (typeEl) {
+        typeEl.textContent = displayType;
+    }
+
+    if (ipEl) {
+        ipEl.textContent = event.source_ip_masked || '—';
+    }
+
+    if (userAgentEl) {
+        userAgentEl.textContent = event.user_agent_masked || '—';
+    }
+
+    if (sessionEl) {
+        sessionEl.textContent =
+            event.id
+                ? 'BOT-' + String(event.id)
+                : 'Monitoring session';
+    }
+
+    const reasons = String(event.detection_reason || '')
+        .split(/[+,|;]/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+    const botSignalsDetected = Number(
+        data?.bot_signals_today ??
+        data?.high ??
+        0
+    );
+
+    if (signalsEl) {
+        signalsEl.textContent =
+            botSignalsDetected > 0
+                ? botSignalsDetected + ' detected'
+                : '0 detected';
+    }
+
+    if (observationEl) {
+        if (event.created_at) {
+            try {
+                const raw = String(event.created_at).replace(' ', 'T') + 'Z';
+                const observedAt = new Date(raw);
+
+                if (!Number.isNaN(observedAt.getTime())) {
+                    const now = new Date();
+
+                    const sameDay =
+                        observedAt.getFullYear() === now.getFullYear() &&
+                        observedAt.getMonth() === now.getMonth() &&
+                        observedAt.getDate() === now.getDate();
+
+                    const yesterday = new Date(now);
+                    yesterday.setDate(now.getDate() - 1);
+
+                    const wasYesterday =
+                        observedAt.getFullYear() === yesterday.getFullYear() &&
+                        observedAt.getMonth() === yesterday.getMonth() &&
+                        observedAt.getDate() === yesterday.getDate();
+
+                    const time = observedAt.toLocaleTimeString('en-GB', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    if (sameDay) {
+                        observationEl.textContent = 'Today · ' + time;
+                    } else if (wasYesterday) {
+                        observationEl.textContent = 'Yesterday · ' + time;
+                    } else {
+                        observationEl.textContent =
+                            observedAt.toLocaleDateString('en-GB', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric'
+                            }) +
+                            ' · ' +
+                            time;
+                    }
+                } else {
+                    observationEl.textContent = event.created_at;
+                }
+            } catch (e) {
+                observationEl.textContent = event.created_at;
+            }
+        } else {
+            observationEl.textContent = 'Live monitoring';
+        }
+    }
+
+    if (responseEl) {
+        if (
+            mode === 'pro' &&
+            event.crawler_verified === true &&
+            event.tarpit_status === 'skipped_verified_crawler'
+        ) {
+            responseEl.textContent = 'Tarpit Not Executed';
+        } else if (
+            mode === 'pro' &&
+            event.mitigation_action === 'kraken_tarpit_active'
+        ) {
+            responseEl.textContent = 'Mitigated';
+        } else {
+            responseEl.textContent = 'Monitoring';
+        }
+    }
+
+    if (characteristicsEl) {
+        characteristicsEl.innerHTML = '';
+
+        const evidence = reasons.length
+            ? reasons
+            : [
+                event.bot_signature ||
+                event.bot_type ||
+                'Automated behavior detected'
+            ];
+
+        evidence.forEach(function (reason) {
+            const row = document.createElement('div');
+            row.className = 'ip-bot-evidence-row';
+
+            const icon = document.createElement('div');
+            icon.className = 'ip-bot-evidence-icon';
+            icon.textContent = '▣';
+
+            const copy = document.createElement('div');
+            copy.className = 'ip-bot-evidence-copy';
+
+            const title = document.createElement('strong');
+            title.textContent = reason;
+
+            const desc = document.createElement('span');
+            desc.textContent = getBotSignalDescription(reason);
+
+            copy.appendChild(title);
+            copy.appendChild(desc);
+
+            row.appendChild(icon);
+            row.appendChild(copy);
+
+            characteristicsEl.appendChild(row);
+        });
+    }
+
+    const analysisSummary = getBotAnalysisSummary(
+        reasons,
+        risk,
+        mode,
+        event.mitigation_action
+    );
+
+    if (assessmentEl) {
+        assessmentEl.textContent = analysisSummary.assessment;
+    }
+
+    if (actionEl) {
+        if (
+            mode === 'pro' &&
+            event.crawler_verified === true &&
+            event.tarpit_status === 'skipped_verified_crawler'
+        ) {
+            actionEl.textContent =
+                'Verified crawler detected. KRAKEN tarpit was not executed.';
+        } else {
+            actionEl.textContent = analysisSummary.action;
+        }
+    }
+}
+
 function updateAlertsCard(data) {
+    ironPhantomLatestBotAnalysisData = data;
+
     const alertsCard = document.getElementById('alerts-live-card');
     if (!alertsCard) return;
 
@@ -1604,7 +2127,7 @@ function updateAlertsCard(data) {
         if (badgeEl) badgeEl.textContent = 'MONITOR';
         if (noteEl) noteEl.style.display = 'block';
 
-        row0Label.textContent = 'Bot Signals Today:';
+        row0Label.textContent = 'Total Bot Signals Detected:';
         row0Value.textContent = botSignalsToday;
 
         row1Label.textContent = 'Type:';
@@ -1663,6 +2186,10 @@ function loadAlertsLive() {
     .then(res => res.json())
     .then(res => {
         if (!res.success || !res.data) return;
+
+        console.log('IronPhantom alerts payload:', res.data);
+        console.log('Latest bot event:', res.data.latest_bot_event);
+
         updateAlertsCard(res.data);
     })
     .catch(() => {
@@ -1807,85 +2334,376 @@ function triggerIronPhantomToast(d) {
         document.body.appendChild(container);
     }
 
-    const confidence = Math.round((d.confidence || 0) * 100);
-    const action = d.mitigation?.action || 'none';
-    const actionLabel = formatMitigationLabel(action);
-    const botType = d.bot_type || 'Unknown';
-    const mode = String(d.mode || '').toLowerCase();
-    const riskLevel = String(d.risk_level || '').toLowerCase();
 
-    const mitigationLocked = mode === 'free' && action.toLowerCase().includes('available in pro');
+    // Update notice uses the existing TRUSTED green appearance.
+    // The original bot notification logic remains untouched below.
+    if (d.kind === 'plugin_update') {
+        const toast = document.createElement('div');
+        toast.className = 'ironphantom-cx-toast pro variant-trusted plugin-update-notice';
+        toast.setAttribute('role', 'status');
 
-    let variantClass = 'pro';
-    let attackTitle = 'Automation detected';
-    let attackIcon = '🛡️';
+        const header = document.createElement('div');
+        header.className = 'cx-header';
 
-    if (mitigationLocked) {
-        variantClass = 'free variant-locked';
-        attackTitle = 'Threat detected';
-        attackIcon = '🟣';
-    } else if (action === 'heavy_delay' || riskLevel === 'high') {
-        variantClass = 'pro variant-critical';
-        attackTitle = 'Aggressive Bot Attack';
-        attackIcon = '🔴';
-    } else if (action === 'js_challenge') {
-        variantClass = 'pro variant-challenge';
-        attackTitle = 'Suspicious Automation';
-        attackIcon = '🟠';
-    } else if (action === 'light_delay') {
-        variantClass = 'pro variant-mild';
-        attackTitle = 'Automated Behavior Detected';
-        attackIcon = '🟡';
-    }
+        const iconBox = document.createElement('span');
+        iconBox.className = 'cx-risk-icon cx-icon-trusted';
 
-    let toast = document.createElement('div');
-    toast.className = 'ironphantom-cx-toast ' + variantClass;
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
 
-    toast.innerHTML = `
-        <div class="cx-header">
-            <div class="cx-header-text">
-                <div class="cx-title">CEREBRUS-X</div>
-                <div class="cx-subtitle">${attackTitle}</div>
-            </div>
-            <button class="cx-close-btn" aria-label="Close">×</button>
-        </div>
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '21');
+        svg.setAttribute('height', '21');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
 
-        <div class="cx-body">
-            <div>${attackIcon} <b>${botType}</b> (${confidence}%)</div>
-            <div>⚙ Mitigation: ${actionLabel}</div>
-            ${d.merchant_intelligence?.detection_reason ? `<div>🔍 ${d.merchant_intelligence.detection_reason}</div>` : ''}
-            ${d.merchant_intelligence?.business_impact ? `<div>💼 Impact: ${d.merchant_intelligence.business_impact}</div>` : ''}
-            ${mitigationLocked
-                ? `<div>🔒 Upgrade to Pro to enable automated mitigation</div>`
-                : `<div>🧠 Active defense deployed</div>`
-            }
-        </div>
-    `;
+        const circle = document.createElementNS(ns, 'path');
+        circle.setAttribute('d', 'M20 11a8 8 0 0 0-14-5L4 8');
 
-    container.appendChild(toast);
+        const arrow = document.createElementNS(ns, 'path');
+        arrow.setAttribute('d', 'M4 4v4h4');
 
-    requestAnimationFrame(() => {
-        toast.classList.add('show');
-    });
+        const bottom = document.createElementNS(ns, 'path');
+        bottom.setAttribute('d', 'M4 13a8 8 0 0 0 14 5l2-2');
 
-    const closeBtn = toast.querySelector('.cx-close-btn');
-    if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
+        const bottomArrow = document.createElementNS(ns, 'path');
+        bottomArrow.setAttribute('d', 'M16 16h4v4');
+
+        svg.append(circle, arrow, bottom, bottomArrow);
+        iconBox.appendChild(svg);
+
+        const heading = document.createElement('div');
+        heading.className = 'cx-header-text';
+
+        const title = document.createElement('div');
+        title.className = 'cx-subtitle';
+        title.textContent = 'IronPhantom Update Available';
+
+        heading.appendChild(title);
+
+        const right = document.createElement('div');
+        right.className = 'cx-header-actions';
+
+        const close = document.createElement('button');
+        close.className = 'cx-close-btn';
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Close notification');
+        close.textContent = '\u00d7';
+
+        right.appendChild(close);
+        header.append(iconBox, heading, right);
+
+        const body = document.createElement('div');
+        body.className = 'cx-body';
+
+        const message = document.createElement('div');
+        message.className = 'cx-details';
+        message.textContent =
+            'A new version (' + String(d.version || '') + ') is available.';
+
+        const footer = document.createElement('div');
+        footer.className = 'cx-status-line';
+
+        const link = document.createElement('a');
+        link.className = 'cx-update-link';
+        link.href = d.url;
+        link.textContent = 'View Update';
+
+        footer.appendChild(link);
+        body.append(message, footer);
+        toast.append(header, body);
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => toast.classList.add('show'));
+
+        let closed = false;
+        let timer;
+
+        function dismissUpdate() {
+            if (closed) return;
+            closed = true;
+            clearTimeout(timer);
             toast.classList.remove('show');
             setTimeout(() => toast.remove(), 300);
-        });
+        }
+
+        close.addEventListener('click', dismissUpdate);
+        timer = setTimeout(dismissUpdate, 15000);
+        return;
     }
 
-    setTimeout(() => {
+    const action = String(d.mitigation?.action || 'none');
+    const actionLower = action.toLowerCase();
+    const risk = String(d.risk_level || '').toLowerCase();
+    const mode = String(d.mode || '').toLowerCase();
+    const locked = mode === 'free' && actionLower.includes('available in pro');
+
+    const rawConfidence = Number(d.confidence);
+    const confidence = Number.isFinite(rawConfidence)
+        ? Math.round(Math.max(0, Math.min(1, rawConfidence)) * 100)
+        : null;
+
+    let variant = 'pro';
+    let title = 'Automation Detected';
+    let severity = 'MONITOR';
+
+    if (locked) {
+        variant = 'free variant-locked';
+        title = 'Threat Detected';
+        severity = 'FREE';
+    } else if (actionLower === 'heavy_delay' || risk === 'high') {
+        variant = 'pro variant-critical';
+        title = 'Aggressive Bot Attack';
+        severity = 'HIGH';
+    } else if (actionLower === 'js_challenge' || risk === 'medium') {
+        variant = 'pro variant-challenge';
+        title = 'Suspicious Automation';
+        severity = 'MEDIUM';
+    } else if (actionLower === 'light_delay') {
+        variant = 'pro variant-mild';
+        title = 'Automated Behavior Detected';
+        severity = 'MONITOR';
+    } else if (risk === 'trusted') {
+        variant = 'pro variant-trusted';
+        title = 'Trusted Activity Observed';
+        severity = 'TRUSTED';
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'ironphantom-cx-toast ' + variant;
+    toast.setAttribute('role', 'status');
+
+    const header = document.createElement('div');
+    header.className = 'cx-header';
+
+    const heading = document.createElement('div');
+    heading.className = 'cx-header-text';
+
+    const brand = document.createElement('div');
+    brand.className = 'cx-title';
+    brand.textContent = 'IRONPHANTOM / CEREBRUS-X';
+
+    const subtitle = document.createElement('div');
+    subtitle.className = 'cx-subtitle';
+    subtitle.textContent = title;
+
+    heading.append(subtitle);
+
+    const right = document.createElement('div');
+    right.className = 'cx-header-actions';
+
+    const badge = document.createElement('span');
+    badge.className = 'cx-severity';
+    badge.textContent = severity;
+
+    const close = document.createElement('button');
+    close.className = 'cx-close-btn';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close notification');
+    close.textContent = '\u00d7';
+
+    right.append(badge, close);
+
+    // IronPhantom — Risk icon (local SVG, no external assets)
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    const iconBox = document.createElement('span');
+    iconBox.className = 'cx-risk-icon';
+
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '21');
+    svg.setAttribute('height', '21');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    function addSvgPath(d) {
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', d);
+        svg.appendChild(path);
+    }
+
+    if (risk === 'high') {
+        iconBox.classList.add('cx-icon-high');
+        addSvgPath('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10');
+        addSvgPath('M12 8v5');
+        addSvgPath('M12 17h.01');
+    } else if (risk === 'medium') {
+        iconBox.classList.add('cx-icon-medium');
+        addSvgPath('M7 3H5a2 2 0 0 0-2 2v2');
+        addSvgPath('M17 3h2a2 2 0 0 1 2 2v2');
+        addSvgPath('M7 21H5a2 2 0 0 1-2-2v-2');
+        addSvgPath('M17 21h2a2 2 0 0 0 2-2v-2');
+        addSvgPath('M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5S2 12 2 12');
+        addSvgPath('M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4');
+    } else {
+        iconBox.classList.add('cx-icon-trusted');
+        addSvgPath('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10');
+        addSvgPath('m9 12 2 2 4-4');
+    }
+
+    iconBox.appendChild(svg);
+    header.append(iconBox, heading, right);
+
+
+    const body = document.createElement('div');
+    body.className = 'cx-body';
+
+    const summary = document.createElement('div');
+    summary.className = 'cx-summary';
+
+    const bot = document.createElement('div');
+    const botLabel = document.createElement('span');
+    botLabel.className = 'cx-field-label';
+    botLabel.textContent = 'DETECTION';
+
+    const botValue = document.createElement('strong');
+    botValue.textContent = String(d.bot_type || 'Unknown');
+
+    bot.append(botLabel, botValue);
+
+    const score = document.createElement('div');
+    score.className = 'cx-confidence';
+
+    const scoreLabel = document.createElement('span');
+    scoreLabel.className = 'cx-field-label';
+    scoreLabel.textContent = 'CONFIDENCE';
+
+    const scoreValue = document.createElement('strong');
+    scoreValue.textContent = confidence === null ? 'N/A' : confidence + '%';
+
+    score.append(scoreLabel, scoreValue);
+    summary.append(bot);
+
+    const details = document.createElement('div');
+    details.className = 'cx-details';
+
+    function addDetail(label, value) {
+        if (value === undefined || value === null || value === '') return;
+
+        const line = document.createElement('div');
+        line.className = 'cx-detail-line';
+
+        const name = document.createElement('span');
+        name.className = 'cx-detail-label';
+        name.textContent = label + ': ';
+
+        const text = document.createElement('span');
+        text.textContent = String(value);
+
+        line.append(name, text);
+        details.appendChild(line);
+    }
+
+    const passive = ['none', 'monitor', 'shadow', 'allow', 'log', 'observe', ''].includes(actionLower);
+
+    addDetail('Mitigation', locked ? 'Available in Pro' : formatMitigationLabel(action));
+    addDetail('Detection reason', d.merchant_intelligence?.detection_reason);
+    addDetail('Business impact', d.merchant_intelligence?.business_impact);
+
+    const footer = document.createElement('div');
+    footer.className = 'cx-status-line';
+
+    const status = document.createElement('span');
+    status.textContent = locked
+        ? 'Monitoring · Pro mitigation available'
+        : passive
+            ? 'Monitoring active · No mitigation applied'
+            : 'Mitigation reported: ' + formatMitigationLabel(action);
+
+    footer.appendChild(status);
+    body.append(summary, details, footer);
+    toast.append(header, body);
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    let closed = false;
+    let timer;
+
+    function dismiss() {
+        if (closed) return;
+        closed = true;
+        clearTimeout(timer);
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
-    }, 9000);
+    }
+
+    close.addEventListener('click', dismiss);
+    timer = setTimeout(dismiss, 9000);
 }
 
 /* =========================================================
    CEREBRUS-X — ALERT CARD (REAL EVENTS)
    Source: /api/cerebrusx/status
 ========================================================= */
+
+const IRONPHANTOM_BOT_TOASTS_ENABLED = false;
+
+
+// Update notice: one check per dashboard visit, after a random delay.
+// The server enforces the 24-hour limit per WordPress administrator.
+(function scheduleIronPhantomUpdateNotice() {
+    function start() {
+        if (!window.IronPhantomDashboard) return;
+
+        // Only the main IronPhantom dashboard.
+        // Bot Analysis card is present on this screen.
+        if (!document.getElementById('cerebrusx-card')) return;
+
+        const delay = 30000 + Math.floor(Math.random() * 90001);
+
+        setTimeout(async function () {
+            try {
+                const response = await fetch(IronPhantomDashboard.ajaxurl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type':
+                            'application/x-www-form-urlencoded; charset=UTF-8'
+                    },
+                    body: new URLSearchParams({
+                        action: 'ironphantom_check_update_notice',
+                        nonce: IronPhantomDashboard.nonce
+                    })
+                });
+
+                if (!response.ok) return;
+
+                const result = await response.json();
+
+                if (
+                    result?.success === true &&
+                    result?.data?.available === true
+                ) {
+                    triggerIronPhantomToast({
+                        kind: 'plugin_update',
+                        version: result.data.version,
+                        url: result.data.url
+                    });
+                }
+            } catch (error) {
+                // Never disrupt the dashboard if update checks fail.
+            }
+        }, delay);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start, {once: true});
+    } else {
+        start();
+    }
+})();
+
+
 
 function loadCerebrusXAlert() {
     if (!window.IronPhantomDashboard) return;
@@ -1898,7 +2716,7 @@ function loadCerebrusXAlert() {
         body: new URLSearchParams({
             action: 'ironphantom_get_cerebrusx_status',
             nonce: IronPhantomDashboard.nonce,
-            consume_toast: '1'
+            consume_toast: IRONPHANTOM_BOT_TOASTS_ENABLED ? '1' : '0'
         })
     })
     .then(r => r.json())
@@ -1920,7 +2738,7 @@ function loadCerebrusXAlert() {
         // ============================================================
         
         // ============================================================
-        if (d.show_toast === true) {
+        if (d.show_toast === true && IRONPHANTOM_BOT_TOASTS_ENABLED) {
             if (typeof triggerIronPhantomToast === 'function') {
                 triggerIronPhantomToast(d);
             }
@@ -2483,6 +3301,22 @@ async function loadSensorStatus() {
         }
 
         const enabled = result.data.sensor_enabled === "1";
+
+        const periodFilter = document.getElementById('ip-period-filter');
+        const serverPeriod = String(
+            result.data.transaction_period || ''
+        ).toLowerCase();
+
+        const allowedPeriods = ['24h', '7d', '30d', 'all'];
+
+        if (
+            periodFilter &&
+            allowedPeriods.includes(serverPeriod) &&
+            periodFilter.value !== serverPeriod
+        ) {
+            periodFilter.value = serverPeriod;
+            applyIronPhantomTransactionFilters(true);
+        }
 
         sensorToggle.checked = enabled;
 
@@ -3049,7 +3883,7 @@ function renderBotActivityMiniChart(data) {
 
     container.innerHTML = `
         <div class="ip-mini-chart-heading">
-            BOT ACTIVITY
+            BOT ACTIVITY TODAY
         </div>
 
         <div class="ip-mini-chart-value">
@@ -3219,8 +4053,9 @@ function ironphantomPopup(title, message) {
         overlay.id = 'ip-popup-overlay';
         overlay.style.position = 'fixed';
         overlay.style.inset = '0';
-        overlay.style.background = 'rgba(0, 0, 0, 0.72)';
-        overlay.style.backdropFilter = 'blur(4px)';
+        overlay.style.background = 'rgba(8, 10, 14, 0.10)';
+        overlay.style.backdropFilter = 'none';
+        overlay.style.webkitBackdropFilter = 'none';
         overlay.style.display = 'flex';
         overlay.style.alignItems = 'center';
         overlay.style.justifyContent = 'center';
@@ -3317,86 +4152,194 @@ function ironphantomConfirmPopup(title, message) {
         overlay.id = 'ip-confirm-overlay';
         overlay.style.position = 'fixed';
         overlay.style.inset = '0';
-        overlay.style.background = 'rgba(0, 0, 0, 0.72)';
-        overlay.style.backdropFilter = 'blur(4px)';
+        overlay.style.background = 'rgba(8, 10, 14, 0.10)';
+        overlay.style.backdropFilter = 'none';
+        overlay.style.webkitBackdropFilter = 'none';
         overlay.style.display = 'flex';
         overlay.style.alignItems = 'center';
         overlay.style.justifyContent = 'center';
         overlay.style.zIndex = '999999';
 
         const modal = document.createElement('div');
-        modal.style.width = 'min(460px, calc(100vw - 32px))';
-        modal.style.background = 'linear-gradient(180deg, #0b0b0d 0%, #121216 100%)';
-        modal.style.border = '1px solid rgba(179, 0, 0, 0.35)';
-        modal.style.borderRadius = '18px';
-        modal.style.padding = '24px';
-        modal.style.boxShadow = '0 20px 60px rgba(0,0,0,0.55)';
+        modal.className = 'ip-confirm-modal';
+        modal.style.width = 'min(500px, calc(100vw - 32px))';
+        modal.style.background = 'linear-gradient(180deg, rgba(17, 18, 22, 0.98) 0%, rgba(12, 12, 15, 0.98) 100%)';
+        modal.style.border = '1px solid rgba(132, 22, 45, 0.78)';
+        modal.style.borderRadius = '22px';
+        modal.style.padding = '0';
+        modal.style.overflow = 'hidden';
+        modal.style.boxShadow = '0 24px 64px rgba(0,0,0,0.48), 0 0 24px rgba(132,22,45,0.10)';
         modal.style.color = '#f5f5f5';
         modal.style.fontFamily = 'inherit';
 
+        const okLabel = String(title || '').toLowerCase().includes('selected')
+            ? 'Dismiss Selected'
+            : 'Dismiss Transaction';
+
         modal.innerHTML = `
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+            <div style="
+                padding:20px 24px 16px;
+                background:linear-gradient(90deg, rgba(86, 12, 28, 0.26), rgba(20, 20, 24, 0.10));
+                border-bottom:1px solid rgba(255,255,255,0.06);
+            ">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                    <div style="
+                        width:44px;
+                        height:44px;
+                        border-radius:50%;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        background:rgba(120, 15, 36, 0.17);
+                        border:1px solid rgba(194, 31, 62, 0.55);
+                        box-shadow:inset 0 0 18px rgba(170,20,50,0.12), 0 0 18px rgba(170,20,50,0.08);
+                        color:#ffffff;
+                        font-size:18px;
+                    ">
+                        <svg viewBox="0 0 24 24"
+                             width="20"
+                             height="20"
+                             aria-hidden="true"
+                             style="display:block;">
+                            <path
+                                d="M4 7h16"
+                                fill="none"
+                                stroke="#ffffff"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"
+                                fill="none"
+                                stroke="#ffffff"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12"
+                                fill="none"
+                                stroke="#ffffff"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"
+                            />
+                            <path
+                                d="M10 10.5v6M14 10.5v6"
+                                fill="none"
+                                stroke="#d36a80"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div style="
+                            font-size:11px;
+                            letter-spacing:0.14em;
+                            text-transform:uppercase;
+                            color:#d36a80;
+                            font-weight:800;
+                            margin-bottom:4px;
+                        ">
+                            IronPhantom Confirmation
+                        </div>
+
+                        <div style="
+                            font-size:22px;
+                            font-weight:700;
+                            color:#ffffff;
+                            line-height:1.2;
+                        ">
+                            ${escapeHtml(title)}
+                        </div>
+                    </div>
+                </div>
+
                 <div style="
-                    width:10px;
-                    height:10px;
-                    border-radius:50%;
-                    background:#b30000;
-                    box-shadow:0 0 12px rgba(179,0,0,0.85);
-                "></div>
-                <div style="
-                    font-size:12px;
-                    letter-spacing:0.14em;
-                    text-transform:uppercase;
-                    color:rgba(255,255,255,0.55);
-                    font-weight:700;
+                    font-size:14px;
+                    line-height:1.68;
+                    color:rgba(255,255,255,0.92);
+                    margin-top:10px;
                 ">
-                    IronPhantom Confirmation
+                    ${escapeHtml(message)}
                 </div>
             </div>
 
-            <div style="
-                font-size:19px;
-                font-weight:700;
-                margin-bottom:10px;
-                color:#ffffff;
-            ">
-                ${escapeHtml(title)}
-            </div>
-
-            <div style="
-                font-size:14px;
-                line-height:1.65;
-                color:rgba(255,255,255,0.78);
-                margin-bottom:20px;
-            ">
-                ${escapeHtml(message)}
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button id="ip-confirm-cancel" type="button" style="
-                    background:#1a1a1f;
-                    color:#f0f0f0;
-                    border:1px solid rgba(255,255,255,0.08);
-                    border-radius:12px;
-                    padding:10px 18px;
-                    cursor:pointer;
-                    font-weight:700;
+            <div style="padding:18px 24px 22px;">
+                <div style="
+                    display:flex;
+                    gap:12px;
+                    align-items:flex-start;
+                    padding:14px 15px;
+                    margin-bottom:18px;
+                    border-radius:14px;
+                    background:linear-gradient(180deg, rgba(132,22,45,0.10), rgba(132,22,45,0.04));
+                    border:1px solid rgba(132,22,45,0.22);
                 ">
-                    Cancel
-                </button>
+                    <div style="
+                        width:24px;
+                        height:24px;
+                        min-width:24px;
+                        border-radius:50%;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        background:rgba(132,22,45,0.18);
+                        color:#ffccd5;
+                        font-size:13px;
+                        font-weight:700;
+                    ">!</div>
 
-                <button id="ip-confirm-ok" type="button" style="
-                    background:linear-gradient(180deg, #b30000 0%, #7f0000 100%);
-                    color:#fff;
-                    border:none;
-                    border-radius:12px;
-                    padding:10px 18px;
-                    cursor:pointer;
-                    font-weight:700;
-                    box-shadow:0 8px 20px rgba(179,0,0,0.28);
-                ">
-                    Dismiss
-                </button>
+                    <div>
+                        <div style="
+                            font-size:12px;
+                            font-weight:700;
+                            letter-spacing:0.05em;
+                            text-transform:uppercase;
+                            color:#ffffff;
+                            margin-bottom:5px;
+                        ">
+                            Action warning
+                        </div>
+
+                        <div style="
+                            font-size:13px;
+                            line-height:1.6;
+                            color:rgba(255,255,255,0.90);
+                        ">
+                            This action removes the transaction from the dashboard view and cannot be undone.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+                    <button id="ip-confirm-cancel" type="button" style="
+                        background:rgba(255,255,255,0.03);
+                        color:#ffffff;
+                        border:1px solid rgba(255,255,255,0.10);
+                        border-radius:14px;
+                        padding:11px 18px;
+                        cursor:pointer;
+                        font-weight:700;
+                        min-width:132px;
+                    ">
+                        Keep Transaction
+                    </button>
+
+                    <button id="ip-confirm-ok" type="button" style="
+                        background:linear-gradient(180deg, #8f1835 0%, #651124 100%);
+                        color:#fff;
+                        border:1px solid rgba(194, 60, 94, 0.55);
+                        border-radius:14px;
+                        padding:11px 18px;
+                        cursor:pointer;
+                        font-weight:700;
+                        min-width:170px;
+                        box-shadow:0 10px 24px rgba(132,22,45,0.28);
+                    ">
+                        ${okLabel}
+                    </button>
+                </div>
             </div>
         `;
 
@@ -3417,21 +4360,64 @@ function ironphantomConfirmPopup(title, message) {
     });
 }
 
-/* =========================================================
-   IRONPHANTOM EMPTY PLACEHOLDER TYPEWRITER
-   ---------------------------------------------------------
-   ========================================================= */
+/* Transaction empty state — current filters */
+function updateIronPhantomTransactionEmptyMessage() {
+    const placeholder = document.getElementById('ip-empty-placeholder');
+    if (!placeholder) return;
 
-document.addEventListener("DOMContentLoaded", function () {
-    const titleEl = document.querySelector("#ip-empty-placeholder .empty-title");
+    const title = placeholder.querySelector('.empty-title');
+    const subtitle = placeholder.querySelector('.empty-subtitle');
+    const period = document.getElementById('ip-period-filter');
 
-    if (!titleEl) {
+    const hasAvailable =
+        Array.isArray(ironPhantomAvailableTransactions) &&
+        ironPhantomAvailableTransactions.length > 0;
+
+    if (title && !title.querySelector('#ip-typewriter-text')) {
+        title.innerHTML = `
+            <span id="ip-typewriter-text">No critical transactions detected</span>
+            <span class="ip-typewriter-cursor">|</span>
+        `;
+    }
+
+    if (subtitle) {
+        subtitle.textContent = 'Monitoring active • Real-time analysis enabled';
+    }
+
+    let button = placeholder.querySelector('#ip-empty-show-7d');
+    if (!button) {
+        button = document.createElement('button');
+        button.id = 'ip-empty-show-7d';
+        button.type = 'button';
+        button.className = 'ip-empty-period-button';
+        button.textContent = 'Show last 7 days';
+        button.addEventListener('click', function () {
+            const select = document.getElementById('ip-period-filter');
+            if (!select) return;
+            select.value = '7d';
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        placeholder.appendChild(button);
+    }
+
+    button.hidden = !hasAvailable || period?.value !== '24h';
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    updateIronPhantomTransactionEmptyMessage();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const target = document.getElementById('ip-typewriter-text');
+
+    if (!target) {
         return;
     }
 
     const phrases = [
-        "No critical transactions detected",
-        "IronPhantom Behavioral Technology"
+        'No critical transactions detected',
+        'IronPhantom Behavioral Technology'
     ];
 
     let phraseIndex = 0;
@@ -3440,25 +4426,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const typingSpeed = 65;
     const deletingSpeed = 35;
-
     const holdTime = 300000;
-
-    titleEl.innerHTML = `
-        <span id="ip-typewriter-text">${phrases[0]}</span>
-        <span class="ip-typewriter-cursor">|</span>
-    `;
-
-    const target = document.getElementById("ip-typewriter-text");
-
-    if (!target) {
-        return;
-    }
 
     function typeLoop() {
         const currentPhrase = phrases[phraseIndex];
 
         if (!isDeleting) {
-            target.textContent = currentPhrase.substring(0, charIndex + 1);
+            target.textContent =
+                currentPhrase.substring(0, charIndex + 1);
+
             charIndex++;
 
             if (charIndex >= currentPhrase.length) {
@@ -3471,7 +4447,9 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        target.textContent = currentPhrase.substring(0, charIndex - 1);
+        target.textContent =
+            currentPhrase.substring(0, charIndex - 1);
+
         charIndex--;
 
         if (charIndex <= 0) {
@@ -3523,8 +4501,46 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (periodFilter) {
-        periodFilter.addEventListener('change', function () {
+        periodFilter.addEventListener('change', async function () {
             applyIronPhantomTransactionFilters(true);
+
+            if (typeof IronPhantomDashboard === 'undefined') {
+                return;
+            }
+
+            const period = String(periodFilter.value || '').toLowerCase();
+
+            const allowedPeriods = ['24h', '7d', '30d', 'all'];
+
+            if (!allowedPeriods.includes(period)) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('action', 'ironphantom_save_transaction_period');
+            formData.append('period', period);
+            formData.append('nonce', IronPhantomDashboard.nonce);
+
+            try {
+                const response = await fetch(IronPhantomDashboard.ajaxurl, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result || !result.success) {
+                    console.warn(
+                        '[IronPhantom Dashboard] Unable to save transaction period preference.'
+                    );
+                }
+            } catch (error) {
+                console.warn(
+                    '[IronPhantom Dashboard] Transaction period preference save failed.',
+                    error
+                );
+            }
         });
     }
 });
@@ -3806,3 +4822,578 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 /* END STORE LOCAL TIME */
+
+/* =========================================================
+   Transaction Risk Insight modal - UI open/close
+   ========================================================= */
+
+document.addEventListener('click', function (event) {
+    const openButton = event.target.closest('.ip-risk-info-btn');
+    const modal = document.getElementById('ip-risk-insight-modal');
+
+    if (!modal) {
+        return;
+    }
+
+    if (openButton) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const orderEl = document.getElementById('ip-risk-insight-order');
+        const metaEl = document.getElementById('ip-risk-insight-meta');
+        const scoreEl = document.getElementById('ip-risk-insight-score');
+        const levelEl = document.getElementById('ip-risk-insight-level');
+
+        const orderId = openButton.dataset.riskOrder || '—';
+        const date = openButton.dataset.riskDate || '—';
+        const amount = openButton.dataset.riskAmount || '—';
+        const score = openButton.dataset.riskScore || '0';
+        const level = (openButton.dataset.riskLevel || 'REVIEW').toUpperCase();
+
+        if (orderEl) {
+            orderEl.textContent = `Order #${orderId}`;
+        }
+
+        if (metaEl) {
+            metaEl.textContent = `${date}  ·  ${amount}`;
+        }
+
+        if (levelEl) {
+            levelEl.textContent = `● ${level}`;
+
+            levelEl.classList.remove(
+                'ip-risk-insight-review',
+                'ip-risk-insight-high',
+                'ip-risk-insight-clean'
+            );
+
+            levelEl.classList.add(
+                level === 'HIGH'
+                    ? 'ip-risk-insight-high'
+                    : level === 'CLEAN'
+                        ? 'ip-risk-insight-clean'
+                        : 'ip-risk-insight-review'
+            );
+        }
+
+        const signalsEl = document.getElementById('ip-risk-insight-signals');
+        const meaningEl = document.getElementById('ip-risk-insight-meaning');
+        const actionTextEl = document.getElementById('ip-risk-insight-action-text');
+
+        let reasons = [];
+
+        try {
+            const rawReasons = openButton.dataset.riskReasons || '[]';
+            const parsedReasons = JSON.parse(rawReasons);
+
+            if (Array.isArray(parsedReasons)) {
+                reasons = parsedReasons;
+            } else if (typeof parsedReasons === 'string') {
+                reasons = parsedReasons
+                    .split(/,\s*(?=[🌐📧🔐⚠])/u)
+                    .map(item => item.trim())
+                    .filter(Boolean);
+            }
+        } catch (err) {
+            const rawReasons = openButton.dataset.riskReasons || '';
+
+            reasons = rawReasons
+                .split(/,\s*(?=[🌐📧🔐⚠])/u)
+                .map(item => item.trim())
+                .filter(Boolean);
+        }
+
+        reasons = reasons.filter(reason => {
+            const value = String(reason || '').trim();
+
+            if (!value) {
+                return false;
+            }
+
+            if (/^Country:\s*/i.test(value)) {
+                return false;
+            }
+
+            if (/^IP\s*\+\s*Email\s+Compromised$/i.test(
+                value.replace(/⚠️|⚠/g, '').trim()
+            )) {
+                return false;
+            }
+
+            return true;
+        });
+
+        const buildRiskSignal = (reason) => {
+            const value = String(reason || '').trim();
+
+            let icon = '◈';
+            let title = 'Observed risk signal';
+            let description = value.replace(/^[🌐📧🔐⚠️⚠]\s*/u, '').trim();
+            let tag = 'OBSERVED';
+
+            if (
+                value.includes('🌐') ||
+                /High-Risk IP|Tor|VPN|Proxy/i.test(value)
+            ) {
+                icon = '🌐';
+                title = 'Anonymous or high-risk network detected';
+                description =
+                    'The checkout connection was identified as Tor, VPN, proxy, or another high-risk network.';
+                tag = 'NETWORK';
+            }
+
+            else if (
+                value.includes('📧') ||
+                /^Email found in:/i.test(
+                    value.replace('📧', '').trim()
+                )
+            ) {
+                icon = '✉';
+                title = 'Email exposure detected';
+
+                const details = value
+                    .replace('📧', '')
+                    .replace(/^Email found in:\s*/i, '')
+                    .trim();
+
+                description = details
+                    ? `The customer email appears in known exposure data: ${details}`
+                    : 'The customer email appears in known exposure data.';
+
+                tag = 'EMAIL';
+            }
+
+            else if (
+                value.includes('🔐') ||
+                /Password found in/i.test(value)
+            ) {
+                icon = '🔐';
+                title = 'Credential exposure detected';
+
+                description = value
+                    .replace('🔐', '')
+                    .replace(/^Password found in\s*/i, 'The submitted password appears in ')
+                    .trim();
+
+                if (description && !/[.!?]$/.test(description)) {
+                    description += '.';
+                }
+
+                tag = 'CREDENTIAL';
+            }
+
+            else if (
+                value.includes('⚠️') ||
+                value.includes('⚠')
+            ) {
+                icon = '⚠';
+                title = 'Additional risk indicator';
+                description = value
+                    .replace(/⚠️|⚠/g, '')
+                    .trim();
+                tag = 'OBSERVED';
+            }
+
+            return `
+                <div class="ip-risk-insight-signal">
+                    <div class="ip-risk-insight-signal-icon">
+                        ${icon}
+                    </div>
+
+                    <div class="ip-risk-insight-signal-copy">
+                        <strong>${escapeHtml(title)}</strong>
+                        <span>${escapeHtml(description || 'Risk signal observed during checkout.')}</span>
+                    </div>
+
+                    <span class="ip-risk-insight-level ip-risk-level-low">
+                        ${escapeHtml(tag)}
+                    </span>
+                </div>
+            `;
+        };
+
+        if (signalsEl) {
+            if (reasons.length > 0) {
+                signalsEl.innerHTML = reasons.map(buildRiskSignal).join('');
+            } else {
+                signalsEl.innerHTML = `
+                    <div class="ip-risk-insight-signal">
+                        <div class="ip-risk-insight-signal-icon">✓</div>
+
+                        <div class="ip-risk-insight-signal-copy">
+                            <strong>No additional checkout signals</strong>
+                            <span>No specific risk indicators are available for this transaction.</span>
+                        </div>
+
+                        <span class="ip-risk-insight-level ip-risk-level-low">
+                            INFO
+                        </span>
+                    </div>
+                `;
+            }
+        }
+
+        if (meaningEl) {
+            if (level === 'HIGH') {
+                meaningEl.textContent =
+                    'This transaction shows a stronger concentration of risk indicators than a standard checkout session. The order is not confirmed as fraudulent, but the detected signals justify a higher level of review before fulfillment.';
+            } else if (level === 'CLEAN') {
+                meaningEl.textContent =
+                    'No material risk indicators were identified for this checkout session. This assessment reflects the signals available to IronPhantom at the time of analysis.';
+            } else {
+                meaningEl.textContent =
+                    'Some risk indicators were detected around this transaction. The current evidence suggests caution, but it is not strong enough to classify the order as high risk or confirm fraudulent activity.';
+            }
+        }
+
+        if (actionTextEl) {
+            if (level === 'HIGH') {
+                actionTextEl.textContent =
+                    'Review the order carefully before fulfillment. Use Verify User if additional identity assurance is appropriate.';
+            } else if (level === 'CLEAN') {
+                actionTextEl.textContent =
+                    'No additional action is suggested based on the currently observed signals.';
+            } else {
+                actionTextEl.textContent =
+                    'Review the order context before fulfillment, especially if similar orders, network patterns, or identity signals appear again. Use Verify User if additional identity assurance is appropriate.';
+            }
+        }
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('ip-risk-insight-open');
+        return;
+    }
+
+    const closeButton = event.target.closest(
+        '.ip-risk-insight-close, .ip-risk-insight-dismiss'
+    );
+
+    if (closeButton || event.target.classList.contains('ip-risk-insight-backdrop')) {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('ip-risk-insight-open');
+
+        resetIronPhantomModalPosition(
+            '#ip-risk-insight-modal',
+            '.ip-risk-insight-dialog'
+        );
+    }
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') {
+        return;
+    }
+
+    const modal = document.getElementById('ip-risk-insight-modal');
+
+    if (!modal || !modal.classList.contains('is-open')) {
+        return;
+    }
+
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('ip-risk-insight-open');
+});
+
+
+/* =========================================
+   DESKTOP CUSTOM TRANSACTION FILTERS
+========================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const desktopFilters = document.querySelectorAll('.ip-desktop-filter');
+
+    function closeDesktopFilters(exceptFilter = null) {
+        desktopFilters.forEach(function (filter) {
+
+            if (filter === exceptFilter) {
+                return;
+            }
+
+            const toggle = filter.querySelector('.ip-desktop-filter-toggle');
+            const menu = filter.querySelector('.ip-desktop-filter-menu');
+
+            if (!toggle || !menu) {
+                return;
+            }
+
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    desktopFilters.forEach(function (filter) {
+
+        const selectId = filter.dataset.selectId;
+        const select = document.getElementById(selectId);
+        const toggle = filter.querySelector('.ip-desktop-filter-toggle');
+        const label = filter.querySelector('.ip-desktop-filter-label');
+        const menu = filter.querySelector('.ip-desktop-filter-menu');
+        const options = filter.querySelectorAll('.ip-desktop-filter-option');
+
+        if (!select || !toggle || !label || !menu) {
+            return;
+        }
+
+        function syncCustomFilter() {
+            const selectedOption = select.options[select.selectedIndex];
+
+            if (!selectedOption) {
+                return;
+            }
+
+            label.textContent = selectedOption.textContent;
+
+            options.forEach(function (option) {
+                option.classList.toggle(
+                    'is-selected',
+                    option.dataset.value === select.value
+                );
+            });
+        }
+
+        syncCustomFilter();
+
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            const willOpen = menu.hidden;
+
+            closeDesktopFilters(filter);
+
+            menu.hidden = !willOpen;
+            toggle.setAttribute(
+                'aria-expanded',
+                willOpen ? 'true' : 'false'
+            );
+        });
+
+        options.forEach(function (option) {
+            option.addEventListener('click', function () {
+
+                const value = String(option.dataset.value || '');
+
+                if (!value) {
+                    return;
+                }
+
+                select.value = value;
+                syncCustomFilter();
+
+                menu.hidden = true;
+                toggle.setAttribute('aria-expanded', 'false');
+
+                select.dispatchEvent(
+                    new Event('change', { bubbles: true })
+                );
+            });
+        });
+
+        select.addEventListener('change', syncCustomFilter);
+    });
+
+    document.addEventListener('click', function () {
+        closeDesktopFilters();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeDesktopFilters();
+        }
+    });
+});
+
+
+/* =========================================================
+   Bot Analysis modal - UI open/close
+   ========================================================= */
+
+document.addEventListener('click', function (event) {
+
+    const openButton = event.target.closest('#alerts-live-note');
+    const modal = document.getElementById('ip-bot-analysis-modal');
+
+    if (!modal) {
+        return;
+    }
+
+    if (openButton) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (ironPhantomLatestBotAnalysisData) {
+            populateBotAnalysisModal(
+                ironPhantomLatestBotAnalysisData
+            );
+        }
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+
+        return;
+    }
+
+    const closeButton = event.target.closest('.ip-bot-analysis-close, .ip-bot-analysis-dismiss');
+
+    if (
+        closeButton ||
+        event.target.classList.contains('ip-bot-analysis-backdrop')
+    ) {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+
+        resetIronPhantomModalPosition(
+            '#ip-bot-analysis-modal',
+            '.ip-bot-analysis-dialog'
+        );
+    }
+});
+
+
+document.addEventListener('keydown', function (event) {
+
+    if (event.key !== 'Escape') {
+        return;
+    }
+
+    const modal = document.getElementById('ip-bot-analysis-modal');
+
+    if (!modal || !modal.classList.contains('is-open')) {
+        return;
+    }
+
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+});
+
+
+
+/* =========================================================
+   DRAGGABLE MODALS — desktop only, header handle
+   ========================================================= */
+
+function resetIronPhantomModalPosition(modalSelector, dialogSelector) {
+    const modal = document.querySelector(modalSelector);
+    if (!modal) return;
+
+    const dialog = modal.querySelector(dialogSelector);
+    if (!dialog) return;
+
+    dialog.style.position = '';
+    dialog.style.left = '';
+    dialog.style.top = '';
+    dialog.style.margin = '';
+    dialog.style.transform = '';
+}
+
+function initIronPhantomDraggableModal(modalSelector, dialogSelector, handleSelector) {
+    const modal = document.querySelector(modalSelector);
+    if (!modal) return;
+
+    const dialog = modal.querySelector(dialogSelector);
+    const handle = modal.querySelector(handleSelector);
+
+    if (!dialog || !handle) return;
+
+    let dragging = false;
+
+    let startX = 0;
+    let startY = 0;
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function onMouseMove(event) {
+        if (!dragging) return;
+
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+
+        const rect = dialog.getBoundingClientRect();
+
+        /*
+         * Keep a small part of the modal inside the viewport.
+         */
+        const nextX = offsetX + dx;
+        const nextY = offsetY + dy;
+
+        dialog.style.transform =
+            'translate3d(' + nextX + 'px, ' + nextY + 'px, 0)';
+    }
+
+    function stopDragging() {
+        if (!dragging) return;
+
+        dragging = false;
+        handle.classList.remove('is-dragging');
+
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', stopDragging);
+    }
+
+    handle.addEventListener('mousedown', function (event) {
+
+        if (window.innerWidth <= 768) {
+            return;
+        }
+
+        if (event.button !== 0) {
+            return;
+        }
+
+        /*
+         * Do not start dragging from buttons or controls.
+         */
+        if (
+            event.target.closest(
+                'button, a, input, select, textarea, [role="button"]'
+            )
+        ) {
+            return;
+        }
+
+        dragging = true;
+
+        startX = event.clientX;
+        startY = event.clientY;
+
+        /*
+         * Read the previous translation so repeated drags
+         * continue from the current modal position.
+         */
+        const transform = new DOMMatrix(
+            window.getComputedStyle(dialog).transform
+        );
+
+        offsetX = transform.m41 || 0;
+        offsetY = transform.m42 || 0;
+
+        handle.classList.add('is-dragging');
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', stopDragging);
+
+        event.preventDefault();
+    });
+
+    window.addEventListener('blur', stopDragging);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    initIronPhantomDraggableModal(
+        '#ip-risk-insight-modal',
+        '.ip-risk-insight-dialog',
+        '.ip-risk-insight-header'
+    );
+
+    initIronPhantomDraggableModal(
+        '#ip-bot-analysis-modal',
+        '.ip-bot-analysis-dialog',
+        '.ip-bot-analysis-hero'
+    );
+
+});

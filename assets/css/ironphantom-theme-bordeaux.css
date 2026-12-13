@@ -1941,7 +1941,7 @@ body {
         0 0 24px rgba(185, 28, 28, 0.14),
         inset 0 0 0 1px rgba(255,255,255,0.025);
 
-    animation: ipEmptyIconFloat 3.4s ease-in-out infinite;
+    animation: none;
 }
 
 #ip-empty-placeholder .ip-empty-shield-svg {
@@ -7522,16 +7522,16 @@ body {
     .ip-mobile-tx-actions .ip-row-delete {
         padding: 0 16px !important;
 
-        border: 1px solid rgba(255,255,255,0.18) !important;
+        border: 1px solid rgba(255,72,89,0.48) !important;
 
         background:
             linear-gradient(
                 180deg,
-                rgba(42,42,48,0.96),
-                rgba(27,27,32,0.98)
+                rgba(180,47,67,0.96),
+                rgba(105,18,32,0.98)
             ) !important;
 
-        color: rgba(255,255,255,0.88) !important;
+        color: #ffffff !important;
 
         box-shadow:
             inset 0 1px 0 rgba(255,255,255,0.04),
@@ -9643,3 +9643,5592 @@ body {
     }
 }
 /* END BEHAVIORAL SENSOR — INFO INLINE DESKTOP ONLY */
+
+/* =========================================================
+   Transaction Amount + Risk - compact desktop layout
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    .ip-transactions-table .ip-transaction-amount-wrap {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+        white-space: nowrap !important;
+    }
+
+    .ip-transactions-table .ip-transaction-amount-wrap > span:first-child {
+        flex: 0 0 auto !important;
+        font-weight: 800 !important;
+    }
+
+    .ip-transactions-table .ip-transaction-risk-score {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    .ip-transactions-table .ip-risk-score-title {
+        font-size: 0.72rem !important;
+        font-weight: 700 !important;
+        opacity: 0.72 !important;
+    }
+
+    .ip-transactions-table .ip-risk-score-value {
+        margin-left: 0 !important;
+    }
+
+    .ip-transactions-table .ip-risk-info-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+        padding: 0 !important;
+        margin-left: 2px !important;
+        border: 1px solid rgba(255,255,255,0.18) !important;
+        border-radius: 50% !important;
+        background: rgba(255,255,255,0.05) !important;
+        color: rgba(255,255,255,0.78) !important;
+        font-size: 13px !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+    }
+
+    .ip-transactions-table .ip-risk-info-btn:hover {
+        background: rgba(255,255,255,0.10) !important;
+        border-color: rgba(255,255,255,0.30) !important;
+        color: #ffffff !important;
+    }
+}
+
+/* Risk info button - clearer click affordance */
+@media (min-width: 769px) {
+
+    .ip-transactions-table .ip-risk-info-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border: 1px solid rgba(255,255,255,0.28) !important;
+        border-radius: 6px !important;
+
+        background: rgba(255,255,255,0.09) !important;
+        color: #ffffff !important;
+
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+
+        cursor: pointer !important;
+
+        transition:
+            background 0.16s ease,
+            border-color 0.16s ease,
+            transform 0.16s ease !important;
+    }
+
+    .ip-transactions-table .ip-risk-info-btn:hover {
+        background: rgba(255,255,255,0.17) !important;
+        border-color: rgba(255,255,255,0.50) !important;
+        transform: translateY(-1px) !important;
+    }
+
+    .ip-transactions-table .ip-risk-info-btn:active {
+        transform: translateY(0) scale(0.96) !important;
+    }
+
+    .ip-transactions-table .ip-risk-info-btn:focus-visible {
+        outline: 2px solid rgba(255,255,255,0.75) !important;
+        outline-offset: 2px !important;
+    }
+}
+
+/* =========================================================
+   Transaction Risk Insight modal
+   ========================================================= */
+
+.ip-risk-insight-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.ip-risk-insight-modal.is-open {
+    display: flex;
+}
+
+.ip-risk-insight-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.78);
+    backdrop-filter: blur(6px);
+}
+
+.ip-risk-insight-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(620px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(35, 37, 44, 0.98),
+            rgba(20, 22, 28, 0.99)
+        );
+
+    box-shadow:
+        0 30px 80px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+.ip-risk-insight-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+
+    width: 34px;
+    height: 34px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px;
+
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.82);
+
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.ip-risk-insight-close:hover {
+    background: rgba(255,255,255,0.10);
+    color: #ffffff;
+}
+
+.ip-risk-insight-header {
+    padding: 28px 28px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.ip-risk-insight-eyebrow {
+    margin-bottom: 7px;
+
+    color: rgba(255,255,255,0.48);
+
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ip-risk-insight-header h2 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 1.45rem;
+    line-height: 1.2;
+}
+
+.ip-risk-insight-score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.ip-risk-insight-score-row > strong {
+    color: #ffffff;
+    font-size: 0.95rem;
+}
+
+.ip-risk-insight-badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 9px;
+    border-radius: 999px;
+
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.ip-risk-insight-review {
+    border: 1px solid rgba(255, 193, 7, 0.25);
+    background: rgba(255, 193, 7, 0.09);
+    color: #f6d365;
+}
+
+.ip-risk-insight-content {
+    padding: 24px 28px 26px;
+}
+
+.ip-risk-insight-section + .ip-risk-insight-section {
+    margin-top: 22px;
+}
+
+.ip-risk-insight-section h3 {
+    margin: 0 0 12px;
+
+    color: rgba(255,255,255,0.92);
+
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.ip-risk-insight-signals {
+    display: grid;
+    gap: 10px;
+}
+
+.ip-risk-insight-signal {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 8px;
+
+    padding: 11px 12px;
+
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.025);
+}
+
+.ip-risk-insight-signal-dot {
+    color: #f6d365;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.ip-risk-insight-signal strong {
+    display: block;
+    margin-bottom: 2px;
+
+    color: #ffffff;
+
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.ip-risk-insight-signal span:last-child {
+    display: block;
+
+    color: rgba(255,255,255,0.62);
+
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.ip-risk-insight-explanation,
+.ip-risk-insight-action {
+    padding: 15px 16px;
+
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 11px;
+
+    background: rgba(255,255,255,0.025);
+}
+
+.ip-risk-insight-explanation p,
+.ip-risk-insight-action p {
+    margin: 0;
+
+    color: rgba(255,255,255,0.70);
+
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.ip-risk-insight-action {
+    border-color: rgba(120, 170, 255, 0.12);
+    background: rgba(90, 130, 200, 0.05);
+}
+
+.ip-risk-insight-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 16px 28px 18px;
+
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.ip-risk-insight-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.ip-risk-insight-brand strong {
+    color: rgba(255,255,255,0.86);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+}
+
+.ip-risk-insight-brand span {
+    color: rgba(255,255,255,0.38);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+}
+
+.ip-risk-insight-dismiss {
+    min-height: 38px;
+    padding: 0 16px;
+
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px;
+
+    background: rgba(255,255,255,0.06);
+    color: #ffffff;
+
+    font-size: 0.78rem;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.ip-risk-insight-dismiss:hover {
+    background: rgba(255,255,255,0.11);
+}
+
+@media (max-width: 600px) {
+
+    .ip-risk-insight-modal {
+        padding: 12px;
+    }
+
+    .ip-risk-insight-dialog {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 14px;
+    }
+
+    .ip-risk-insight-header {
+        padding: 22px 18px 18px;
+    }
+
+    .ip-risk-insight-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .ip-risk-insight-score-row {
+        flex-wrap: wrap;
+    }
+
+    .ip-risk-insight-content {
+        padding: 18px;
+    }
+
+    .ip-risk-insight-section + .ip-risk-insight-section {
+        margin-top: 16px;
+    }
+
+    .ip-risk-insight-footer {
+        padding: 14px 18px 16px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ip-risk-insight-brand {
+        justify-content: center;
+    }
+
+    .ip-risk-insight-dismiss {
+        width: 100%;
+    }
+}
+
+body.ip-risk-insight-open {
+    overflow: hidden !important;
+}
+
+/* =========================================================
+   Transaction Risk Insight
+   Match IronPhantom modal design language
+   ========================================================= */
+
+.ip-risk-insight-modal {
+    padding: 24px !important;
+}
+
+.ip-risk-insight-backdrop {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(80, 10, 22, 0.18),
+            rgba(0, 0, 0, 0.82) 70%
+        ) !important;
+
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+}
+
+.ip-risk-insight-dialog {
+    width: min(680px, 100%) !important;
+    max-height: calc(100vh - 48px) !important;
+    overflow: auto !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 31, 0.99),
+            rgba(10, 11, 14, 0.99)
+        ) !important;
+
+    border: 1px solid rgba(132, 22, 45, 0.85) !important;
+    border-radius: 12px !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+}
+
+
+/* CLOSE */
+
+.ip-risk-insight-close {
+    top: 15px !important;
+    right: 17px !important;
+
+    width: 34px !important;
+    height: 34px !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    background: transparent !important;
+    color: #8d939d !important;
+
+    font-size: 25px !important;
+
+    transition:
+        color 0.18s ease,
+        transform 0.18s ease !important;
+}
+
+.ip-risk-insight-close:hover {
+    background: transparent !important;
+    color: #ffffff !important;
+    transform: scale(1.06) !important;
+}
+
+
+/* HEADER */
+
+.ip-risk-insight-header {
+    display: grid !important;
+    grid-template-columns: 52px minmax(0, 1fr) !important;
+    column-gap: 18px !important;
+
+    padding: 25px 58px 22px 26px !important;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(74, 8, 22, 0.30),
+            rgba(20, 20, 24, 0.10)
+        ) !important;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.ip-risk-insight-header::before {
+    content: "◈";
+
+    grid-column: 1 !important;
+    grid-row: 1 / 4 !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    border-radius: 50%;
+
+    background: rgba(120, 15, 36, 0.17);
+    border: 1px solid rgba(194, 31, 62, 0.55);
+
+    box-shadow:
+        inset 0 0 18px rgba(170, 20, 50, 0.12),
+        0 0 18px rgba(170, 20, 50, 0.08);
+
+    color: #d75a72;
+
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.ip-risk-insight-eyebrow,
+.ip-risk-insight-header h2,
+.ip-risk-insight-score-row {
+    grid-column: 2 !important;
+}
+
+.ip-risk-insight-eyebrow {
+    margin: 0 0 4px !important;
+
+    color: #c64a62 !important;
+
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 2px !important;
+}
+
+.ip-risk-insight-header h2 {
+    margin: 0 !important;
+
+    color: #f4f5f7 !important;
+
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px !important;
+}
+
+.ip-risk-insight-score-row {
+    margin-top: 9px !important;
+    gap: 9px !important;
+}
+
+.ip-risk-insight-score-row > strong {
+    color: #eceef2 !important;
+    font-size: 13px !important;
+}
+
+
+/* REVIEW BADGE */
+
+.ip-risk-insight-badge {
+    padding: 4px 8px !important;
+
+    border-radius: 6px !important;
+
+    font-size: 10px !important;
+    font-weight: 800 !important;
+}
+
+.ip-risk-insight-review {
+    border: 1px solid rgba(226, 181, 62, 0.28) !important;
+    background: rgba(226, 181, 62, 0.08) !important;
+    color: #dfbd59 !important;
+}
+
+
+/* CONTENT */
+
+.ip-risk-insight-content {
+    padding: 25px 27px 23px !important;
+}
+
+.ip-risk-insight-section + .ip-risk-insight-section {
+    margin-top: 19px !important;
+}
+
+.ip-risk-insight-section h3 {
+    margin: 0 0 10px !important;
+
+    color: #eceef2 !important;
+
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+
+/* SIGNALS */
+
+.ip-risk-insight-signals {
+    gap: 8px !important;
+}
+
+.ip-risk-insight-signal {
+    grid-template-columns: 12px 1fr !important;
+    gap: 9px !important;
+
+    padding: 11px 12px !important;
+
+    border: 1px solid rgba(255,255,255,0.055) !important;
+    border-radius: 8px !important;
+
+    background: rgba(255,255,255,0.018) !important;
+}
+
+.ip-risk-insight-signal-dot {
+    color: #c64a62 !important;
+    font-size: 15px !important;
+}
+
+.ip-risk-insight-signal strong {
+    color: #eceef2 !important;
+
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+.ip-risk-insight-signal span:last-child {
+    color: #777e89 !important;
+
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+}
+
+
+/* EXPLANATION / ACTION */
+
+.ip-risk-insight-explanation,
+.ip-risk-insight-action {
+    padding: 14px 15px !important;
+
+    border: 1px solid rgba(255,255,255,0.055) !important;
+    border-radius: 8px !important;
+
+    background: rgba(255,255,255,0.018) !important;
+}
+
+.ip-risk-insight-action {
+    border-left: 2px solid rgba(198, 74, 98, 0.65) !important;
+}
+
+.ip-risk-insight-explanation p,
+.ip-risk-insight-action p {
+    color: #9197a1 !important;
+
+    font-size: 11px !important;
+    line-height: 1.55 !important;
+}
+
+
+/* FOOTER */
+
+.ip-risk-insight-footer {
+    padding: 15px 27px 17px !important;
+
+    border-top: 1px solid rgba(255,255,255,0.055) !important;
+
+    background: rgba(0,0,0,0.10) !important;
+}
+
+.ip-risk-insight-brand strong {
+    color: #dfe1e5 !important;
+
+    font-size: 11px !important;
+    letter-spacing: 0.7px !important;
+}
+
+.ip-risk-insight-brand span {
+    color: #777e89 !important;
+
+    font-size: 10px !important;
+}
+
+
+/* CLOSE BUTTON */
+
+.ip-risk-insight-dismiss {
+    min-height: 38px !important;
+    padding: 0 18px !important;
+
+    border: 1px solid rgba(132, 22, 45, 0.70) !important;
+    border-radius: 7px !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(112, 20, 39, 0.82),
+            rgba(72, 12, 25, 0.92)
+        ) !important;
+
+    color: #ffffff !important;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+
+.ip-risk-insight-dismiss:hover {
+    border-color: rgba(190, 47, 75, 0.9) !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(135, 25, 48, 0.92),
+            rgba(87, 14, 29, 0.98)
+        ) !important;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ip-risk-insight-modal {
+        padding: 12px !important;
+    }
+
+    .ip-risk-insight-dialog {
+        width: calc(100vw - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
+    }
+
+    .ip-risk-insight-header {
+        grid-template-columns: 42px minmax(0, 1fr) !important;
+        column-gap: 12px !important;
+
+        padding: 18px 45px 17px 16px !important;
+    }
+
+    .ip-risk-insight-header::before {
+        width: 42px !important;
+        height: 42px !important;
+
+        font-size: 18px !important;
+    }
+
+    .ip-risk-insight-header h2 {
+        font-size: 18px !important;
+    }
+
+    .ip-risk-insight-score-row {
+        flex-wrap: wrap !important;
+        margin-top: 7px !important;
+    }
+
+    .ip-risk-insight-content {
+        padding: 17px 16px !important;
+    }
+
+    .ip-risk-insight-footer {
+        padding: 13px 16px 15px !important;
+    }
+}
+
+/* =========================================================
+   Risk Insight - image-inspired cleaner panel
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    .ip-risk-insight-signals {
+        gap: 6px !important;
+    }
+
+    .ip-risk-insight-signal {
+        padding: 8px 2px !important;
+        border: 0 !important;
+        border-bottom: 1px solid rgba(255,255,255,0.055) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    .ip-risk-insight-signal:last-child {
+        border-bottom: 0 !important;
+    }
+
+    .ip-risk-insight-explanation,
+    .ip-risk-insight-action {
+        padding: 13px 14px !important;
+        border-radius: 10px !important;
+        background: rgba(255,255,255,0.025) !important;
+    }
+
+    .ip-risk-insight-explanation {
+        border: 1px solid rgba(255,255,255,0.055) !important;
+    }
+
+    .ip-risk-insight-action {
+        border: 1px solid rgba(198,74,98,0.16) !important;
+        border-left: 2px solid rgba(198,74,98,0.60) !important;
+    }
+
+    .ip-risk-insight-section + .ip-risk-insight-section {
+        margin-top: 16px !important;
+    }
+
+}
+
+/* Risk Insight - stronger text contrast */
+
+.ip-risk-insight-signal strong,
+.ip-risk-insight-section h3,
+.ip-risk-insight-header h2,
+.ip-risk-insight-score-row > strong {
+    color: #ffffff !important;
+}
+
+.ip-risk-insight-signal span:last-child,
+.ip-risk-insight-explanation p,
+.ip-risk-insight-action p,
+.ip-risk-insight-brand span {
+    color: rgba(255,255,255,0.88) !important;
+}
+
+.ip-risk-insight-eyebrow {
+    color: #e66a82 !important;
+}
+
+.ip-risk-insight-brand strong {
+    color: #ffffff !important;
+}
+
+/* Mobile transaction risk - compact indicator + chevron */
+@media (max-width: 768px) {
+
+    .ip-mobile-tx-status-row {
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        margin-top: 6px !important;
+    }
+
+    .ip-mobile-risk-compact {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    .ip-mobile-risk-dot {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        font-size: 11px !important;
+        line-height: 1 !important;
+    }
+
+    .ip-mobile-risk-chevron {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+
+        padding: 0 !important;
+
+        border: 1px solid rgba(255,255,255,0.22) !important;
+        border-radius: 7px !important;
+
+        background: rgba(255,255,255,0.07) !important;
+        color: #ffffff !important;
+
+        font-size: 20px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+
+        cursor: pointer !important;
+    }
+
+    .ip-mobile-risk-chevron:active {
+        background: rgba(255,255,255,0.14) !important;
+        transform: scale(0.96) !important;
+    }
+}
+
+/* Mobile amount + risk indicator inline */
+@media (max-width: 768px) {
+
+    .ip-mobile-tx-amount-block {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 7px !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+    }
+
+    .ip-mobile-tx-amount {
+        display: inline-flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+    }
+
+    .ip-mobile-risk-compact {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        margin: 0 !important;
+    }
+
+    .ip-mobile-tx-status-row {
+        display: none !important;
+    }
+}
+
+/* =========================================================
+   Transaction Risk Insight - image matched layout
+   ========================================================= */
+
+.ip-risk-insight-dialog {
+    width: min(620px, calc(100vw - 40px)) !important;
+    max-width: 620px !important;
+    border-radius: 14px !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(18, 24, 34, 0.99),
+            rgba(12, 18, 27, 0.99)
+        ) !important;
+
+    border: 1px solid rgba(95, 115, 145, 0.42) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0,0,0,0.62),
+        inset 0 1px 0 rgba(255,255,255,0.035) !important;
+}
+
+
+/* HEADER */
+
+.ip-risk-insight-header {
+    display: block !important;
+    padding: 20px 20px 15px !important;
+
+    background: transparent !important;
+    border-bottom: 0 !important;
+}
+
+.ip-risk-insight-header::before {
+    display: none !important;
+}
+
+.ip-risk-insight-title-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+
+    padding-bottom: 14px !important;
+    margin-bottom: 14px !important;
+
+    border-bottom: 1px solid rgba(255,255,255,0.075) !important;
+}
+
+.ip-risk-insight-title-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 28px !important;
+    height: 28px !important;
+
+    font-size: 20px !important;
+}
+
+.ip-risk-insight-header h2 {
+    color: #ffffff !important;
+    font-size: 19px !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+}
+
+
+/* SUMMARY */
+
+.ip-risk-insight-summary-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 220px !important;
+    align-items: center !important;
+    gap: 18px !important;
+}
+
+.ip-risk-insight-order {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+}
+
+.ip-risk-insight-order strong {
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 750 !important;
+}
+
+.ip-risk-insight-order span {
+    color: rgba(255,255,255,0.78) !important;
+    font-size: 12px !important;
+}
+
+.ip-risk-insight-score-card {
+    padding: 11px 14px !important;
+
+    border: 1px solid rgba(221, 167, 46, 0.72) !important;
+    border-radius: 10px !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(82, 65, 23, 0.26),
+            rgba(28, 27, 22, 0.20)
+        ) !important;
+}
+
+.ip-risk-insight-score-card > span {
+    display: block !important;
+
+    color: rgba(255,255,255,0.80) !important;
+    font-size: 11px !important;
+}
+
+.ip-risk-insight-score-card > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+
+    margin-top: 4px !important;
+}
+
+.ip-risk-insight-score-card strong {
+    color: #ffc43d !important;
+    font-size: 29px !important;
+    line-height: 1 !important;
+}
+
+.ip-risk-insight-review {
+    border: 0 !important;
+    background: transparent !important;
+    color: #ffc43d !important;
+
+    font-size: 12px !important;
+}
+
+
+/* CONTENT */
+
+.ip-risk-insight-content {
+    padding: 0 20px 18px !important;
+}
+
+.ip-risk-insight-panel {
+    margin-top: 12px !important;
+    padding: 12px 13px !important;
+
+    border: 1px solid rgba(95,115,145,0.28) !important;
+    border-radius: 10px !important;
+
+    background: rgba(255,255,255,0.018) !important;
+}
+
+.ip-risk-insight-panel-title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+
+    margin-bottom: 10px !important;
+}
+
+.ip-risk-insight-panel-title > span {
+    color: #ffffff !important;
+    font-size: 15px !important;
+}
+
+.ip-risk-insight-panel-title h3 {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+
+/* SIGNAL ROWS */
+
+.ip-risk-insight-signals {
+    display: grid !important;
+    gap: 0 !important;
+}
+
+.ip-risk-insight-signal {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0,1fr) auto !important;
+    align-items: center !important;
+    gap: 10px !important;
+
+    padding: 8px 0 !important;
+
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,0.055) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+.ip-risk-insight-signal:last-child {
+    border-bottom: 0 !important;
+}
+
+.ip-risk-insight-signal-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 30px !important;
+    height: 30px !important;
+
+    font-size: 20px !important;
+}
+
+.ip-risk-insight-signal-copy strong {
+    display: block !important;
+
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+.ip-risk-insight-signal-copy span {
+    display: block !important;
+
+    margin-top: 2px !important;
+
+    color: rgba(255,255,255,0.82) !important;
+    font-size: 10.5px !important;
+    line-height: 1.4 !important;
+}
+
+.ip-risk-insight-level {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    min-width: 54px !important;
+    padding: 4px 7px !important;
+
+    border-radius: 5px !important;
+
+    font-size: 9px !important;
+    font-weight: 800 !important;
+}
+
+.ip-risk-level-medium {
+    background: #e3a526 !important;
+    color: #17130a !important;
+}
+
+.ip-risk-level-low {
+    background: #8192a8 !important;
+    color: #0c1118 !important;
+}
+
+
+/* EXPLANATION */
+
+.ip-risk-insight-explanation p,
+.ip-risk-insight-action p {
+    margin: 0 !important;
+
+    color: rgba(255,255,255,0.92) !important;
+    font-size: 11px !important;
+    line-height: 1.52 !important;
+}
+
+
+/* FOOTER */
+
+.ip-risk-insight-footer {
+    justify-content: flex-end !important;
+
+    padding: 0 20px 18px !important;
+
+    border-top: 0 !important;
+    background: transparent !important;
+}
+
+.ip-risk-insight-dismiss {
+    min-height: 36px !important;
+    padding: 0 15px !important;
+
+    border: 1px solid rgba(126,145,171,0.52) !important;
+    border-radius: 7px !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(54,67,84,0.90),
+            rgba(36,47,61,0.96)
+        ) !important;
+
+    color: #ffffff !important;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ip-risk-insight-dialog {
+        width: calc(100vw - 22px) !important;
+        max-height: calc(100dvh - 22px) !important;
+    }
+
+    .ip-risk-insight-header {
+        padding: 16px 15px 12px !important;
+    }
+
+    .ip-risk-insight-summary-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .ip-risk-insight-score-card {
+        width: 100% !important;
+    }
+
+    .ip-risk-insight-content {
+        padding: 0 15px 14px !important;
+    }
+
+    .ip-risk-insight-signal {
+        grid-template-columns: 30px minmax(0,1fr) auto !important;
+        gap: 8px !important;
+    }
+
+    .ip-risk-insight-footer {
+        padding: 0 15px 15px !important;
+    }
+}
+
+/* =========================================================
+   Transaction Risk Insight
+   Match Identity Verification Policy modal shell
+   ========================================================= */
+
+.ip-risk-insight-dialog {
+    position: relative !important;
+    z-index: 1 !important;
+
+    width: min(680px, 100%) !important;
+    max-width: 680px !important;
+    overflow: hidden !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 31, 0.99),
+            rgba(10, 11, 14, 0.99)
+        ) !important;
+
+    border: 1px solid rgba(132, 22, 45, 0.85) !important;
+    border-radius: 12px !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+}
+
+
+/* CLOSE */
+
+.ip-risk-insight-close {
+    position: absolute !important;
+    top: 15px !important;
+    right: 17px !important;
+    z-index: 3 !important;
+
+    width: 34px !important;
+    height: 34px !important;
+
+    border: 0 !important;
+    background: transparent !important;
+    color: #8d939d !important;
+
+    font-size: 25px !important;
+    line-height: 1 !important;
+
+    cursor: pointer !important;
+
+    transition:
+        color 0.18s ease,
+        transform 0.18s ease !important;
+}
+
+.ip-risk-insight-close:hover {
+    color: #ffffff !important;
+    transform: scale(1.06) !important;
+}
+
+
+/* HEADER */
+
+.ip-risk-insight-header {
+    display: block !important;
+
+    padding: 25px 58px 22px 26px !important;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(74, 8, 22, 0.30),
+            rgba(20, 20, 24, 0.10)
+        ) !important;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.ip-risk-insight-title-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 18px !important;
+
+    padding: 0 !important;
+    margin: 0 0 18px !important;
+
+    border: 0 !important;
+}
+
+.ip-risk-insight-title-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 52px !important;
+    height: 52px !important;
+    flex: 0 0 52px !important;
+
+    border-radius: 50% !important;
+
+    background: rgba(120, 15, 36, 0.17) !important;
+    border: 1px solid rgba(194, 31, 62, 0.55) !important;
+
+    box-shadow:
+        inset 0 0 18px rgba(170, 20, 50, 0.12),
+        0 0 18px rgba(170, 20, 50, 0.08) !important;
+
+    font-size: 23px !important;
+}
+
+.ip-risk-insight-title-row::after {
+    content: "TRANSACTION ANALYSIS";
+
+    position: absolute;
+    margin-left: 70px;
+    margin-top: -33px;
+
+    color: #c64a62;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.ip-risk-insight-header h2 {
+    margin: 0 !important;
+
+    color: #f4f5f7 !important;
+
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px !important;
+}
+
+
+/* SUMMARY */
+.ip-risk-insight-summary-grid {
+    margin-top: 6px !important;
+}
+
+
+/* CONTENT */
+
+.ip-risk-insight-content {
+    padding: 25px 27px 23px !important;
+}
+
+
+/* FOOTER */
+
+.ip-risk-insight-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+
+    padding: 17px 26px !important;
+
+    background: rgba(5, 6, 8, 0.50) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.055) !important;
+}
+
+
+/* CLOSE BUTTON */
+
+.ip-risk-insight-dismiss {
+    min-height: 34px !important;
+    padding: 0 17px !important;
+
+    border-radius: 4px !important;
+
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.6px !important;
+    text-transform: uppercase !important;
+
+    cursor: pointer !important;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .ip-risk-insight-dialog {
+        width: calc(100vw - 24px) !important;
+        max-width: none !important;
+    }
+
+    .ip-risk-insight-header {
+        padding: 18px 45px 17px 16px !important;
+    }
+
+    .ip-risk-insight-title-row {
+        gap: 12px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .ip-risk-insight-title-icon {
+        width: 42px !important;
+        height: 42px !important;
+        flex: 0 0 42px !important;
+
+        font-size: 18px !important;
+    }
+
+    .ip-risk-insight-title-row::after {
+        margin-left: 54px !important;
+        margin-top: -29px !important;
+
+        font-size: 9px !important;
+    }
+
+    .ip-risk-insight-header h2 {
+        font-size: 18px !important;
+    }
+
+    .ip-risk-insight-content {
+        padding: 17px 16px !important;
+    }
+
+    .ip-risk-insight-footer {
+        padding: 13px 16px 15px !important;
+    }
+}
+
+
+/* =========================================================
+   TRANSACTION RISK INSIGHT
+   Compact rectangular layout like Advanced Identity Protection
+   ========================================================= */
+
+#ip-risk-insight-modal .ip-risk-insight-dialog {
+    width: 100% !important;
+    max-width: 520px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-header {
+    padding-top: 18px !important;
+    padding-bottom: 16px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-content {
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-panel {
+    margin-top: 8px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-signal {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-explanation,
+#ip-risk-insight-modal .ip-risk-insight-action {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-footer {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+}
+
+@media (max-width: 768px) {
+    #ip-risk-insight-modal .ip-risk-insight-dialog {
+        max-width: 100% !important;
+    }
+}
+
+/* =========================================================
+   TRANSACTION RISK INSIGHT
+   Horizontal compact layout
+   Same proportions as Advanced Identity Protection
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    /* Wider, lower dialog */
+    #ip-risk-insight-modal .ip-risk-insight-dialog {
+        width: 100% !important;
+        max-width: 720px !important;
+    }
+
+    /* Compact header */
+    #ip-risk-insight-modal .ip-risk-insight-header {
+        padding-top: 18px !important;
+        padding-bottom: 15px !important;
+    }
+
+    /* Order + score stay horizontal */
+    #ip-risk-insight-modal .ip-risk-insight-summary-grid {
+        grid-template-columns: minmax(0, 1fr) 210px !important;
+        gap: 18px !important;
+    }
+
+    /* Main content becomes a 2-column grid */
+    #ip-risk-insight-modal .ip-risk-insight-content {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+
+        padding-top: 14px !important;
+        padding-bottom: 14px !important;
+    }
+
+    /* Signals occupy full width */
+    #ip-risk-insight-modal .ip-risk-insight-signals-panel {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+    }
+
+    /* Four signals arranged 2 x 2 */
+    #ip-risk-insight-modal .ip-risk-insight-signals {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0 14px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal {
+        min-width: 0 !important;
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+    }
+
+    /* Bottom two panels side by side */
+    #ip-risk-insight-modal .ip-risk-insight-explanation,
+    #ip-risk-insight-modal .ip-risk-insight-action {
+        grid-column: auto !important;
+        margin: 0 !important;
+
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel-title {
+        margin-bottom: 7px !important;
+    }
+
+    /* Compact footer like Advanced Identity Protection */
+    #ip-risk-insight-modal .ip-risk-insight-footer {
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+    }
+}
+
+
+/* Mobile stays vertical */
+@media (max-width: 768px) {
+
+    #ip-risk-insight-modal .ip-risk-insight-dialog {
+        width: calc(100vw - 24px) !important;
+        max-width: 100% !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-content {
+        display: block !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signals {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-explanation,
+    #ip-risk-insight-modal .ip-risk-insight-action {
+        margin-top: 10px !important;
+    }
+}
+
+/* =========================================================
+   TRANSACTION RISK INSIGHT
+   Mobile compact layout
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #ip-risk-insight-modal {
+        padding: 8px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-dialog {
+        width: calc(100vw - 16px) !important;
+        max-width: none !important;
+
+        max-height: calc(100dvh - 16px) !important;
+
+        border-radius: 10px !important;
+        overflow-y: auto !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-header {
+        padding: 14px 38px 12px 13px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-title-row {
+        gap: 9px !important;
+        margin-bottom: 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-title-icon {
+        width: 36px !important;
+        height: 36px !important;
+        flex: 0 0 36px !important;
+
+        font-size: 16px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-header h2 {
+        font-size: 16px !important;
+        line-height: 1.2 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-summary-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-order strong {
+        font-size: 14px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-order span {
+        font-size: 11px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-score-card {
+        padding: 8px 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-score-card strong {
+        font-size: 24px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-content {
+        display: block !important;
+        padding: 10px 12px 12px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel {
+        margin-top: 8px !important;
+        padding: 9px 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel-title {
+        margin-bottom: 7px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel-title h3 {
+        font-size: 12px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signals {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal {
+        grid-template-columns: 28px minmax(0, 1fr) auto !important;
+        gap: 7px !important;
+
+        padding: 6px 0 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal-icon {
+        width: 26px !important;
+        height: 26px !important;
+
+        font-size: 16px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal-copy strong {
+        font-size: 11px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal-copy span {
+        font-size: 10px !important;
+        line-height: 1.35 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-level {
+        min-width: 48px !important;
+        padding: 3px 6px !important;
+
+        font-size: 8px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-explanation,
+    #ip-risk-insight-modal .ip-risk-insight-action {
+        margin-top: 8px !important;
+
+        padding: 9px 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-explanation p,
+    #ip-risk-insight-modal .ip-risk-insight-action p {
+        font-size: 10.5px !important;
+        line-height: 1.42 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-footer {
+        padding: 10px 12px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-dismiss {
+        min-height: 32px !important;
+        padding: 0 13px !important;
+
+        font-size: 9px !important;
+    }
+}
+
+/* =========================================================
+   TRANSACTION RISK INSIGHT
+   Final compact mobile layout
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #ip-risk-insight-modal {
+        align-items: flex-start !important;
+        justify-content: center !important;
+        padding: 8px !important;
+        overflow-y: auto !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-dialog {
+        width: calc(100vw - 16px) !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 auto !important;
+
+        overflow: hidden !important;
+
+        border-radius: 10px !important;
+    }
+
+    /* Header must remain visible */
+    #ip-risk-insight-modal .ip-risk-insight-header {
+        display: block !important;
+        padding: 14px 40px 12px 14px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-title-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-title-icon {
+        width: 38px !important;
+        height: 38px !important;
+        flex: 0 0 38px !important;
+
+        font-size: 17px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-header h2 {
+        display: block !important;
+        margin: 0 !important;
+
+        font-size: 16px !important;
+        line-height: 1.2 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-title-row::after {
+        content: "TRANSACTION ANALYSIS" !important;
+
+        position: absolute !important;
+        margin-left: 48px !important;
+        margin-top: -26px !important;
+
+        font-size: 8px !important;
+        letter-spacing: 1.4px !important;
+    }
+
+    /* Order + score on one compact row */
+    #ip-risk-insight-modal .ip-risk-insight-summary-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 145px !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-order {
+        gap: 3px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-order strong {
+        font-size: 13px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-order span {
+        font-size: 9.5px !important;
+        white-space: nowrap !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-score-card {
+        padding: 7px 9px !important;
+        border-radius: 8px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-score-card > span {
+        font-size: 9px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-score-card > div {
+        margin-top: 2px !important;
+        gap: 5px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-score-card strong {
+        font-size: 21px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-review {
+        font-size: 9px !important;
+    }
+
+    /* Main content */
+    #ip-risk-insight-modal .ip-risk-insight-content {
+        display: block !important;
+        padding: 10px 12px 12px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel {
+        margin-top: 7px !important;
+        padding: 8px 9px !important;
+
+        border-radius: 7px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel-title {
+        margin-bottom: 5px !important;
+        gap: 6px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-panel-title h3 {
+        font-size: 11px !important;
+    }
+
+    /* Signals */
+    #ip-risk-insight-modal .ip-risk-insight-signals {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal {
+        grid-template-columns: 24px minmax(0, 1fr) auto !important;
+        gap: 7px !important;
+
+        padding: 5px 0 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal-icon {
+        width: 22px !important;
+        height: 22px !important;
+
+        font-size: 14px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal-copy strong {
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-signal-copy span {
+        margin-top: 1px !important;
+
+        font-size: 8.8px !important;
+        line-height: 1.3 !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-level {
+        min-width: 43px !important;
+        padding: 3px 5px !important;
+
+        font-size: 7px !important;
+    }
+
+    /* Explanation / action */
+    #ip-risk-insight-modal .ip-risk-insight-explanation,
+    #ip-risk-insight-modal .ip-risk-insight-action {
+        margin-top: 7px !important;
+        padding: 8px 9px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-explanation p,
+    #ip-risk-insight-modal .ip-risk-insight-action p {
+        font-size: 9px !important;
+        line-height: 1.35 !important;
+    }
+
+    /* Footer like other IronPhantom modals */
+    #ip-risk-insight-modal .ip-risk-insight-footer {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        padding: 10px 12px !important;
+        gap: 10px !important;
+    }
+
+    #ip-risk-insight-modal .ip-policy-brand {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 1px !important;
+    }
+
+    #ip-risk-insight-modal .ip-policy-brand strong {
+        font-size: 9px !important;
+    }
+
+    #ip-risk-insight-modal .ip-policy-brand span {
+        font-size: 6px !important;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-dismiss {
+        width: auto !important;
+        min-width: 70px !important;
+        min-height: 31px !important;
+
+        padding: 0 12px !important;
+
+        font-size: 8px !important;
+    }
+}
+
+/* =========================================================
+   Desktop risk details button - yellow chevron
+   ========================================================= */
+.ip-risk-compact .ip-risk-info-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    padding: 0 !important;
+    margin-left: 6px !important;
+
+    border: 1px solid rgba(255, 210, 90, 0.95) !important;
+    border-radius: 999px !important;
+
+    background: linear-gradient(180deg, #f0c94b 0%, #d8a91f 100%) !important;
+    color: #ffffff !important;
+
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+
+    cursor: pointer !important;
+    box-shadow:
+        0 6px 16px rgba(216, 169, 31, 0.28),
+        inset 0 1px 0 rgba(255,255,255,0.22) !important;
+
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        filter 0.18s ease !important;
+}
+
+.ip-risk-compact .ip-risk-info-btn:hover {
+    transform: translateY(-1px) !important;
+    filter: brightness(1.05) !important;
+    box-shadow:
+        0 8px 18px rgba(216, 169, 31, 0.34),
+        inset 0 1px 0 rgba(255,255,255,0.24) !important;
+}
+
+.ip-risk-compact .ip-risk-info-btn:focus,
+.ip-risk-compact .ip-risk-info-btn:active {
+    color: #ffffff !important;
+    outline: none !important;
+}
+
+/* Mobile: keep existing chevron style unchanged */
+.ip-mobile-risk-compact .ip-risk-info-btn,
+.ip-mobile-risk-compact .ip-mobile-risk-chevron {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    margin-left: 4px !important;
+}
+
+/* Desktop Risk Insight trigger - compact yellow button */
+@media (min-width: 769px) {
+
+    .ip-risk-compact .ip-risk-info-btn {
+        width: 26px !important;
+        height: 22px !important;
+        min-width: 26px !important;
+
+        padding: 0 !important;
+        margin-left: 5px !important;
+
+        border: 1px solid rgba(238, 190, 55, 0.95) !important;
+        border-radius: 5px !important;
+
+        background:
+            linear-gradient(
+                180deg,
+                #e6bb3d,
+                #bd8d17
+            ) !important;
+
+        color: #ffffff !important;
+
+        font-size: 16px !important;
+        font-weight: 900 !important;
+        line-height: 1 !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.18),
+            0 2px 5px rgba(0,0,0,0.22) !important;
+    }
+
+    .ip-risk-compact .ip-risk-info-btn:hover {
+        background:
+            linear-gradient(
+                180deg,
+                #f0c94c,
+                #ca991c
+            ) !important;
+
+        border-color: #f0c94c !important;
+
+        transform: translateY(-1px) !important;
+    }
+}
+
+/* =========================================================
+   DESKTOP — Allow Verify User dropdown outside table bounds
+   ========================================================= */
+@media (min-width: 769px) {
+
+    .ip-transactions-table {
+        overflow: visible !important;
+    }
+
+    .ip-transactions-table td.transaction-action,
+    .ip-transactions-table .ip-row-actions,
+    .ip-transactions-table .ip-verify-split {
+        overflow: visible !important;
+        position: relative;
+    }
+
+    .ip-transactions-table .ip-verify-dropdown-menu {
+        z-index: 10050 !important;
+    }
+}
+
+
+
+/* =========================================
+   DESKTOP CUSTOM TRANSACTION FILTERS
+========================================= */
+
+.ip-desktop-filter {
+    display: none;
+}
+
+@media (min-width: 769px) {
+
+    /* Native selects remain the source of truth, but are not rendered on desktop */
+    #ip-risk-filter,
+    #ip-period-filter {
+        display: none;
+    }
+
+    .ip-desktop-filter {
+        position: relative;
+        display: block;
+        flex: 0 0 auto;
+        min-width: 130px;
+    }
+
+    .ip-desktop-filter[data-select-id="ip-period-filter"] {
+        min-width: 150px;
+    }
+
+    .ip-desktop-filter-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        height: 38px;
+        margin: 0;
+        padding: 0 10px 0 12px;
+        border: 1px solid rgba(255,255,255,0.11);
+        border-radius: 9px;
+        background: #ffffff;
+        color: #202126;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        box-sizing: border-box;
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.04),
+            0 5px 14px rgba(0,0,0,0.10);
+        transition:
+            border-color 0.20s ease,
+            box-shadow 0.20s ease;
+    }
+
+    .ip-desktop-filter-toggle:hover {
+        border-color: rgba(255,255,255,0.22);
+    }
+
+    .ip-desktop-filter-toggle:focus,
+    .ip-desktop-filter-toggle[aria-expanded="true"] {
+        outline: none;
+        border-color: rgba(180,47,67,0.62);
+        box-shadow:
+            0 0 0 1px rgba(180,47,67,0.08),
+            0 0 16px rgba(180,47,67,0.08);
+    }
+
+    .ip-desktop-filter-toggle .dashicons {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+        line-height: 16px;
+        transition: transform 0.18s ease;
+    }
+
+    .ip-desktop-filter-toggle[aria-expanded="true"] .dashicons {
+        transform: rotate(180deg);
+    }
+
+    .ip-desktop-filter-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 10060;
+        width: 100%;
+        min-width: max-content;
+        padding: 5px;
+        border: 1px solid rgba(0,0,0,0.10);
+        border-radius: 9px;
+        background: #ffffff;
+        box-sizing: border-box;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+    }
+
+    .ip-desktop-filter-menu[hidden] {
+        display: none;
+    }
+
+    .ip-desktop-filter-option {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #202126;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: left;
+        white-space: nowrap;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .ip-desktop-filter-option:hover,
+    .ip-desktop-filter-option:focus {
+        outline: none;
+        background: rgba(180,47,67,0.08);
+        color: #202126;
+    }
+
+    .ip-desktop-filter-option.is-selected {
+        background: rgba(180,47,67,0.12);
+        color: #8f2638;
+    }
+}
+
+/* Compact action for transaction empty state */
+.ip-empty-period-button {
+    height: 28px;
+    min-height: 28px;
+    margin: 8px 0 0;
+    padding: 0 11px;
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 7px;
+    background: #ffffff;
+    color: #202126;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 26px;
+    cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.10);
+}
+
+.ip-empty-period-button:hover,
+.ip-empty-period-button:focus {
+    background: #ffffff;
+    color: #202126;
+    outline: none;
+}
+
+/* Live Transactions Monitoring — rounded desktop search */
+@media (min-width: 769px) {
+    .ip-toolbar-search {
+        border-radius: 18px;
+    }
+}
+
+/* Live Transactions — match search corners with custom filters */
+@media (min-width: 769px) {
+    #ip-transaction-search {
+        border-radius: 12px !important;
+    }
+}
+
+/* Bot Monitoring Overview — Intelligence action */
+#alerts-live-card .ip-bot-intelligence-button {
+    height: 28px;
+    min-height: 28px;
+    width: auto;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid rgba(180,47,67,0.42);
+    border-radius: 7px;
+    background: rgba(138,31,49,0.12);
+    color: rgba(255,255,255,0.92);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 26px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+/* Bot Analysis — compact modal action */
+#alerts-live-card .ip-bot-intelligence-button {
+    padding-left: 9px;
+    padding-right: 8px;
+}
+
+#alerts-live-card .ip-bot-analysis-chevron {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 0.9rem;
+    line-height: 1;
+    vertical-align: -1px;
+}
+
+/* Bot Analysis — align with telemetry label width */
+#alerts-live-card .ip-bot-intelligence-button {
+    width: 125px;
+    padding-left: 10px;
+    padding-right: 8px;
+    text-align: left;
+}
+
+#alerts-live-card .ip-bot-analysis-chevron {
+    float: right;
+    margin-left: 6px;
+    line-height: 26px;
+}
+
+/* =========================================================
+   BOT ANALYSIS MODAL
+   Behavioral Intelligence
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-analysis-backdrop {
+    background: rgba(3, 7, 12, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-dialog {
+    width: 100% !important;
+    max-width: 720px !important;
+    max-height: calc(100vh - 48px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    border: 1px solid rgba(188, 20, 61, 0.82) !important;
+    border-radius: 12px !important;
+
+    background:
+        radial-gradient(
+            circle at 14% 0%,
+            rgba(36, 53, 70, 0.30),
+            transparent 34%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(11, 20, 29, 0.995),
+            rgba(6, 13, 20, 0.995)
+        ) !important;
+
+    box-shadow:
+        0 24px 70px rgba(0,0,0,0.42),
+        inset 0 1px 0 rgba(255,255,255,0.035) !important;
+}
+
+
+/* HEADER */
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    position: relative;
+
+    padding: 22px 54px 17px 22px;
+
+    border-bottom: 1px solid rgba(123, 151, 175, 0.15);
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(211, 42, 81, 0.64);
+    border-radius: 8px;
+
+    background: rgba(118, 18, 43, 0.15);
+
+    color: #e72c58;
+    font-size: 25px;
+
+    box-shadow:
+        inset 0 0 18px rgba(180, 25, 61, 0.08);
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-kicker {
+    margin: 0 0 4px;
+
+    color: #e84064;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.2;
+
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero h2 {
+    margin: 0;
+
+    color: #f4f7fa;
+
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.08;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero p {
+    margin: 4px 0 0;
+
+    color: rgba(206, 219, 232, 0.72);
+
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+
+/* X BUTTON */
+
+#ip-bot-analysis-modal .ip-bot-analysis-close {
+    top: 14px !important;
+    right: 15px !important;
+
+    color: #a7bed3 !important;
+
+    font-size: 25px !important;
+    font-weight: 300 !important;
+
+    opacity: 0.92;
+}
+
+
+/* CONTENT */
+
+#ip-bot-analysis-modal .ip-bot-analysis-content {
+    padding: 0 22px 17px;
+}
+
+
+/* RISK */
+
+#ip-bot-analysis-modal .ip-bot-risk-row {
+    display: grid;
+    grid-template-columns: 68px 122px 1fr;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 50px;
+
+    border-bottom: 1px solid rgba(123, 151, 175, 0.15);
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-label {
+    color: rgba(203, 217, 230, 0.70);
+
+    font-size: 12px;
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-badge {
+    height: 30px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 0 12px;
+
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 0.05em;
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-dot {
+    width: 9px;
+    height: 9px;
+
+    display: block;
+
+    border-radius: 50%;
+
+    background: currentColor;
+
+    box-shadow: 0 0 10px currentColor;
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-line {
+    display: block;
+
+    height: 4px;
+
+    border-radius: 999px;
+
+    background: currentColor;
+
+    opacity: 0.95;
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-low {
+    color: #37e796;
+    border: 1px solid rgba(55, 231, 150, 0.58);
+    background: rgba(30, 166, 108, 0.10);
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-row:has(.ip-bot-risk-low) .ip-bot-risk-line {
+    color: #37e796;
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-medium {
+    color: #ffc947;
+    border: 1px solid rgba(255, 201, 71, 0.62);
+    background: rgba(207, 142, 26, 0.10);
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-row:has(.ip-bot-risk-medium) .ip-bot-risk-line {
+    color: #ffc947;
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-high {
+    color: #ff3f69;
+    border: 1px solid rgba(255, 63, 105, 0.62);
+    background: rgba(184, 28, 65, 0.12);
+}
+
+#ip-bot-analysis-modal .ip-bot-risk-row:has(.ip-bot-risk-high) .ip-bot-risk-line {
+    color: #ff3f69;
+}
+
+
+/* BOT TYPE */
+
+#ip-bot-analysis-modal .ip-bot-type-block {
+    padding: 12px 0 13px;
+
+    border-bottom: 1px solid rgba(123, 151, 175, 0.15);
+}
+
+#ip-bot-analysis-modal .ip-bot-type-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: rgba(193, 208, 223, 0.68);
+
+    font-size: 11px;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block strong {
+    display: block;
+
+    color: #f4f7fb;
+
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.12;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: rgba(195, 211, 226, 0.66);
+
+    font-size: 11px;
+}
+
+
+/* METADATA */
+
+#ip-bot-analysis-modal .ip-bot-meta-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    padding: 12px 0 13px;
+
+    margin-bottom: 13px;
+}
+
+#ip-bot-analysis-modal .ip-bot-meta-row > div {
+    min-width: 0;
+
+    padding: 0 16px;
+    border-right: 1px solid rgba(123, 151, 175, 0.18);
+}
+
+#ip-bot-analysis-modal .ip-bot-meta-row > div:first-child {
+    padding-left: 0;
+}
+
+#ip-bot-analysis-modal .ip-bot-meta-row > div:last-child {
+    padding-right: 0;
+    border-right: 0;
+}
+
+#ip-bot-analysis-modal .ip-bot-meta-row span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: rgba(191, 207, 223, 0.65);
+
+    font-size: 10px;
+}
+
+#ip-bot-analysis-modal .ip-bot-meta-row strong {
+    display: block;
+
+    overflow-wrap: anywhere;
+
+    color: #eef3f8;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* OBSERVED CHARACTERISTICS */
+
+#ip-bot-analysis-modal .ip-bot-evidence-card {
+    overflow: hidden;
+
+    margin-bottom: 12px;
+
+    border: 1px solid rgba(101, 133, 158, 0.32);
+    border-radius: 8px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 28, 39, 0.83),
+            rgba(10, 21, 31, 0.75)
+        );
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-card h3 {
+    margin: 0;
+
+    padding: 11px 14px;
+
+    border-bottom: 1px solid rgba(101, 133, 158, 0.24);
+
+    color: #e9eef4;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-row {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+
+    min-height: 57px;
+
+    padding: 8px 13px;
+
+    border-bottom: 1px solid rgba(101, 133, 158, 0.18);
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-row:last-child {
+    border-bottom: 0;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-icon {
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #f03d64;
+
+    font-size: 20px;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-copy {
+    min-width: 0;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-copy strong {
+    display: block;
+
+    margin-bottom: 2px;
+
+    color: #eef3f8;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-copy span {
+    display: block;
+
+    color: rgba(191, 207, 222, 0.67);
+
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-tag {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 27px;
+
+    padding: 0 10px;
+
+    border: 1px solid rgba(216, 44, 81, 0.58);
+    border-radius: 6px;
+
+    background: rgba(157, 22, 52, 0.10);
+
+    color: #ee5677;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* ASSESSMENT + ACTION */
+
+#ip-bot-analysis-modal .ip-bot-analysis-box {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 59px;
+
+    margin-bottom: 10px;
+    padding: 9px 13px;
+
+    border: 1px solid rgba(101, 133, 158, 0.30);
+    border-radius: 8px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 28, 39, 0.74),
+            rgba(9, 20, 29, 0.68)
+        );
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-box h3 {
+    margin: 0 0 3px;
+
+    color: #edf3f8;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-box p {
+    margin: 0;
+
+    color: rgba(194, 210, 225, 0.70);
+
+    font-size: 10.5px;
+    line-height: 1.4;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-box-icon {
+    width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(135, 182, 221, 0.84);
+    border-radius: 50%;
+
+    color: #9bc8ec;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#ip-bot-analysis-modal .ip-bot-action-box {
+    position: relative;
+
+    grid-template-columns: 20px 1fr;
+
+    border-left: 3px solid #ff315f;
+
+    padding-left: 17px;
+}
+
+#ip-bot-analysis-modal .ip-bot-action-accent {
+    width: 2px;
+    height: 35px;
+
+    background: #ff315f;
+
+    border-radius: 999px;
+
+    box-shadow: 0 0 10px rgba(255, 49, 95, 0.24);
+}
+
+
+/* FOOTER */
+
+#ip-bot-analysis-modal .ip-bot-analysis-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 10px 22px 13px;
+
+    border-top: 1px solid rgba(123, 151, 175, 0.14);
+
+    background: rgba(5, 12, 18, 0.40);
+}
+
+#ip-bot-analysis-modal .ip-bot-brand {
+    display: flex;
+    flex-direction: column;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand strong {
+    color: #e8edf3;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    letter-spacing: 0.22em;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand span {
+    margin-top: 3px;
+
+    color: #7890a6;
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 0.25em;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-dismiss {
+    min-width: 88px;
+    height: 34px;
+
+    padding: 0 18px;
+
+    border: 1px solid rgba(105, 152, 192, 0.68);
+    border-radius: 5px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(32, 51, 67, 0.92),
+            rgba(18, 34, 48, 0.92)
+        );
+
+    color: #edf5fb;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    #ip-bot-analysis-modal .ip-bot-analysis-dialog {
+        width: calc(100vw - 24px) !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - 24px) !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        padding: 17px 45px 14px 15px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero-icon {
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
+
+        font-size: 20px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero h2 {
+        font-size: 20px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-content {
+        padding: 0 15px 15px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-risk-row {
+        grid-template-columns: 62px 118px 1fr;
+        gap: 8px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-meta-row {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 12px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-meta-row > div:nth-child(2) {
+        border-right: 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-meta-row > div:nth-child(3) {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 520px) {
+
+    #ip-bot-analysis-modal .ip-bot-risk-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+
+        padding: 11px 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-risk-badge {
+        width: fit-content;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-risk-line {
+        width: 100%;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block strong {
+        font-size: 18px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-evidence-row {
+        grid-template-columns: 30px minmax(0, 1fr);
+    }
+
+    #ip-bot-analysis-modal .ip-bot-evidence-tag {
+        grid-column: 2;
+        justify-self: start;
+
+        margin-top: 6px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-footer {
+        padding: 10px 15px 12px;
+    }
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — Transaction Risk palette alignment
+   Colors only. Layout and dimensions unchanged.
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-analysis-dialog {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 31, 0.99),
+            rgba(10, 11, 14, 0.99)
+        ) !important;
+
+    border-color: rgba(132, 22, 45, 0.85) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(74, 8, 22, 0.30),
+            rgba(20, 20, 24, 0.10)
+        ) !important;
+
+    border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero-icon {
+    background: rgba(120, 15, 36, 0.17) !important;
+    border-color: rgba(194, 31, 62, 0.55) !important;
+    color: #c64a62 !important;
+
+    box-shadow:
+        inset 0 0 18px rgba(170, 20, 50, 0.12),
+        0 0 18px rgba(170, 20, 50, 0.08) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-kicker {
+    color: #c64a62 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero h2 {
+    color: #f4f4f6 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero p,
+#ip-bot-analysis-modal .ip-bot-risk-label,
+#ip-bot-analysis-modal .ip-bot-type-label,
+#ip-bot-analysis-modal .ip-bot-type-block small,
+#ip-bot-analysis-modal .ip-bot-meta-row span,
+#ip-bot-analysis-modal .ip-bot-evidence-copy span,
+#ip-bot-analysis-modal .ip-bot-analysis-box p {
+    color: #8d939d !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block strong,
+#ip-bot-analysis-modal .ip-bot-meta-row strong,
+#ip-bot-analysis-modal .ip-bot-evidence-copy strong,
+#ip-bot-analysis-modal .ip-bot-analysis-box h3,
+#ip-bot-analysis-modal .ip-bot-evidence-card h3 {
+    color: #f4f4f6 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-card,
+#ip-bot-analysis-modal .ip-bot-analysis-box {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 31, 0.72),
+            rgba(10, 11, 14, 0.72)
+        ) !important;
+
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-card h3,
+#ip-bot-analysis-modal .ip-bot-evidence-row,
+#ip-bot-analysis-modal .ip-bot-meta-row > div,
+#ip-bot-analysis-modal .ip-bot-type-block,
+#ip-bot-analysis-modal .ip-bot-risk-row {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-icon,
+#ip-bot-analysis-modal .ip-bot-evidence-tag,
+#ip-bot-analysis-modal .ip-bot-action-accent {
+    color: #c64a62 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-tag {
+    border-color: rgba(194, 31, 62, 0.55) !important;
+    background: rgba(120, 15, 36, 0.17) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-action-box {
+    border-left-color: #c64a62 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-action-accent {
+    background: #c64a62 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-footer {
+    background: rgba(10, 11, 14, 0.72) !important;
+    border-top-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand strong {
+    color: #f4f4f6 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand span {
+    color: #8d939d !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-dismiss {
+    border-color: rgba(132, 22, 45, 0.72) !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(74, 8, 22, 0.36),
+            rgba(25, 27, 31, 0.96)
+        ) !important;
+
+    color: #f4f4f6 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-close {
+    color: #8d939d !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-close:hover {
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — softer Bordeaux refinement
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-analysis-dialog {
+    border-radius: 18px !important;
+
+    background:
+        radial-gradient(
+            circle at 12% 8%,
+            rgba(132, 22, 45, 0.22),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 88% 92%,
+            rgba(90, 12, 31, 0.14),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(28, 24, 28, 0.995),
+            rgba(10, 11, 14, 0.995)
+        ) !important;
+
+    border-color: rgba(132, 22, 45, 0.72) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.72),
+        0 0 46px rgba(125, 18, 40, 0.16),
+        inset 0 1px 0 rgba(255,255,255,0.035) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(92, 11, 33, 0.34),
+            rgba(52, 9, 22, 0.16) 45%,
+            rgba(20, 20, 24, 0.06) 100%
+        ) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-card,
+#ip-bot-analysis-modal .ip-bot-analysis-box {
+    border-radius: 12px !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(44, 24, 31, 0.60),
+            rgba(15, 15, 19, 0.74)
+        ) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-tag {
+    border-radius: 8px !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(120, 15, 36, 0.22),
+            rgba(76, 10, 26, 0.12)
+        ) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-dismiss {
+    border-radius: 8px !important;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(92, 11, 33, 0.48),
+            rgba(34, 20, 25, 0.92)
+        ) !important;
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — elegant inline footer brand
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-brand {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand strong {
+    font-size: 11px !important;
+    font-weight: 650 !important;
+    letter-spacing: 0.16em !important;
+
+    color: rgba(244, 244, 246, 0.92) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand span {
+    margin: 0 !important;
+
+    font-size: 8px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.18em !important;
+
+    color: rgba(141, 147, 157, 0.78) !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand .ip-bot-brand-separator {
+    font-size: 8px !important;
+    letter-spacing: 0 !important;
+
+    color: rgba(198, 74, 98, 0.82) !important;
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — brighter footer brand
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-brand strong {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.15em !important;
+
+    color: #ffffff !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand span {
+    margin: 0 !important;
+
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.17em !important;
+
+    color: #ffffff !important;
+
+    opacity: 0.92 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-brand .ip-bot-brand-separator {
+    font-size: 8px !important;
+    letter-spacing: 0 !important;
+
+    color: #c64a62 !important;
+    opacity: 1 !important;
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — increase text contrast
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero p,
+#ip-bot-analysis-modal .ip-bot-risk-label,
+#ip-bot-analysis-modal .ip-bot-type-label,
+#ip-bot-analysis-modal .ip-bot-type-block small,
+#ip-bot-analysis-modal .ip-bot-meta-row span,
+#ip-bot-analysis-modal .ip-bot-evidence-copy span,
+#ip-bot-analysis-modal .ip-bot-analysis-box p,
+#ip-bot-analysis-modal .ip-bot-brand span {
+    color: #ffffff !important;
+    opacity: 0.92 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block strong,
+#ip-bot-analysis-modal .ip-bot-meta-row strong,
+#ip-bot-analysis-modal .ip-bot-evidence-copy strong,
+#ip-bot-analysis-modal .ip-bot-analysis-box h3,
+#ip-bot-analysis-modal .ip-bot-evidence-card h3,
+#ip-bot-analysis-modal .ip-bot-brand strong {
+    color: #ffffff !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-close {
+    color: #ffffff !important;
+    opacity: 0.90 !important;
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — header bot icon SVG
+   ========================================================= */
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero-svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+}
+
+#ip-bot-analysis-modal .ip-bot-svg-head,
+#ip-bot-analysis-modal .ip-bot-svg-antenna-line,
+#ip-bot-analysis-modal .ip-bot-svg-mouth,
+#ip-bot-analysis-modal .ip-bot-svg-arm,
+#ip-bot-analysis-modal .ip-bot-svg-leg {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#ip-bot-analysis-modal .ip-bot-svg-eye {
+    fill: #ffffff;
+}
+
+#ip-bot-analysis-modal .ip-bot-svg-antenna-dot {
+    fill: #c64a62;
+}
+
+
+/* =========================================================
+   TRANSACTION RISK INSIGHT — visible dashboard backdrop
+   ========================================================= */
+
+#ip-risk-insight-modal .ip-risk-insight-backdrop {
+    background: rgba(8, 10, 14, 0.10) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+
+/* =========================================================
+   TRANSACTION RISK INSIGHT — inline footer brand
+   ========================================================= */
+
+#ip-risk-insight-modal .ip-risk-insight-brand {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-brand strong {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.15em !important;
+    color: #ffffff !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-brand span {
+    margin: 0 !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.17em !important;
+    color: #ffffff !important;
+    opacity: 0.92 !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-brand .ip-risk-insight-brand-separator {
+    font-size: 8px !important;
+    letter-spacing: 0 !important;
+    color: #c64a62 !important;
+    opacity: 1 !important;
+}
+
+
+/* =========================================================
+   DRAGGABLE MODAL HEADERS
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    #ip-risk-insight-modal .ip-risk-insight-header,
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        cursor: grab;
+        user-select: none;
+    }
+
+    #ip-risk-insight-modal .ip-risk-insight-header.is-dragging,
+    #ip-bot-analysis-modal .ip-bot-analysis-hero.is-dragging {
+        cursor: grabbing;
+    }
+}
+
+
+/* Bot Analysis: readable white text */
+#ip-bot-analysis-modal .ip-bot-evidence-copy strong,
+#ip-bot-analysis-modal .ip-bot-evidence-copy span,
+#ip-bot-analysis-modal .ip-bot-analysis-box h3,
+#ip-bot-analysis-modal .ip-bot-analysis-box p {
+    color: #fff !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-evidence-copy span,
+#ip-bot-analysis-modal .ip-bot-analysis-box p {
+    opacity: .94 !important;
+}
+
+/* =========================================================
+   SYSTEM CHECK — mobile status colors
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #ip-system-card .ip-system-list .label {
+        color: #ffffff !important;
+    }
+
+    /* Initial / not checked */
+    #ip-system-card .ip-system-list li:not(.ok):not(.warn):not(.fail):not(.running) .state {
+        color: #f2c96b !important;
+    }
+
+    /* Checking */
+    #ip-system-card .ip-system-list li.running .state {
+        color: #8fcfff !important;
+    }
+
+    /* Passed */
+    #ip-system-card .ip-system-list li.ok .state {
+        color: #8ee6ad !important;
+    }
+
+    /* Warning */
+    #ip-system-card .ip-system-list li.warn .state {
+        color: #f2c96b !important;
+    }
+
+    /* Failed */
+    #ip-system-card .ip-system-list li.fail .state {
+        color: #ff8194 !important;
+    }
+
+    /* Overall status */
+    #ip-system-card #ip-system-status {
+        color: #f2c96b !important;
+    }
+
+    #ip-system-card.checking #ip-system-status {
+        color: #8fcfff !important;
+    }
+
+    #ip-system-card.ok #ip-system-status {
+        color: #8ee6ad !important;
+    }
+
+    #ip-system-card.warning #ip-system-status {
+        color: #f2c96b !important;
+    }
+
+    #ip-system-card.critical #ip-system-status {
+        color: #ff8194 !important;
+    }
+}
+
+
+/* SYSTEM CHECK — mobile variable/value horizontal layout */
+@media (max-width: 768px) {
+
+    #ip-system-card .ip-system-list li {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+    }
+
+    #ip-system-card .ip-system-list .label {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0 !important;
+        color: #ffffff !important;
+    }
+
+    #ip-system-card .ip-system-list .state {
+        flex: 0 0 auto;
+        margin: 0 !important;
+        text-align: right !important;
+        white-space: nowrap;
+    }
+}
+
+
+/* =========================================================
+   MOBILE — horizontal variable/value layout
+   System Check + Suspicious Activity
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    /* System Check */
+    #ip-system-card .ip-system-list li {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+    }
+
+    #ip-system-card .ip-system-list .label {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0 !important;
+    }
+
+    #ip-system-card .ip-system-list .state {
+        flex: 0 0 auto;
+        margin: 0 !important;
+        text-align: right !important;
+        white-space: nowrap;
+    }
+
+}
+
+
+/* =========================================================
+   SUSPICIOUS ACTIVITY — mobile horizontal layout
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #suspicious-activity-card .ip-stat-list li {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 16px !important;
+    }
+
+    #suspicious-activity-card .ip-stat-list li strong {
+        flex: 0 0 auto;
+        margin: 0 !important;
+        text-align: right !important;
+        white-space: nowrap;
+    }
+}
+
+
+/* =========================================================
+   DISMISS TRANSACTION — mobile optimization
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    #ip-confirm-overlay {
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 14px !important;
+        box-sizing: border-box !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal {
+        width: 100% !important;
+        max-width: 420px !important;
+        border-radius: 18px !important;
+        max-height: calc(100vh - 28px) !important;
+        overflow-y: auto !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal > div:first-child {
+        padding: 16px 18px 14px !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal > div:first-child > div:first-child {
+        gap: 10px !important;
+        margin-bottom: 6px !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal > div:last-child {
+        padding: 14px 18px 18px !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal button {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 11px 14px !important;
+    }
+
+    #ip-confirm-overlay .ip-confirm-modal > div:last-child > div:last-child {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+}
+
+
+/* System Check subtitle — mobile only */
+#ip-system-card .ip-system-subtitle {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    #ip-system-card .ip-system-subtitle {
+        display: block !important;
+        margin-top: 5px;
+        color: rgba(255,255,255,.72);
+        font-size: 12px;
+        line-height: 1.45;
+    }
+}
+
+
+/* =========================================================
+   TOP DESKTOP — Cerebrus-X + System Status spacing only
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    #ip-cerebrus-top-card .ip-stat-header,
+    #ip-system-top-card .ip-stat-header {
+        margin-bottom: 0 !important;
+    }
+
+    #ip-cerebrus-top-card .ip-stat-list,
+    #ip-system-top-card .ip-stat-list {
+        margin: -6px 0 0 0 !important;
+        padding: 0 !important;
+    }
+}
+
+
+/* =========================================================
+   TOP DESKTOP — Cerebrus-X + System Status clean spacing
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    #ip-cerebrus-top-card,
+    #ip-system-top-card {
+        gap: 0 !important;
+    }
+
+    #ip-cerebrus-top-card .ip-stat-header,
+    #ip-system-top-card .ip-stat-header {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #ip-cerebrus-top-card .ip-stat-list,
+    #ip-system-top-card .ip-stat-list {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+
+/* =========================================================
+   TOP DESKTOP — tighten Cerebrus-X + System Status only
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-cerebrus-top-card .ip-stat-list,
+    #ip-system-top-card .ip-stat-list {
+        transform: translateY(-8px) !important;
+    }
+
+}
+
+
+/* =========================================================
+   TOP DESKTOP — Cerebrus-X + System Status content alignment
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-cerebrus-top-card,
+    #ip-system-top-card {
+        justify-content: flex-start !important;
+        gap: 0 !important;
+    }
+
+    #ip-cerebrus-top-card .ip-stat-header,
+    #ip-system-top-card .ip-stat-header {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #ip-cerebrus-top-card .ip-stat-list,
+    #ip-system-top-card .ip-stat-list {
+        margin: 2px 0 0 0 !important;
+        padding: 0 !important;
+        transform: none !important;
+    }
+}
+
+
+/* =========================================================
+   TOP DESKTOP — uniform alignment across all 3 cards
+   ========================================================= */
+@media (min-width: 769px) {
+
+    .ip-top-stats > .ip-stat-card {
+        min-height: 138px !important;
+        padding: 8px 14px !important;
+        justify-content: flex-start !important;
+        gap: 0 !important;
+    }
+
+    .ip-top-stats > .ip-stat-card .ip-stat-header {
+        margin: 0 0 4px 0 !important;
+        padding: 0 !important;
+    }
+
+    .ip-top-stats > .ip-stat-card .ip-stat-list {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+}
+
+
+/* =========================================================
+   BOT MONITORING OVERVIEW — Bot Analysis position
+   Desktop only
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    #alerts-live-card .ip-bot-intelligence-button {
+        align-self: flex-end !important;
+        margin-top: 10px !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+    }
+
+}
+
+
+/* =========================================================
+   DESKTOP — widget button + spacing alignment
+   ========================================================= */
+@media (min-width: 769px) {
+
+    /* -----------------------------------------------------
+       BOT ANALYSIS + RUN CHECK
+       Same dimensions and position
+       ----------------------------------------------------- */
+
+    #alerts-live-card .ip-bot-intelligence-button,
+    #ip-system-card .ip-system-btn {
+        align-self: flex-end !important;
+
+        margin-top: 10px !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+
+        min-width: 118px !important;
+        min-height: 30px !important;
+
+        padding: 6px 12px !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        line-height: 1 !important;
+    }
+
+
+    /* -----------------------------------------------------
+       BOTTOM WIDGETS
+       Match title/content spacing of top widgets
+       ----------------------------------------------------- */
+
+    .ip-bottom-stats > .ip-stat-card {
+        justify-content: flex-start !important;
+        gap: 0 !important;
+    }
+
+    .ip-bottom-stats > .ip-stat-card .ip-stat-header {
+        margin: 0 0 4px 0 !important;
+        padding: 0 !important;
+    }
+
+    .ip-bottom-stats > .ip-stat-card .ip-stat-list,
+    .ip-bottom-stats > .ip-stat-card .ip-system-list {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+}
+
+
+/* =========================================================
+   SYSTEM CHECK — Run Check directly below NOT CHECKED
+   Same size as Bot Analysis
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-system-btn {
+        align-self: flex-end !important;
+
+        margin-top: 10px !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+
+        min-width: 118px !important;
+        min-height: 30px !important;
+
+        padding: 6px 12px !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        line-height: 1 !important;
+    }
+
+}
+
+
+/* =========================================================
+   SYSTEM CHECK — Run Check match Bot Analysis
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card #ip-run-system-check {
+        align-self: flex-end !important;
+
+        margin-top: 10px !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        margin-bottom: 0 !important;
+
+        min-width: 118px !important;
+        min-height: 30px !important;
+
+        padding: 6px 12px !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        line-height: 1 !important;
+    }
+
+}
+
+
+/* =========================================================
+   SYSTEM CHECK — Run Check visual match with Bot Analysis
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card #ip-run-system-check {
+        color: #ffffff !important;
+
+        background:
+            linear-gradient(
+                180deg,
+                rgba(138,31,49,0.34),
+                rgba(138,31,49,0.20)
+            ) !important;
+
+        border: 1px solid rgba(180,47,67,0.48) !important;
+        border-radius: 6px !important;
+
+        font-weight: 800 !important;
+        letter-spacing: 0.02em !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.05),
+            0 4px 10px rgba(0,0,0,0.18) !important;
+
+        opacity: 1 !important;
+
+        transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease !important;
+    }
+
+    #ip-system-card #ip-run-system-check:hover {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(180,47,67,0.44),
+                rgba(138,31,49,0.28)
+            ) !important;
+
+        border-color: rgba(255,92,110,0.68) !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.07),
+            0 6px 14px rgba(0,0,0,0.24) !important;
+
+        transform: translateY(-1px);
+    }
+
+    #ip-system-card #ip-run-system-check .ip-bot-analysis-chevron {
+        margin-left: 6px !important;
+    }
+
+}
+
+
+/* =========================================================
+   WIDGETS — full white readable text
+   Desktop
+   ========================================================= */
+@media (min-width: 769px) {
+
+    /* Top widgets */
+    .ip-top-stats .ip-stat-list li,
+    .ip-top-stats .ip-stat-list li span,
+    .ip-top-stats .ip-stat-list li strong {
+        color: #ffffff !important;
+    }
+
+    /* Bottom widgets */
+    .ip-bottom-stats .ip-stat-list li,
+    .ip-bottom-stats .ip-stat-list li span,
+    .ip-bottom-stats .ip-stat-list li strong,
+    .ip-bottom-stats .ip-system-list li,
+    .ip-bottom-stats .ip-system-list .label,
+    .ip-bottom-stats .ip-system-list .state {
+        color: #ffffff !important;
+    }
+
+    /* System Check subtitle */
+    #ip-system-card .ip-system-subtitle {
+        color: #ffffff !important;
+    }
+
+    /* Suspicious Activity */
+    #suspicious-activity-card .ip-stat-list li,
+    #suspicious-activity-card .ip-stat-list strong {
+        color: #ffffff !important;
+    }
+}
+
+
+/* =========================================================
+   SYSTEM CHECK — force white heading text
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-stat-title,
+    #ip-system-card .ip-system-subtitle {
+        color: #ffffff !important;
+    }
+
+}
+
+
+/* =========================================================
+   SYSTEM CHECK — force readable white text
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #ip-system-card .ip-system-list li,
+    #ip-system-card .ip-system-list .label,
+    #ip-system-card .ip-system-list .state,
+    #ip-system-card .ip-system-result,
+    #ip-system-card .ip-system-message,
+    #ip-system-card .ip-system-summary,
+    #ip-system-card .ip-text-muted {
+        color: #ffffff !important;
+    }
+
+}
+
+
+/* =========================================================
+   SUSPICIOUS ACTIVITY — Current Focus value in white
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #suspicious-activity-card .ip-stat-list li strong,
+    #suspicious-activity-card #sa-focus {
+        color: #ffffff !important;
+    }
+
+}
+
+
+
+
+/* =========================================================
+   CEREBRUS-X ALERT — Live Analysis label
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #cerebrusx-card .cx-demo-label {
+        color: #69e38f !important;
+        font-weight: 800 !important;
+        opacity: 1 !important;
+        letter-spacing: 0.02em !important;
+        text-shadow: 0 0 8px rgba(105, 227, 143, 0.20) !important;
+    }
+
+}
+
+
+/* =========================================================
+   CEREBRUS-X ALERT — Live Analysis label refinement
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #cerebrusx-card .cx-demo-label {
+        font-size: 0.78rem !important;
+        line-height: 1.45 !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+
+}
+
+
+/* =========================================================
+   BOT ANALYSIS — hover match with Run Check
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #alerts-live-card .ip-bot-intelligence-button {
+        transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease !important;
+    }
+
+    #alerts-live-card .ip-bot-intelligence-button:hover {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(180,47,67,0.44),
+                rgba(138,31,49,0.28)
+            ) !important;
+
+        border-color: rgba(255,92,110,0.68) !important;
+
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.07),
+            0 6px 14px rgba(0,0,0,0.24) !important;
+
+        transform: translateY(-1px) !important;
+    }
+
+}
+
+
+/* =========================================================
+   SUSPICIOUS ACTIVITY — match font size with other widgets
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #suspicious-activity-card .ip-stat-list li,
+    #suspicious-activity-card .ip-stat-list li strong {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+    }
+
+}
+
+
+/* =========================================================
+   CEREBRUS-X ALERT — match font size with other widgets
+   ========================================================= */
+@media (min-width: 769px) {
+
+    #cerebrusx-card .ip-stat-list li,
+    #cerebrusx-card .ip-stat-list li strong {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+    }
+
+}
+
+
+/* Bot Analysis — technical context inline */
+.ip-bot-context-row strong {
+    white-space: nowrap;
+}
+
+.ip-bot-context-row #ip-bot-analysis-user-agent {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   IRONPHANTOM — BOT IDENTITY UI REFINEMENT
+   Original theme palette preserved
+   ========================================================= */
+
+/* Detected Bot Type — main identity card */
+#ip-bot-analysis-modal .ip-bot-type-block {
+    position: relative;
+    margin: 14px 0;
+    padding: 20px 22px 20px 68px;
+    border: 1px solid rgba(123,151,175,.25);
+    border-radius: 12px;
+    background: rgba(123,151,175,.045);
+    box-sizing: border-box;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block::before {
+    content: "◈";
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(123,151,175,.25);
+    border-radius: 10px;
+    color: inherit;
+    font-size: 25px;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-label {
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block strong {
+    font-size: 21px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+#ip-bot-analysis-modal .ip-bot-type-block small {
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+/* Source IP and User Agent */
+#ip-bot-analysis-modal .ip-bot-context-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 0;
+}
+
+#ip-bot-analysis-modal .ip-bot-context-row > div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 18px 18px 18px 57px;
+    border: 1px solid rgba(123,151,175,.25);
+    border-radius: 12px;
+    background: rgba(123,151,175,.045);
+    box-sizing: border-box;
+}
+
+#ip-bot-analysis-modal .ip-bot-context-row > div::before {
+    position: absolute;
+    top: 17px;
+    left: 15px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(123,151,175,.25);
+    font-size: 19px;
+    color: inherit;
+}
+
+#ip-bot-analysis-modal .ip-bot-context-row > div:first-child::before {
+    content: "⌖";
+}
+
+#ip-bot-analysis-modal .ip-bot-context-row > div:last-child::before {
+    content: "▣";
+}
+
+#ip-bot-analysis-modal .ip-bot-context-row span {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .65px;
+    text-transform: uppercase;
+}
+
+#ip-bot-analysis-modal .ip-bot-context-row strong {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.65;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    white-space: normal;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+    #ip-bot-analysis-modal .ip-bot-context-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block {
+        padding: 17px 15px 17px 58px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block::before {
+        left: 12px;
+        width: 34px;
+        height: 34px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block strong {
+        font-size: 18px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-context-row > div {
+        padding: 15px 14px 15px 54px;
+    }
+}
+
+/* =========================================================
+   END — BOT IDENTITY UI REFINEMENT
+   ========================================================= */
+
+/* =========================================================
+   IRONPHANTOM — WIDE & COMPACT BOT ANALYSIS MODAL
+   Original Bordeaux palette preserved
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    #ip-bot-analysis-modal .ip-bot-analysis-dialog {
+        width: min(1050px, calc(100vw - 48px)) !important;
+        max-width: 1050px !important;
+        max-height: 80vh !important;
+        overflow-y: auto !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        padding: 16px 54px 13px 22px;
+        gap: 12px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-content {
+        padding: 0 22px 14px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block {
+        margin: 10px 0;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-context-row {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-context-row > div {
+        padding-top: 13px;
+        padding-bottom: 13px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-meta-row {
+        padding: 9px 0;
+        margin-bottom: 10px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-evidence-card {
+        margin-bottom: 10px;
+    }
+}
+
+/* END — WIDE & COMPACT BOT ANALYSIS MODAL */
+
+
+/* IRONPHANTOM — COMPACT BOT MODAL V2 */
+
+@media (min-width: 769px) {
+    #ip-bot-analysis-modal .ip-bot-analysis-dialog {
+        width: min(850px, calc(100vw - 40px)) !important;
+        max-width: 850px !important;
+        max-height: calc(100dvh - 48px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        flex-shrink: 0;
+        padding: 12px 48px 10px 18px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 18px 10px;
+        scrollbar-width: thin;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-footer {
+        flex-shrink: 0;
+        padding: 9px 18px !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block {
+        margin: 8px 0;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-context-row {
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-context-row > div {
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-meta-row {
+        padding: 7px 0;
+        margin-bottom: 8px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-evidence-card {
+        margin-bottom: 8px;
+    }
+}
+
+/* Mobile: footer visible, content independently scrollable */
+@media (max-width: 768px) {
+    #ip-bot-analysis-modal .ip-bot-analysis-dialog {
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow: hidden !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero,
+    #ip-bot-analysis-modal .ip-bot-analysis-footer {
+        flex-shrink: 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+}
+
+/* END COMPACT BOT MODAL V2 */
+
+/* =========================================================
+   IRONPHANTOM — BOT ANALYSIS FINAL DIMENSIONS
+   Match Advanced Identity Protection modal
+   ========================================================= */
+
+@media (min-width: 769px) {
+
+    #ip-bot-analysis-modal .ip-bot-analysis-dialog {
+        width: min(760px, calc(100vw - 40px)) !important;
+        max-width: 760px !important;
+        max-height: calc(100dvh - 64px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        flex-shrink: 0;
+        padding: 12px 48px 10px 18px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 18px 10px;
+        scrollbar-width: thin;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-footer {
+        flex-shrink: 0;
+        padding: 9px 18px !important;
+    }
+}
+
+/* END BOT ANALYSIS FINAL DIMENSIONS */
+
+/* =====================================================
+   IRONPHANTOM — BOT ANALYSIS COMPACT CONTENT V3
+   Original Bordeaux colors preserved
+   ===================================================== */
+
+@media (min-width: 769px) {
+
+    #ip-bot-analysis-modal .ip-bot-analysis-dialog {
+        width: min(760px, calc(100vw - 40px)) !important;
+        max-width: 760px !important;
+        max-height: calc(100dvh - 48px) !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 12px;
+        row-gap: 8px;
+        align-content: start;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-risk-row,
+    #ip-bot-analysis-modal .ip-bot-type-block,
+    #ip-bot-analysis-modal .ip-bot-context-row,
+    #ip-bot-analysis-modal .ip-bot-meta-row,
+    #ip-bot-analysis-modal .ip-bot-evidence-card {
+        grid-column: 1 / -1;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-assessment-box {
+        grid-column: 1;
+        min-width: 0;
+        margin: 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-action-box {
+        grid-column: 2;
+        min-width: 0;
+        margin: 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        padding-top: 11px;
+        padding-bottom: 9px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-type-block {
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-meta-row {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-box {
+        box-sizing: border-box;
+        height: 100%;
+    }
+}
+
+/* END BOT ANALYSIS COMPACT CONTENT V3 */
+
+/* =========================================================
+   IRONPHANTOM — TRANSACTION RISK ASSESSMENT COLORS
+   Color follows existing backend risk classification
+   ========================================================= */
+
+/* CLEAN — GREEN */
+#ip-risk-insight-modal .ip-risk-insight-score-card:has(.ip-risk-insight-clean) {
+    border: 1px solid #22c55e !important;
+    box-shadow: 0 0 12px rgba(34,197,94,0.13) !important;
+}
+
+/* REVIEW / MEDIUM — YELLOW */
+#ip-risk-insight-modal .ip-risk-insight-score-card:has(.ip-risk-insight-review) {
+    border: 1px solid #eab308 !important;
+    box-shadow: 0 0 12px rgba(234,179,8,0.13) !important;
+}
+
+/* HIGH — RED */
+#ip-risk-insight-modal .ip-risk-insight-score-card:has(.ip-risk-insight-high) {
+    border: 1px solid #ef4444 !important;
+    box-shadow: 0 0 12px rgba(239,68,68,0.13) !important;
+}
+
+/* Smooth transition */
+#ip-risk-insight-modal .ip-risk-insight-score-card {
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+/* END TRANSACTION RISK ASSESSMENT COLORS */
+
+/* =========================================================
+   IRONPHANTOM — TRANSACTION RISK INSIGHT WHITE TEXT
+   Preserve risk colors and original Bordeaux theme
+   ========================================================= */
+
+/* General content, descriptions and labels */
+#ip-risk-insight-modal .ip-risk-insight-header h2,
+#ip-risk-insight-modal .ip-risk-insight-order,
+#ip-risk-insight-modal .ip-risk-insight-order strong,
+#ip-risk-insight-modal .ip-risk-insight-order span,
+#ip-risk-insight-modal .ip-risk-insight-score-card > span,
+#ip-risk-insight-modal .ip-risk-insight-panel h3,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy strong,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy span,
+#ip-risk-insight-modal .ip-risk-insight-content p,
+#ip-risk-insight-modal .ip-risk-insight-brand {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* Risk badges keep their original semantic colors */
+#ip-risk-insight-modal .ip-risk-insight-clean,
+#ip-risk-insight-modal .ip-risk-level-low {
+    color: #22c55e !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-review,
+#ip-risk-insight-modal .ip-risk-level-medium {
+    color: #eab308 !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-high,
+#ip-risk-insight-modal .ip-risk-level-high {
+    color: #ef4444 !important;
+}
+
+/* END TRANSACTION RISK INSIGHT WHITE TEXT */
+
+/* =========================================================
+   IRONPHANTOM — TRANSACTION RISK INSIGHT TEXT VISIBILITY FIX
+   Make secondary text clearly readable
+   ========================================================= */
+
+#ip-risk-insight-modal .ip-risk-insight-panel,
+#ip-risk-insight-modal .ip-risk-insight-panel-title,
+#ip-risk-insight-modal .ip-risk-insight-panel-title h3,
+#ip-risk-insight-modal .ip-risk-insight-panel-title span,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy strong,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy span,
+#ip-risk-insight-modal .ip-risk-insight-explanation,
+#ip-risk-insight-modal .ip-risk-insight-explanation p,
+#ip-risk-insight-modal .ip-risk-insight-action,
+#ip-risk-insight-modal .ip-risk-insight-action p,
+#ip-risk-insight-modal #ip-risk-insight-meaning,
+#ip-risk-insight-modal #ip-risk-insight-action-text,
+#ip-risk-insight-modal #ip-risk-insight-meta,
+#ip-risk-insight-modal .ip-risk-insight-order span,
+#ip-risk-insight-modal .ip-risk-insight-score-card > span {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* Slightly brighter card headings */
+#ip-risk-insight-modal .ip-risk-insight-explanation h3,
+#ip-risk-insight-modal .ip-risk-insight-action h3,
+#ip-risk-insight-modal .ip-risk-insight-panel h3 {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* Keep semantic risk colors */
+#ip-risk-insight-modal .ip-risk-insight-clean,
+#ip-risk-insight-modal .ip-risk-level-low {
+    color: #22c55e !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-review,
+#ip-risk-insight-modal .ip-risk-level-medium {
+    color: #eab308 !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-high,
+#ip-risk-insight-modal .ip-risk-level-high {
+    color: #ef4444 !important;
+}
+
+/* END TRANSACTION RISK INSIGHT TEXT VISIBILITY FIX */
+
+/* =========================================================
+   IRONPHANTOM — TRANSACTION RISK INSIGHT
+   Black badges + white text
+   ========================================================= */
+
+/* Main descriptive text -> white */
+#ip-risk-insight-modal .ip-risk-insight-panel-title h3,
+#ip-risk-insight-modal .ip-risk-insight-panel-title span,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy strong,
+#ip-risk-insight-modal .ip-risk-insight-signal-copy span,
+#ip-risk-insight-modal .ip-risk-insight-explanation h3,
+#ip-risk-insight-modal .ip-risk-insight-explanation p,
+#ip-risk-insight-modal .ip-risk-insight-action h3,
+#ip-risk-insight-modal .ip-risk-insight-action p,
+#ip-risk-insight-modal #ip-risk-insight-meaning,
+#ip-risk-insight-modal #ip-risk-insight-action-text,
+#ip-risk-insight-modal #ip-risk-insight-meta,
+#ip-risk-insight-modal .ip-risk-insight-order span,
+#ip-risk-insight-modal .ip-risk-insight-score-card > span {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* Signal pills/tags -> black background with white text */
+#ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-insight-level,
+#ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-level-low,
+#ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-level-medium,
+#ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-level-high {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.16) !important;
+    box-shadow: none !important;
+}
+
+/* Optional: icons area slightly darker for coherence */
+#ip-risk-insight-modal .ip-risk-insight-signal-icon {
+    background: rgba(0,0,0,0.45) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.10) !important;
+}
+
+/* Keep Risk Assessment semantic colors untouched */
+#ip-risk-insight-modal .ip-risk-insight-score-card:has(.ip-risk-insight-clean) {
+    border: 1px solid #22c55e !important;
+    box-shadow: 0 0 12px rgba(34,197,94,0.13) !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-score-card:has(.ip-risk-insight-review) {
+    border: 1px solid #eab308 !important;
+    box-shadow: 0 0 12px rgba(234,179,8,0.13) !important;
+}
+
+#ip-risk-insight-modal .ip-risk-insight-score-card:has(.ip-risk-insight-high) {
+    border: 1px solid #ef4444 !important;
+    box-shadow: 0 0 12px rgba(239,68,68,0.13) !important;
+}
+
+/* END — TRANSACTION RISK INSIGHT BLACK/WHITE */
+
+/* =====================================================
+   IRONPHANTOM — SIGNAL BADGES REFINEMENT
+   ===================================================== */
+
+#ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-insight-level {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 14px !important;
+    min-height: 30px;
+    min-width: 85px;
+
+    background: #000000 !important;
+    color: #ffffff !important;
+
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    border-radius: 8px !important;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.5px;
+
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* Smaller screens */
+@media (max-width: 520px) {
+    #ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-insight-level {
+        padding: 6px 10px !important;
+        min-width: 75px;
+        min-height: 28px;
+    }
+}
+
+/* END SIGNAL BADGES REFINEMENT */
+
+/* IRONPHANTOM — UNIFORM DARK GREY SIGNAL BADGES */
+
+#ip-risk-insight-modal .ip-risk-insight-signal .ip-risk-insight-level {
+    background: #303238 !important;
+    color: #ffffff !important;
+    border: 1px solid #53565e !important;
+    box-shadow: none !important;
+}
+
+/* END UNIFORM DARK GREY SIGNAL BADGES */
+
+/* =====================================================
+   IRONPHANTOM — BOT ANALYSIS SVG ICONS
+   Source IP / User Agent
+   ===================================================== */
+
+#ip-bot-analysis-modal .ip-bot-context-row > div::before {
+    content: "" !important;
+    background-color: rgba(120,15,36,0.17) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 20px 20px !important;
+    border: 1px solid rgba(194,31,62,0.40) !important;
+}
+
+/* SOURCE IP — globe */
+#ip-bot-analysis-modal .ip-bot-context-row > div:first-child::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5a2b1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18'/%3E%3C/svg%3E") !important;
+}
+
+/* USER AGENT — monitor */
+#ip-bot-analysis-modal .ip-bot-context-row > div:last-child::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5a2b1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='14' rx='2'/%3E%3Cpath d='M8 22h8M12 18v4'/%3E%3C/svg%3E") !important;
+}
+
+/* END BOT ANALYSIS SVG ICONS */
+
+/* =====================================================
+   IRONPHANTOM — BOT TYPE ICON
+   Threat Analysis icon for Detected Bot Type
+   ===================================================== */
+
+#ip-bot-analysis-modal .ip-bot-type-block::before {
+    content: "" !important;
+    background-color: rgba(120,15,36,0.17) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 20px 20px !important;
+    border: 1px solid rgba(194,31,62,0.40) !important;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5a2b1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3'/%3E%3Cpath d='M17 7l-2 2M9 15l-2 2M7 7l2 2M15 15l2 2'/%3E%3C/svg%3E") !important;
+}
+
+/* END BOT TYPE ICON */
+
+/* ======================================================
+   IRONPHANTOM — THREAT INTELLIGENCE SOC HEADER
+   ====================================================== */
+
+@media (min-width: 769px) {
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        display: grid !important;
+        grid-template-columns: 50px minmax(0,1fr) auto;
+        align-items: center !important;
+        gap: 14px;
+        padding: 18px 48px 16px 18px !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero-icon {
+        width: 50px;
+        height: 50px;
+        flex-basis: 50px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-kicker {
+        font-size: 9px;
+        letter-spacing: .10em;
+        margin-bottom: 5px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero h2 {
+        font-size: 25px;
+    }
+}
+
+/* Risk badge relocated inside the header */
+#ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-row {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    gap: 0 !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-label,
+#ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-line {
+    display: none !important;
+}
+
+#ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-badge {
+    width: auto;
+    min-width: 125px;
+    height: auto;
+    min-height: 45px;
+    padding: 10px 12px;
+    text-align: center;
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+/* Compact responsive header */
+@media (max-width: 768px) {
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        display: grid !important;
+        grid-template-columns: 44px minmax(0,1fr);
+        gap: 10px;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-row {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-badge {
+        min-height: 34px;
+    }
+}
+
+/* END THREAT INTELLIGENCE SOC HEADER */
+
+/* IRONPHANTOM — SOC HEADER ALIGNMENT FIX */
+
+@media (min-width: 769px) {
+    #ip-bot-analysis-modal .ip-bot-analysis-hero {
+        display: grid !important;
+        grid-template-columns: 50px minmax(0,1fr) auto !important;
+        grid-template-rows: auto !important;
+        align-items: center !important;
+        gap: 14px !important;
+        padding: 16px 52px 16px 18px !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero-icon {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero-copy {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-row {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+        justify-self: end;
+        align-self: center;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+
+    #ip-bot-analysis-modal .ip-bot-analysis-hero .ip-bot-risk-badge {
+        min-width: 150px;
+        min-height: 46px;
+    }
+}
+
+/* END SOC HEADER ALIGNMENT FIX */
+
+/* IRONPHANTOM — BOT ANALYSIS HIDE TOP CLOSE */
+
+#ip-bot-analysis-modal .ip-bot-analysis-close {
+    display: none !important;
+}
+
+/* END BOT ANALYSIS HIDE TOP CLOSE */
+
+
+/* IRONPHANTOM_TRIAL_REDESIGN_113 */
+#ip-pro-trial-modal .ip-trial-modal-content {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 14px;
+    width: min(760px, calc(100vw - 40px));
+    max-width: 760px;
+    max-height: calc(100dvh - 48px);
+    padding: 32px 36px 28px;
+    box-sizing: border-box;
+    align-content: start;
+    background: linear-gradient(145deg, #190e14, #0b0b10 60%, #120b10);
+    border: 1px solid rgba(225, 29, 72, .68);
+    border-radius: 28px;
+    box-shadow: 0 30px 100px rgba(0,0,0,.75),
+                0 0 44px rgba(160,20,48,.16);
+}
+#ip-pro-trial-modal .ip-modal-lock {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 82px;
+    height: 82px;
+    margin: 0;
+    color: #ff416b;
+    background: linear-gradient(145deg, #370d20, #130c14);
+}
+#ip-pro-trial-modal .ip-modal-lock svg {
+    width: 52px;
+    height: 52px;
+}
+#ip-pro-trial-modal h3 {
+    grid-column: 2;
+    margin: 2px 35px 0 0;
+    text-align: left;
+    font-size: 1.85rem;
+    line-height: 1.22;
+    font-weight: 800;
+}
+#ip-pro-trial-modal h3 em {
+    font-style: normal;
+    color: #ff416b;
+}
+#ip-pro-trial-modal h3 span {
+    display: block;
+    color: #c8c9d1;
+    font-size: 1.55rem;
+    margin-top: 4px;
+}
+#ip-pro-trial-modal .ip-trial-intro {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+    max-width: none;
+    margin: 0;
+    font-size: .96rem;
+    line-height: 1.5;
+}
+#ip-pro-trial-modal .ip-trial-benefits {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 4px 0 0;
+}
+#ip-pro-trial-modal .ip-trial-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 84px;
+    padding: 14px 18px;
+    box-sizing: border-box;
+    background: linear-gradient(145deg, rgba(65,20,33,.30), rgba(24,23,31,.85));
+    border: 1px solid rgba(190,65,92,.30);
+    border-radius: 15px;
+    font-size: .9rem;
+    line-height: 1.42;
+}
+#ip-pro-trial-modal .ip-trial-benefits li::before {
+    content: none;
+}
+#ip-pro-trial-modal .ip-trial-feature-icon {
+    position: relative;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    color: #ff416b;
+}
+#ip-pro-trial-modal .ip-trial-benefits li div {
+    min-width: 0;
+}
+#ip-pro-trial-modal .ip-trial-benefits strong,
+#ip-pro-trial-modal .ip-trial-benefits li span {
+    display: block;
+}
+#ip-pro-trial-modal .ip-trial-benefits strong {
+    margin-bottom: 3px;
+    font-size: .95rem;
+}
+#ip-pro-trial-modal .ip-trial-benefits li span {
+    color: #c8c9d1;
+}
+#ip-pro-trial-modal .ip-trial-note {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+    padding: 16px 20px 16px 94px;
+    border: 1px solid rgba(244,63,94,.65);
+    border-radius: 15px;
+    background: linear-gradient(100deg, rgba(78,12,29,.45), rgba(18,16,24,.75));
+    font-size: .9rem;
+    line-height: 1.48;
+}
+#ip-pro-trial-modal .ip-trial-note p {
+    margin-bottom: 5px;
+}
+#ip-pro-trial-modal .ip-trial-note p:first-child {
+    color: #ff416b;
+    font-size: 1rem;
+}
+#ip-pro-trial-modal .ip-trial-checkbox {
+    grid-column: 1 / -1;
+    align-items: center;
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: .91rem;
+}
+#ip-pro-trial-modal .ip-trial-checkbox a {
+    color: #ff416b;
+    text-decoration: underline;
+}
+#ip-pro-trial-modal .ip-modal-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    margin: 4px 0 0;
+    gap: 12px;
+}
+#ip-pro-trial-modal #ip-confirm-trial {
+    min-width: 220px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #a90e35, #f02052);
+}
+#ip-pro-trial-modal #ip-trial-modal-close {
+    min-width: 120px;
+    border-radius: 13px;
+}
+@media (max-width: 700px) {
+    #ip-pro-trial-modal .ip-trial-modal-content {
+        grid-template-columns: 60px minmax(0,1fr);
+        gap: 12px;
+        padding: 26px 18px 20px;
+        max-height: 94dvh;
+        border-radius: 22px;
+    }
+    #ip-pro-trial-modal .ip-modal-lock {
+        width: 55px;
+        height: 55px;
+        border-radius: 16px;
+    }
+    #ip-pro-trial-modal .ip-modal-lock svg {
+        width: 36px;
+        height: 36px;
+    }
+    #ip-pro-trial-modal h3 {
+        font-size: 1.3rem;
+    }
+    #ip-pro-trial-modal h3 span {
+        font-size: 1.12rem;
+    }
+    #ip-pro-trial-modal .ip-trial-benefits {
+        grid-template-columns: 1fr;
+    }
+    #ip-pro-trial-modal .ip-trial-benefits li {
+        min-height: 64px;
+    }
+    #ip-pro-trial-modal .ip-trial-note {
+        padding: 14px 16px;
+    }
+    #ip-pro-trial-modal .ip-modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    #ip-pro-trial-modal #ip-confirm-trial,
+    #ip-pro-trial-modal #ip-trial-modal-close {
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   IRONPHANTOM_PRO_TRIAL_MATCH_BOT_ANALYSIS_113
+   Pro Trial — same geometry and colors as Bot Analysis
+   ===================================================== */
+
+#ip-pro-trial-modal .ip-trial-modal-content {
+    width: min(760px, calc(100vw - 40px)) !important;
+    max-width: 760px !important;
+    max-height: calc(100dvh - 48px) !important;
+    box-sizing: border-box !important;
+
+    border: 1px solid rgba(132, 22, 45, 0.85) !important;
+    border-radius: 18px !important;
+
+    background:
+        radial-gradient(
+            circle at 12% 8%,
+            rgba(132, 22, 45, 0.22),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 88% 92%,
+            rgba(90, 12, 31, 0.14),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(28, 24, 28, 0.995),
+            rgba(10, 11, 14, 0.995)
+        ) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+}
+
+@media (max-width: 700px) {
+    #ip-pro-trial-modal .ip-trial-modal-content {
+        width: calc(100vw - 24px) !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - 24px) !important;
+    }
+}
+
+
+/* =========================================================
+   IRONPHANTOM_PRO_TRIAL_EXACT_BOT_STYLE_113
+   Same container appearance as Bot Analysis
+   Bot Analysis remains untouched
+   ========================================================= */
+
+#ip-pro-trial-modal .ip-trial-modal-content {
+    width: min(760px, calc(100vw - 40px)) !important;
+    max-width: 760px !important;
+    max-height: calc(100dvh - 48px) !important;
+
+    box-sizing: border-box !important;
+    border: 1px solid rgba(132, 22, 45, 0.72) !important;
+    border-radius: 18px !important;
+
+    background:
+        radial-gradient(
+            circle at 12% 8%,
+            rgba(132, 22, 45, 0.22),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 88% 92%,
+            rgba(90, 12, 31, 0.14),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(28, 24, 28, 0.995),
+            rgba(10, 11, 14, 0.995)
+        ) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.72),
+        0 0 46px rgba(125, 18, 40, 0.16),
+        inset 0 1px 0 rgba(255,255,255,0.035) !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+#ip-pro-trial-modal .ip-trial-modal-content::before {
+    border-radius: 18px !important;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.035),
+            transparent 32%
+        ) !important;
+}
+
+#ip-pro-trial-modal .ip-trial-modal-content::after {
+    opacity: 0.35 !important;
+}
+
+@media (max-width: 700px) {
+    #ip-pro-trial-modal .ip-trial-modal-content {
+        width: calc(100vw - 24px) !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - 24px) !important;
+    }
+}
+
+
+/* =========================================================
+   IRONPHANTOM_PRO_TRIAL_BOT_TYPOGRAPHY_113
+   Typography aligned with Bot Analysis
+   ========================================================= */
+
+#ip-pro-trial-modal,
+#ip-pro-trial-modal * {
+    font-family: inherit !important;
+}
+
+#ip-pro-trial-modal h3 {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    letter-spacing: normal !important;
+    color: #f4f4f6 !important;
+}
+
+#ip-pro-trial-modal h3 span {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+}
+
+#ip-pro-trial-modal .ip-trial-intro {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+    color: #ffffff !important;
+}
+
+#ip-pro-trial-modal .ip-trial-benefits strong {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    color: #ffffff !important;
+}
+
+#ip-pro-trial-modal .ip-trial-benefits li span {
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    color: #ffffff !important;
+    opacity: .92;
+}
+
+#ip-pro-trial-modal .ip-trial-note {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    color: #ffffff !important;
+}
+
+#ip-pro-trial-modal .ip-trial-note p:first-child {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+#ip-pro-trial-modal .ip-trial-checkbox {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+}
+
+#ip-pro-trial-modal #ip-confirm-trial,
+#ip-pro-trial-modal #ip-trial-modal-close {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   IRONPHANTOM — PRO TRIAL / BOT ANALYSIS VISUAL ALIGNMENT
+   Colors, transparency, border and shadow only
+   ========================================================= */
+
+/* Backdrop */
+#ip-pro-trial-modal.ip-modal {
+    background: rgba(3, 7, 12, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Main modal surface */
+#ip-pro-trial-modal .ip-trial-modal-content {
+    background:
+        radial-gradient(
+            circle at 14% 0%,
+            rgba(36, 53, 70, 0.30),
+            transparent 34%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(11, 20, 29, 0.995),
+            rgba(6, 13, 20, 0.995)
+        ) !important;
+
+    border: 1px solid rgba(188, 20, 61, 0.82) !important;
+    border-radius: 12px !important;
+
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+
+    color: #f4f7fa !important;
+}
+
+/* Remove old burgundy glow overlay */
+#ip-pro-trial-modal .ip-trial-modal-content::before {
+    border-radius: 12px !important;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.035),
+            transparent 32%
+        ) !important;
+}
+
+/* Main texts */
+#ip-pro-trial-modal h3 {
+    color: #f4f7fa !important;
+}
+
+#ip-pro-trial-modal .ip-trial-intro {
+    color: #ffffff !important;
+}
+
+/* Feature cards: dark blue instead of brown */
+#ip-pro-trial-modal .ip-trial-benefits li {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(20, 34, 47, 0.90),
+            rgba(9, 18, 27, 0.95)
+        ) !important;
+
+    border-color: rgba(123, 151, 175, 0.22) !important;
+}
+
+/* Informational note */
+#ip-pro-trial-modal .ip-trial-note {
+    background:
+        linear-gradient(
+            100deg,
+            rgba(24, 39, 53, 0.85),
+            rgba(9, 18, 27, 0.92)
+        ) !important;
+
+    border-color: rgba(188, 20, 61, 0.55) !important;
+}
+
+/* IronPhantom accents */
+#ip-pro-trial-modal .ip-modal-lock,
+#ip-pro-trial-modal .ip-trial-feature-icon {
+    color: #e84064 !important;
+}
+
+#ip-pro-trial-modal h3 em,
+#ip-pro-trial-modal .ip-trial-note p:first-child,
+#ip-pro-trial-modal .ip-trial-checkbox a {
+    color: #e84064 !important;
+}
+
+
+/* =========================================================
+   IRONPHANTOM — FREE TRIAL MATCH VERIFY USER DIMENSIONS
+   Geometry only — preserve current visual style
+   ========================================================= */
+
+@media (min-width: 701px) {
+    #ip-pro-trial-modal .ip-trial-modal-content {
+        width: 100% !important;
+        max-width: 760px !important;
+        max-height: calc(100vh - 48px) !important;
+        height: auto !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* Preserve the existing responsive layout on mobile */
+@media (max-width: 700px) {
+    #ip-pro-trial-modal .ip-trial-modal-content {
+        width: calc(100vw - 24px) !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow-y: auto !important;
+    }
+}
+
+/* END FREE TRIAL MATCH VERIFY USER DIMENSIONS */
+
+/* =====================================================
+   IRONPHANTOM — FREE TRIAL HEIGHT REFINEMENT
+   Reduce vertical spacing only
+   ===================================================== */
+
+@media (min-width: 701px) {
+
+    #ip-pro-trial-modal .ip-trial-modal-content {
+        padding-top: 14px !important;
+        padding-bottom: 14px !important;
+        row-gap: 5px !important;
+    }
+
+    #ip-pro-trial-modal .ip-modal-lock {
+        width: 52px !important;
+        height: 52px !important;
+    }
+
+    #ip-pro-trial-modal .ip-modal-lock svg {
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    #ip-pro-trial-modal .ip-trial-benefits {
+        row-gap: 6px !important;
+    }
+
+    #ip-pro-trial-modal .ip-trial-benefits li {
+        min-height: 48px !important;
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+    }
+
+    #ip-pro-trial-modal .ip-trial-note {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    #ip-pro-trial-modal .ip-trial-checkbox {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+    }
+
+    #ip-pro-trial-modal .ip-modal-actions {
+        margin-top: 0 !important;
+    }
+}
+
+/* END FREE TRIAL HEIGHT REFINEMENT */
+
+/* =====================================================
+   IRONPHANTOM — FREE TRIAL / IDENTITY PRO VISUAL MATCH
+   Palette only — dimensions and behavior unchanged
+   ===================================================== */
+
+/* Main surface */
+#ip-pro-trial-modal .ip-trial-modal-content {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(25, 27, 31, 0.99),
+            rgba(10, 11, 14, 0.99)
+        ) !important;
+
+    border-color: rgba(132, 22, 45, 0.85) !important;
+
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(125, 18, 40, 0.12) !important;
+}
+
+/* Header: subtle burgundy atmosphere */
+#ip-pro-trial-modal .ip-trial-modal-content::before {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(74, 8, 22, 0.22),
+            rgba(20, 20, 24, 0.04)
+        ) !important;
+}
+
+/* Benefits cards */
+#ip-pro-trial-modal .ip-trial-benefits li {
+    background: rgba(255, 255, 255, 0.025) !important;
+    border-color: rgba(255, 255, 255, 0.065) !important;
+}
+
+/* Trial information box */
+#ip-pro-trial-modal .ip-trial-note {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(126, 35, 50, 0.18),
+            rgba(74, 22, 33, 0.08)
+        ) !important;
+
+    border-color: rgba(160, 48, 67, 0.42) !important;
+}
+
+/* Secondary text */
+#ip-pro-trial-modal h3 span,
+#ip-pro-trial-modal .ip-trial-benefits li span {
+    color: #ffffff !important;
+}
+
+/* END FREE TRIAL / IDENTITY PRO VISUAL MATCH */
+
+/* =====================================================
+   IRONPHANTOM — DESKTOP TABLE RESPONSIVE FIX
+   Preserve columns and action buttons
+   ===================================================== */
+
+@media (min-width: 769px) {
+
+    .ip-table-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+
+        overflow-x: auto !important;
+        overflow-y: hidden;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ip-table-wrapper .ip-transactions-table {
+        width: max-content !important;
+        min-width: 100% !important;
+        table-layout: auto !important;
+    }
+}
+
+/* END DESKTOP TABLE RESPONSIVE FIX */
+
+
+
+/* =====================================================
+   IRONPHANTOM — TOOLBAR SPACING REFINEMENT
+   Better spacing between filters, sensor and mini charts
+   ===================================================== */
+
+@media (min-width: 1200px) and (max-width: 1750px) {
+
+    .ip-transactions-toolbar {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto 390px !important;
+        align-items: center !important;
+        column-gap: 18px !important;
+        row-gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .ip-toolbar-filters {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+    }
+
+    .ip-toolbar-sensor {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-mini-charts {
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: flex-end !important;
+        gap: 12px !important;
+        width: 390px !important;
+        min-width: 390px !important;
+        margin: 0 !important;
+    }
+
+    .ip-toolbar-mini-charts .ip-mini-chart {
+        width: 189px !important;
+        min-width: 189px !important;
+    }
+}
+
+/* Slightly tighter large desktop spacing */
+@media (min-width: 1751px) {
+    .ip-transactions-toolbar {
+        column-gap: 22px !important;
+    }
+
+    .ip-toolbar-filters {
+        gap: 12px !important;
+    }
+
+    .ip-toolbar-mini-charts {
+        gap: 14px !important;
+    }
+}
+
+/* END TOOLBAR SPACING REFINEMENT */

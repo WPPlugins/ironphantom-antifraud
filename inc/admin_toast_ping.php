@@ -99,7 +99,11 @@ add_action('wp_ajax_ironphantom_admin_toast_ping', function () {
     $payload = array(
         'installation_id' => $installation_id,
         'domain'          => (string) $domain,
-        'plugin_version'  => defined('IRONPHANTOM_VERSION') ? IRONPHANTOM_VERSION : 'unknown',
+        'plugin_version'  => get_file_data(
+            dirname(__DIR__) . '/ironphantom-antifraud.php',
+            array('Version' => 'Version'),
+            'plugin'
+        )['Version'] ?? 'unknown',
         'event'           => $event,
         'security_email'  => sanitize_email(get_option('admin_email', '')),
     );

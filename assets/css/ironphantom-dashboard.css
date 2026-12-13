@@ -1001,7 +1001,7 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .ip-powered strong {
 ========================================= */
 
 .ironphantom-empty-state .empty-icon {
-    animation: ip-empty-pulse 2.6s ease-in-out infinite;
+    animation: none;
 }
 
 @keyframes ip-empty-pulse {

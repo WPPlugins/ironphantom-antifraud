@@ -12,12 +12,12 @@
     }
 
     const i18n = (typeof CerebrusXI18n !== 'undefined') ? CerebrusXI18n : {
-        monitoring_alert: 'Monitoring Alert',
+        monitoring_alert: 'Automated Activity Detected',
         new_user: 'New user',
         orders: 'orders',
-        no_behavior: 'No behavioral analysis available',
+        no_behavior: 'Suspicious automated activity has been detected.',
         manual_verify: 'Manual verification recommended',
-        upgrade_pro: 'Upgrade to PRO for advanced analysis',
+        upgrade_pro: 'Active mitigation capabilities are available with IronPhantom PRO.',
 
         flag_ip: 'High-risk IP',
         flag_email: 'Exposed email',
@@ -88,7 +88,7 @@
 
         showTimer = setTimeout(() => {
 
-            let toast = container.querySelector('.ironphantom-cx-toast');
+            let toast = container.querySelector('.ironphantom-cx-toast.cerebrus-monitoring');
 
             if (!toast) {
                 toast = document.createElement('div');
@@ -148,40 +148,93 @@
                 `;
             }
 
-            // Free toast
+            // FREE Monitoring Alert — IronPhantom final design
             else {
+                toast.className =
+                    'ironphantom-cx-toast free cerebrus-monitoring cx-ip-final-design';
 
-                toast.className = 'ironphantom-cx-toast free';
-
-                let patternHtml = '';
-                if (d.pattern_codes || d.pattern) {
-                    const source = d.pattern_codes || d.pattern.split(',');
-                    patternHtml = source
-                        .map(p => {
-                            const key = p.trim();
-                            return `<div>• ${patternMap[key] || key}</div>`;
-                        })
-                        .join('');
-                }
-
+                // HTML statico. I dati dinamici usano textContent.
                 toast.innerHTML = `
                     <div class="cx-header">
-                        <div class="cx-header-text">
-                            <div class="cx-title">CEREBRUS-X</div>
-                            <div class="cx-subtitle">${i18n.monitoring_alert}</div>
+                        <div class="cx-monitoring-icon">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                                <path d="M12 8v5"/>
+                                <path d="M12 17h.01"/>
+                            </svg>
                         </div>
-                        <button class="cx-close-btn" aria-label="Close">×</button>
+                        <div class="cx-header-text">
+                            <div class="cx-subtitle"></div>
+                        </div>
+                        <button class="cx-close-btn" type="button"
+                                aria-label="Close notification">×</button>
                     </div>
 
                     <div class="cx-body">
-                        <div>⚠️ ${i18n.no_behavior}</div>
-                        ${patternHtml}
-                        <div class="cx-footer">
-                            ✅ ${i18n.manual_verify}<br>
-                            🔓 ${i18n.upgrade_pro}
+                        <div class="cx-monitoring-message"></div>
+
+                        <div class="cx-monitoring-patterns"></div>
+
+                        <div class="cx-monitoring-pro">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            <span class="cx-pro-message"></span>
                         </div>
                     </div>
                 `;
+
+                toast.querySelector('.cx-subtitle').textContent =
+                    i18n.monitoring_alert;
+
+                toast.querySelector('.cx-monitoring-message').textContent =
+                    i18n.no_behavior;
+
+                toast.querySelector('.cx-pro-message').textContent =
+                    i18n.upgrade_pro;
+
+                const patterns = toast.querySelector('.cx-monitoring-patterns');
+
+                const botType = String(d.bot_type || '').trim();
+
+                let signals = [];
+
+                if (botType && botType.toLowerCase() !== 'unknown') {
+                    signals = [botType];
+                } else if (Array.isArray(d.pattern_codes)) {
+                    signals = d.pattern_codes;
+                } else if (typeof d.pattern_codes === 'string') {
+                    signals = d.pattern_codes.split(',');
+                } else if (Array.isArray(d.pattern)) {
+                    signals = d.pattern;
+                } else if (typeof d.pattern === 'string') {
+                    signals = d.pattern.split(',');
+                }
+
+                signals.slice(0, 3).forEach(raw => {
+                    const key = String(raw || '').trim();
+                    if (!key) return;
+
+                    const item = document.createElement('div');
+                    item.className = 'cx-monitoring-pattern';
+
+                    const dot = document.createElement('span');
+                    dot.className = 'cx-pattern-dot';
+                    dot.setAttribute('aria-hidden', 'true');
+
+                    const label = document.createElement('strong');
+                    label.textContent = patternMap[key] || key;
+
+                    item.append(dot, label);
+                    patterns.appendChild(item);
+                });
             }
 
             bindClose(toast);
@@ -219,6 +272,17 @@
             const payload = resp.data.data ? resp.data.data : resp.data;
 
             if (!payload.fire) return;
+
+            // Monitoring Alert is reserved for FREE merchants.
+            // PRO merchants use Bot Analysis and dashboard modals.
+            // Keep the original toast rendering logic for future use.
+            const backendMode = String(payload.mode || '').toLowerCase();
+            const dashboardMode = String(
+                window.IronPhantomDashboard?.mode || ''
+            ).toLowerCase();
+
+            if (backendMode === 'pro' || dashboardMode === 'pro') return;
+            if (backendMode !== 'free' && dashboardMode !== 'free') return;
 
             renderToast(payload);
         })

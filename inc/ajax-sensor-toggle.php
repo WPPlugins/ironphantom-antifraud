@@ -105,9 +105,22 @@ function ironphantom_get_sensor_status() {
     $enabled = get_option( IRONPHANTOM_OPT_SENSOR_ENABLED, '0' );
     $enabled = ( '1' === (string) $enabled ) ? '1' : '0';
 
+    $transaction_period = get_user_meta(
+        get_current_user_id(),
+        'ironphantom_transaction_period',
+        true
+    );
+
+    $allowed_periods = array( '24h', '7d', '30d', 'all' );
+
+    if ( ! in_array( $transaction_period, $allowed_periods, true ) ) {
+        $transaction_period = '7d';
+    }
+
     wp_send_json_success(
         array(
-            'sensor_enabled' => $enabled,
+            'sensor_enabled'     => $enabled,
+            'transaction_period' => $transaction_period,
         )
     );
 }

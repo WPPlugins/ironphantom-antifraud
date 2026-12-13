@@ -267,3 +267,15 @@ body.wp-admin.toplevel_page_ironphantom-dashboard .wrap {
     background: #cbd5e1;
     box-shadow: 0 0 8px rgba(203, 213, 225, 0.45);
 }
+
+/* Desktop only — remove horizontal scrollbar from transactions table */
+@media (min-width: 769px) {
+    .ip-table-wrapper {
+        overflow-x: visible !important;
+    }
+
+    .ip-transactions-table {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+}
